@@ -673,3 +673,36 @@ def test_embed_settings_are_read_when_asked_for_not_when_the_module_loads(
     assert params.model_name == "a-model-set-after-import"
     assert params.embed_invoke_url == "https://embed.example/v1"
     assert params.api_key == "a-key"
+
+
+def test_embed_batch_knobs_are_read_per_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DashScope-style endpoints cap the texts per request (10, against the
+    NVIDIA-sized default of 32); like the rest of the settings the knobs are
+    read when asked for, so a ``.env`` loaded after import still counts."""
+    from auto_ontology.utils.embedding import get_embed_params
+
+    monkeypatch.setenv("EMBED_BATCH_SIZE", "10")
+    monkeypatch.setenv("EMBED_MAX_CONCURRENT", "8")
+
+    params = get_embed_params()
+
+    assert params.inference_batch_size == 10
+    assert params.nim_http_max_concurrent == 8
+
+
+def test_embed_batch_knobs_reject_unusable_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A knob silently ignored would keep sending batches the endpoint
+    refuses, so a wrong value fails loudly instead."""
+    from auto_ontology.utils.embedding import get_embed_params
+
+    monkeypatch.setenv("EMBED_BATCH_SIZE", "ten")
+    with pytest.raises(ValueError, match="EMBED_BATCH_SIZE"):
+        get_embed_params()
+
+    monkeypatch.setenv("EMBED_BATCH_SIZE", "0")
+    with pytest.raises(ValueError, match="EMBED_BATCH_SIZE"):
+        get_embed_params()

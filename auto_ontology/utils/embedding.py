@@ -23,6 +23,7 @@ from __future__ import annotations
 import itertools
 import logging
 import math
+import os
 import re
 import threading
 import time
@@ -120,6 +121,39 @@ def stamp_embed_model(rows: "list[dict[str, Any]]", params: EmbedParams) -> None
         row.setdefault("metadata", {})[EMBED_MODEL_KEY] = params.model_name
 
 
+def _positive_int_env(name: str, default: int) -> int:
+    """*name* from the environment as a positive int, or *default* when unset.
+
+    A set-but-unusable value raises instead of falling back: a knob silently
+    ignored would leave every batch sized for the wrong endpoint.
+    """
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a whole number, got {raw!r}") from None
+    if value < 1:
+        raise ValueError(f"{name} must be at least 1, got {value}")
+    return value
+
+
+def embed_tuning() -> dict[str, int]:
+    """Request-shape knobs for the embedding endpoint, read per call.
+
+    ``EMBED_BATCH_SIZE`` texts per request and ``EMBED_MAX_CONCURRENT``
+    requests in flight; the defaults suit the NVIDIA endpoints. Stricter
+    OpenAI-compatible endpoints need lower values — DashScope's
+    text-embedding models take at most 10 texts per call — and without the
+    knob every refused batch would have to split down the slow path.
+    """
+    return {
+        "inference_batch_size": _positive_int_env("EMBED_BATCH_SIZE", 32),
+        "nim_http_max_concurrent": _positive_int_env("EMBED_MAX_CONCURRENT", 32),
+    }
+
+
 def get_embed_params() -> EmbedParams:
     """The embedding settings as the environment holds them *now*.
 
@@ -133,6 +167,7 @@ def get_embed_params() -> EmbedParams:
         embed_invoke_url=resolve("EMBED", "ENDPOINT"),
         model_name=resolve("EMBED", "MODEL"),
         api_key=resolve("EMBED", "API_KEY"),
+        **embed_tuning(),
     )
 
 
