@@ -47,6 +47,7 @@ services:
       args:
         WITH_FABRIC: ${WITH_FABRIC:-false}
         WITH_ODBC: ${WITH_ODBC:-false}
+        UV_DEFAULT_INDEX: ${UV_DEFAULT_INDEX:-}
     image: auto-ontology:latest
     container_name: auto-ontology
     restart: unless-stopped
@@ -82,6 +83,7 @@ services:
       args:
         WITH_FABRIC: ${WITH_FABRIC:-false}
         WITH_ODBC: ${WITH_ODBC:-false}
+        UV_DEFAULT_INDEX: ${UV_DEFAULT_INDEX:-}
     image: auto-ontology:latest
     container_name: auto-ontology-ingestion-service
     restart: unless-stopped
@@ -129,6 +131,7 @@ services:
       args:
         WITH_FABRIC: ${WITH_FABRIC:-false}
         WITH_ODBC: ${WITH_ODBC:-false}
+        UV_DEFAULT_INDEX: ${UV_DEFAULT_INDEX:-}
     image: auto-ontology:latest
     container_name: auto-ontology-migrate
     env_file:

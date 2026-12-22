@@ -41,6 +41,9 @@ ARG BASE_IMG=nvcr.io/nvidia/base/ubuntu
 ARG BASE_IMG_TAG=jammy-20250619
 ARG WITH_FABRIC=false
 ARG WITH_ODBC=false
+# Optional PyPI index mirror for the dependency download (e.g.
+# https://mirrors.aliyun.com/pypi/simple/). Empty = uv's default (pypi.org).
+ARG UV_DEFAULT_INDEX=
 
 ############################
 # Stage 1: builder
@@ -51,6 +54,7 @@ ARG PYTHON_VERSION
 ARG UV_VERSION
 ARG WITH_FABRIC
 ARG WITH_ODBC
+ARG UV_DEFAULT_INDEX
 
 # UV_PYTHON overrides .python-version ("3.12", for local development), so the
 # image gets exactly PYTHON_VERSION rather than whatever 3.12.x uv defaults to.
@@ -86,6 +90,7 @@ COPY vendor/ vendor/
 
 # Resolve and install the dependency closure into /opt/venv.
 RUN --mount=type=cache,target=/root/.cache/uv \
+    if [ -n "${UV_DEFAULT_INDEX}" ]; then export UV_DEFAULT_INDEX; fi; \
     extras="--extra kumo"; \
     if [ "$WITH_FABRIC" = "true" ]; then extras="$extras --extra fabric"; fi; \
     if [ "$WITH_ODBC" = "true" ]; then extras="$extras --extra odbc"; fi \
