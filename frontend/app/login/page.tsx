@@ -20,7 +20,7 @@ const LoginLoading = () => (
 	<div
 		className="w-full max-w-sm space-y-4 py-6"
 		role="status"
-		aria-label="Loading sign-in options"
+		aria-label="加载登录选项中"
 	>
 		<SkeletonBlock variant={SkeletonVariant.RECTANGLE} className="h-10 w-full" />
 		<SkeletonBlock variant={SkeletonVariant.RECTANGLE} className="h-10 w-full" />
@@ -98,7 +98,7 @@ const LoginForm = () => {
 		setError(null);
 		const result = await authApi.signInWithPassword(email, password);
 		if (result.error) {
-			setError(result.error.message ?? 'Invalid email or password.');
+			setError(result.error.message ?? '邮箱或密码错误。');
 			setSubmitting(false);
 			return;
 		}
@@ -134,7 +134,7 @@ const LoginForm = () => {
 						type="button"
 						onClick={() => handleSso(provider.provider_id)}
 					>
-						Sign In with SSO
+						使用 SSO 登录
 					</Button>
 				))}
 				<Button
@@ -146,7 +146,7 @@ const LoginForm = () => {
 						setShowPasswordLogin(true);
 					}}
 				>
-					Sign In with Password
+					使用密码登录
 				</Button>
 			</div>
 		);
@@ -160,7 +160,7 @@ const LoginForm = () => {
 					htmlFor="email"
 					className="text-xs font-semibold text-body dark:text-secondary"
 				>
-					Email
+					邮箱
 				</label>
 				<TextInput
 					id="email"
@@ -176,7 +176,7 @@ const LoginForm = () => {
 					htmlFor="password"
 					className="text-xs font-semibold text-body dark:text-secondary"
 				>
-					Password
+					密码
 				</label>
 				<TextInput
 					id="password"
@@ -196,7 +196,7 @@ const LoginForm = () => {
 				type="submit"
 				disabled={submitting}
 			>
-				{submitting ? 'Signing In…' : 'Sign in'}
+				{submitting ? '登录中…' : '登录'}
 			</Button>
 
 			{ssoEnabled ? (
@@ -209,7 +209,7 @@ const LoginForm = () => {
 						setShowPasswordLogin(false);
 					}}
 				>
-					Back to SSO
+					返回 SSO
 				</Button>
 			) : null}
 		</form>

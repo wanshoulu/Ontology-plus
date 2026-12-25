@@ -9,7 +9,7 @@ import { userCan } from '@/auth/permissions';
 import { ApiTokensView } from '@/components/apiTokensPage/ApiTokensView';
 
 export const metadata: Metadata = {
-	title: 'API Tokens',
+	title: 'API 令牌',
 };
 
 export default async function ApiTokensPage() {

@@ -58,7 +58,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load attribute columns');
+				setError(response.message ?? '加载属性列失败');
 			} else {
 				setAttributes(response.data ?? []);
 				setTotal(response.total ?? 0);
@@ -75,7 +75,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 	const columns: TableColumn<ColumnAttribute>[] = [
 		{
 			key: 'name',
-			header: 'Attribute Name',
+			header: '属性名称',
 			cell: (row) => {
 				const column = row.primary_column;
 				const href =
@@ -88,11 +88,11 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 					<div className="flex items-center justify-between gap-2">
 						<Text text={row.name} fill />
 						{href != null && (
-							<Hint text={`Go to ${row.name}`}>
+							<Hint text={`前往 ${row.name}`}>
 								<NextLink
 									href={href}
 									className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-secondary transition-colors hover:bg-action-light-hover hover:text-action-fill dark:hover:bg-action-selected dark:hover:text-action-fill-hover"
-									aria-label={`Open ${row.name}`}
+									aria-label={`打开 ${row.name}`}
 								>
 									<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 								</NextLink>
@@ -105,14 +105,14 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 		},
 		{
 			key: 'description',
-			header: 'Description',
+			header: '描述',
 			cell: (row) => row.description || '—',
 			title: (row) => row.description ?? '',
 			truncate: true,
 		},
 		{
 			key: 'datatype',
-			header: 'Type',
+			header: '类型',
 			width: 'w-32',
 			cell: (row) => row.datatype || '—',
 			title: (row) => row.datatype ?? '',
@@ -120,7 +120,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 		},
 		{
 			key: 'sample_values',
-			header: 'Sample Values',
+			header: '示例值',
 			width: 'w-80',
 			className: 'max-w-0 whitespace-nowrap',
 			cell: (row) => <TagOverflow tags={row.sample_values ?? []} />,
@@ -137,7 +137,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 				<div className="flex min-w-0 items-center gap-2">
 					<Icon name={IconName.Column} className="h-6 w-6 shrink-0 text-body" />
 					<h2 className="truncate text-sm font-semibold text-heading">
-						Attribute Columns - {term?.name} ({total})
+						属性列 - {term?.name} ({total})
 					</h2>
 				</div>
 				<Button
@@ -146,14 +146,14 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Close attribute columns"
+					aria-label="关闭属性列"
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto bg-surface-system p-4">
 				{loading ? (
-					<div role="status" aria-label="Loading attribute columns">
+					<div role="status" aria-label="正在加载属性列">
 						<SkeletonTable columns={columns.length} rows={pageRowCount} />
 					</div>
 				) : error != null ? (
@@ -163,7 +163,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 						columns={columns}
 						rows={attributes}
 						rowKey={(row) => row.id}
-						emptyMessage="No Attribute Columns"
+						emptyMessage="暂无属性列"
 					/>
 				)}
 			</div>

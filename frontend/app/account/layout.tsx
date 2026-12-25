@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { requireUser } from '@/auth/auth-guards';
 
 export const metadata: Metadata = {
-	title: 'Account',
+	title: '账户',
 };
 
 // Unlike /settings (admin-only), /account is every user's own space — API

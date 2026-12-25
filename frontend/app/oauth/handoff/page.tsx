@@ -14,11 +14,11 @@ import { OauthStatus } from '@/app/oauth/OauthStatus';
 // ever talks to a loopback listener. Anything else is refused rather than
 // navigated to; the server-side rewrite never sends other URLs here.
 const callbackError = (target: string | null): string | null => {
-	if (!target) return 'Missing callback.';
+	if (!target) return '缺少回调地址。';
 	try {
-		if (!isLoopbackCallback(new URL(target))) return 'Invalid callback.';
+		if (!isLoopbackCallback(new URL(target))) return '无效的回调地址。';
 	} catch {
-		return 'Invalid callback.';
+		return '无效的回调地址。';
 	}
 	return null;
 };
@@ -39,8 +39,8 @@ const HandoffStatus = () => {
 	}
 
 	return (
-		<OauthStatus title="Thank You">
-			Authentication successful. You can close this page.
+		<OauthStatus title="谢谢">
+			认证成功，您可以关闭此页面。
 		</OauthStatus>
 	);
 };

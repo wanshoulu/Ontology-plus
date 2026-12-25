@@ -95,7 +95,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load columns');
+				setError(response.message ?? '加载列失败');
 			} else {
 				setColumns(response.data ?? []);
 				setColumnsTotal(response.total ?? 0);
@@ -122,7 +122,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load details');
+				setError(response.message ?? '加载详情失败');
 			} else {
 				setDetails(response.data);
 			}
@@ -167,7 +167,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 		};
 	}, [type, details.terms, termMeta]);
 
-	const title = type === 'columns' ? 'Columns' : type === 'queries' ? 'SQL Queries' : 'Terms';
+	const title = type === 'columns' ? '列' : type === 'queries' ? 'SQL 查询' : '术语';
 
 	const titleCount =
 		type === 'columns'
@@ -179,7 +179,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 	const tableColumns: TableColumn<Column>[] = [
 		{
 			key: 'column',
-			header: 'Name',
+			header: '名称',
 			cell: (row) => row.column_name,
 			title: (row) => row.column_name,
 			truncate: true,
@@ -193,13 +193,13 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			cell: (row) =>
 				target != null ? (
 					<div className="flex justify-center">
-						<Hint text={`Go to ${row.column_name}`}>
+						<Hint text={`前往 ${row.column_name}`}>
 							<NextLink
 								href={catalogPathFromFocusId(
 									`${target.databaseId}|${target.schemaId}|${target.id}|${row.id}`,
 								)}
 								className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-action-light-hover hover:text-action-fill dark:hover:bg-action-selected dark:hover:text-action-fill-hover"
-								aria-label={`Open ${row.column_name} in Data`}
+								aria-label={`在数据页打开 ${row.column_name}`}
 							>
 								<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 							</NextLink>
@@ -210,17 +210,17 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 	];
 
 	const termTableColumns: TableColumn<TableExplorationDetails['terms'][number]>[] = [
-		{ key: 'name', header: 'Term', width: 'w-48', cell: (row) => row.name },
+		{ key: 'name', header: '术语', width: 'w-48', cell: (row) => row.name },
 		{
 			key: 'description',
-			header: 'Description',
-			cell: (row) => row.description || 'No Description',
+			header: '描述',
+			cell: (row) => row.description || '无描述',
 			title: (row) => row.description ?? '',
 			truncate: true,
 		},
 		{
 			key: 'certification',
-			header: 'Certification',
+			header: '认证',
 			width: 'w-32',
 			headerClassName: 'text-center',
 			className: 'text-center',
@@ -233,7 +233,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 		},
 		{
 			key: 'tags',
-			header: 'Tags',
+			header: '标签',
 			width: 'w-64',
 			className: 'max-w-0 whitespace-nowrap',
 			cell: (row) => (
@@ -248,11 +248,11 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			className: 'px-0! text-center',
 			cell: (row) => (
 				<div className="flex justify-center">
-					<Hint text={`Go to ${row.name}`}>
+					<Hint text={`前往 ${row.name}`}>
 						<NextLink
 							href={`/terms?focus=${encodeURIComponent(row.id)}`}
 							className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-action-light-hover hover:text-action-fill dark:hover:bg-action-selected dark:hover:text-action-fill-hover"
-							aria-label={`Open ${row.name} term`}
+							aria-label={`打开术语 ${row.name}`}
 						>
 							<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 						</NextLink>
@@ -269,14 +269,14 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 					columns={tableColumns}
 					rows={columns}
 					rowKey={(row) => row.id}
-					emptyMessage="No Columns"
+					emptyMessage="暂无列"
 				/>
 			);
 		}
 
 		if (type === 'queries') {
 			if (details.queries.length === 0) {
-				return <EmptyState variant={EmptyStateVariant.Inline} title="No SQL Queries" />;
+				return <EmptyState variant={EmptyStateVariant.Inline} title="暂无 SQL 查询" />;
 			}
 			// As in the SQL Attributes pop-up: each query is a card with its SQL in a code
 			// block and a copy button. The app has no usage or last-queried data for a query.
@@ -293,7 +293,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 								>
 									<div className="flex items-center justify-between gap-2">
 										<h3 className="min-w-0 truncate text-sm font-semibold text-heading">
-											Query {index + 1}
+											查询 {index + 1}
 										</h3>
 										<CopyButton
 											className="rounded! border-0! p-0! opacity-100!"
@@ -317,7 +317,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 				columns={termTableColumns}
 				rows={details.terms}
 				rowKey={(row) => row.id}
-				emptyMessage="No Terms"
+				emptyMessage="暂无术语"
 			/>
 		);
 	};
@@ -370,14 +370,14 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label={`Close ${title}`}
+					aria-label={`关闭${title}`}
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto bg-surface-system p-4">
 				{loading ? (
-					<div role="status" aria-label={`Loading ${title}`}>
+					<div role="status" aria-label={`正在加载${title}`}>
 						{renderSkeleton()}
 					</div>
 				) : error != null ? (

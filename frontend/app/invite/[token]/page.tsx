@@ -13,7 +13,7 @@ const InviteInvalid = () => (
 				<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />
 				<span className="text-xl font-semibold text-heading">Auto Ontology</span>
 			</div>
-			<p className="text-sm text-body">This invitation is invalid or has expired.</p>
+			<p className="text-sm text-body">此邀请无效或已过期。</p>
 		</div>
 	</div>
 );

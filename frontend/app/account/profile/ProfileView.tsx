@@ -34,13 +34,21 @@ const TOAST_MS = 4000;
 
 type Notice = { message: string; variant: ToastVariant };
 
+const ROLE_LABELS: Record<string, string> = {
+	admin: '管理员',
+	viewer: '浏览者',
+};
+
 const roleLabel = (role: string | null | undefined): string =>
 	(role ?? 'viewer')
 		.split(',')
 		.map((name) => name.trim())
 		.filter(Boolean)
-		.map((name) => name.charAt(0).toUpperCase() + name.slice(1))
-		.join(', ');
+		.map(
+			(name) =>
+				ROLE_LABELS[name.toLowerCase()] ?? name.charAt(0).toUpperCase() + name.slice(1),
+		)
+		.join('、');
 
 const Avatar = ({ name, image }: { name: string; image: string | null }) => (
 	<UserAvatar size="xxl" image={image}>
@@ -54,7 +62,7 @@ type ProfileUser = NonNullable<ReturnType<typeof useSession>['data']>['user'];
 const ProfileSkeleton = () => (
 	<main
 		role="status"
-		aria-label="Loading profile"
+		aria-label="加载个人资料中"
 		className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-surface-system"
 	>
 		<div className="shrink-0 border-b border-transparent px-10 pt-10 pb-5">
@@ -146,12 +154,12 @@ const ProfileForm = ({
 		event.target.value = '';
 		if (file == null) return;
 		if (!file.type.startsWith('image/')) {
-			onNotice({ message: 'Choose an image file.', variant: ToastVariant.Error });
+			onNotice({ message: '请选择图片文件。', variant: ToastVariant.Error });
 			return;
 		}
 		if (file.size > MAX_PHOTO_BYTES) {
 			onNotice({
-				message: 'The photo must be 5 MB or smaller.',
+				message: '照片大小不能超过 5 MB。',
 				variant: ToastVariant.Error,
 			});
 			return;
@@ -159,7 +167,7 @@ const ProfileForm = ({
 		try {
 			setImage(await photoToDataUrl(file));
 		} catch {
-			onNotice({ message: 'That image could not be read.', variant: ToastVariant.Error });
+			onNotice({ message: '无法读取该图片。', variant: ToastVariant.Error });
 		}
 	};
 
@@ -182,10 +190,10 @@ const ProfileForm = ({
 		onNotice(
 			result.error
 				? {
-						message: result.error.message ?? 'Failed to save your profile.',
+						message: result.error.message ?? '保存个人资料失败。',
 						variant: ToastVariant.Error,
 					}
-				: { message: 'Profile saved', variant: ToastVariant.Success },
+				: { message: '个人资料已保存', variant: ToastVariant.Success },
 		);
 	};
 
@@ -201,15 +209,15 @@ const ProfileForm = ({
 				<div className="mx-auto flex w-full max-w-[900px] items-center gap-3">
 					<Icon name={IconName.UserRole} className="h-6 w-6 shrink-0 text-body" />
 					<Text as="h1" variant={TextVariant.PageTitle}>
-						My Profile
+						我的个人资料
 					</Text>
 				</div>
 			</div>
 			<div className="px-10 pt-5 pb-10">
 				<div className="mx-auto w-full max-w-[900px] space-y-5">
 					<SettingsSection
-						title="Personal Details"
-						hint="Your photo and name are shown across the app. Your email and role are managed by an administrator."
+						title="个人资料"
+						hint="您的照片和姓名会显示在整个应用中。邮箱和角色由管理员管理。"
 						bodyClassName="flex flex-col gap-5"
 						action={
 							editing ? (
@@ -221,7 +229,7 @@ const ProfileForm = ({
 										disabled={saving}
 										onClick={handleCancel}
 									>
-										Cancel
+										取消
 									</Button>
 									<Button
 										theme={ButtonTheme.Primary}
@@ -235,7 +243,7 @@ const ProfileForm = ({
 										}}
 									>
 										<Icon name={IconName.Save} className="h-6 w-6" />
-										Save Changes
+										保存更改
 									</Button>
 								</div>
 							) : (
@@ -247,7 +255,7 @@ const ProfileForm = ({
 									onClick={() => setEditing(true)}
 								>
 									<Icon name={IconName.Edit} className="h-6 w-6" />
-									Edit
+									编辑
 								</Button>
 							)
 						}
@@ -257,8 +265,8 @@ const ProfileForm = ({
 								<button
 									type="button"
 									onClick={() => fileRef.current?.click()}
-									aria-label="Change Photo"
-									title="Change Photo"
+									aria-label="更换照片"
+									title="更换照片"
 									className="group relative shrink-0 cursor-pointer rounded-full"
 								>
 									<Avatar name={trimmedName || user.name} image={image} />
@@ -284,7 +292,7 @@ const ProfileForm = ({
 											onClick={() => fileRef.current?.click()}
 										>
 											<Icon name={IconName.Edit} className="h-6 w-6" />
-											{image ? 'Change Photo' : 'Add Photo'}
+											{image ? '更换照片' : '添加照片'}
 										</Button>
 										{image ? (
 											<Button
@@ -293,14 +301,14 @@ const ProfileForm = ({
 												type="button"
 												onClick={() => setImage(null)}
 											>
-												Remove
+												移除
 											</Button>
 										) : null}
 									</div>
 									<Text
 										as="p"
 										variant={TextVariant.Note}
-										text="JPG, PNG or GIF, up to 5 MB"
+										text="JPG、PNG 或 GIF，最大 5 MB"
 									/>
 								</div>
 							) : null}
@@ -318,7 +326,7 @@ const ProfileForm = ({
 						{editing ? (
 							<div className="flex flex-col gap-3">
 								<SettingsRow
-									title="Name"
+									title="姓名"
 									icon={IconName.User}
 									htmlFor="profile-name"
 									editable
@@ -332,7 +340,7 @@ const ProfileForm = ({
 									/>
 								</SettingsRow>
 								<SettingsRow
-									title="Birthday"
+									title="生日"
 									icon={IconName.Birthday}
 									htmlFor="profile-birthday"
 									editable
@@ -345,7 +353,7 @@ const ProfileForm = ({
 									/>
 								</SettingsRow>
 								<SettingsRow
-									title="Email Address"
+									title="邮箱地址"
 									icon={IconName.Envelope}
 									htmlFor="profile-email"
 								>
@@ -357,7 +365,7 @@ const ProfileForm = ({
 									/>
 								</SettingsRow>
 								<SettingsRow
-									title="Role"
+									title="角色"
 									icon={IconName.UserRole}
 									htmlFor="profile-role"
 								>
@@ -372,12 +380,12 @@ const ProfileForm = ({
 						) : (
 							<div className="flex flex-col gap-3">
 								<SettingsRow
-									title="Name"
+									title="姓名"
 									icon={IconName.User}
 									description={user.name}
 								/>
 								<SettingsRow
-									title="Birthday"
+									title="生日"
 									icon={IconName.Birthday}
 									description={
 										user.birthday
@@ -386,12 +394,12 @@ const ProfileForm = ({
 									}
 								/>
 								<SettingsRow
-									title="Email Address"
+									title="邮箱地址"
 									icon={IconName.Envelope}
 									description={user.email}
 								/>
 								<SettingsRow
-									title="Role"
+									title="角色"
 									icon={IconName.UserRole}
 									description={roleLabel(user.role)}
 								/>
@@ -401,14 +409,14 @@ const ProfileForm = ({
 
 					{canSeeGroups ? (
 						<SettingsSection
-							title="My Groups"
-							hint="The groups you are a member of. Your access comes from their roles."
+							title="我的用户组"
+							hint="您所属的用户组。您的访问权限来自这些组中的角色。"
 							bodyClassName="flex flex-col gap-3"
 						>
 							{groups == null ? (
 								<div
 									role="status"
-									aria-label="Loading groups"
+									aria-label="加载用户组中"
 									className="flex flex-col gap-3"
 								>
 									{[0, 1, 2].map((row) => (
@@ -431,7 +439,7 @@ const ProfileForm = ({
 							) : groups.length === 0 ? (
 								<EmptyState
 									variant={EmptyStateVariant.Inline}
-									title="Not A Member Of Any Group Yet"
+									title="尚未加入任何用户组"
 									icon={IconName.Users}
 									className={`w-full ${TABLE_CARD_CONTAINER_CLASSNAME}`}
 								/>
@@ -441,7 +449,7 @@ const ProfileForm = ({
 										key={group.id}
 										title={group.name}
 										description={
-											group.description || `Role: ${roleLabel(group.role)}`
+											group.description || `角色：${roleLabel(group.role)}`
 										}
 										leading={
 											<span

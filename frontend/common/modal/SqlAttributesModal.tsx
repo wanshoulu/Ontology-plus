@@ -38,7 +38,7 @@ const TruncatedDescription = ({ text }: { text: string | null }) => {
 	const value = text?.trim() ?? '';
 
 	if (value === '') {
-		return <span className="italic text-secondary">No Description</span>;
+		return <span className="italic text-secondary">无描述</span>;
 	}
 
 	return <Text text={value} />;
@@ -75,7 +75,7 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 			const response = await termsApi.getSqlAttributes(termId, { skip, limit: pageSize });
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load SQL attributes');
+				setError(response.message ?? '加载 SQL 属性失败');
 			} else {
 				setAttributes(response.data ?? []);
 				setTotalFor({ termId, total: response.total ?? 0 });
@@ -99,7 +99,7 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 				<div className="flex min-w-0 items-center gap-2">
 					<Icon name={IconName.CodeBracket} className="h-6 w-6 shrink-0 text-body" />
 					<h2 className="truncate text-sm font-semibold text-heading">
-						SQL Attributes - {term?.name} ({total})
+						SQL 属性 - {term?.name} ({total})
 					</h2>
 				</div>
 				<Button
@@ -108,14 +108,14 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Close SQL attributes"
+					aria-label="关闭 SQL 属性"
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto bg-surface-system p-4">
 				{loading ? (
-					<div role="status" aria-label="Loading SQL attributes">
+					<div role="status" aria-label="正在加载 SQL 属性">
 						<SkeletonSqlBlocks withHeading />
 					</div>
 				) : error != null ? (
@@ -127,11 +127,11 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 							type="button"
 							onClick={() => setRetryCount((count) => count + 1)}
 						>
-							Retry
+							重试
 						</Button>
 					</div>
 				) : attributes.length === 0 ? (
-					<EmptyState variant={EmptyStateVariant.Inline} title="No SQL Attributes" />
+					<EmptyState variant={EmptyStateVariant.Inline} title="暂无 SQL 属性" />
 				) : (
 					<ul className="space-y-4">
 						{attributes.map((attr) => (

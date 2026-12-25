@@ -42,13 +42,13 @@ export const FileUpload = ({
 	accept,
 	disabled: disabledProp = false,
 	uploading = false,
-	label = 'Click to upload',
+	label = '点击上传',
 	description,
 	validate,
 	error = null,
 	success = null,
 	onError,
-	'aria-label': ariaLabel = 'Upload a file',
+	'aria-label': ariaLabel = '上传文件',
 	className = '',
 }: FileUploadProps) => {
 	const disabled = disabledProp || uploading;
@@ -118,12 +118,12 @@ export const FileUpload = ({
 						<button
 							type="button"
 							disabled={disabled}
-							onClick={(event) => {
-								event.stopPropagation();
-								handleClear();
-							}}
-							aria-label="Remove selected file"
-							className="cursor-pointer disabled:cursor-default"
+						onClick={(event) => {
+							event.stopPropagation();
+							handleClear();
+						}}
+						aria-label="移除已选文件"
+						className="cursor-pointer disabled:cursor-default"
 						>
 							<Icon name={IconName.Trash} className="h-6 w-6" />
 						</button>
@@ -131,8 +131,8 @@ export const FileUpload = ({
 				) : (
 					<>
 						<div className="flex flex-col items-center gap-2 text-sm text-body">
-							<p className="text-sm/5 font-semibold text-body">Drag and drop</p>
-							<p className="text-xs/[18px] text-secondary">-or-</p>
+							<p className="text-sm/5 font-semibold text-body">拖放</p>
+							<p className="text-xs/[18px] text-secondary">或</p>
 						</div>
 						<Button
 							theme={ButtonTheme.HyperlinkOutline}
@@ -163,7 +163,7 @@ export const FileUpload = ({
 			{uploading ? (
 				<div className="flex items-center gap-1 text-sm text-body">
 					<Spinner aria-hidden />
-					<span>Uploading file</span>
+					<span>正在上传文件</span>
 				</div>
 			) : error ? (
 				<div role="alert" className="flex items-center gap-1 text-sm text-body">

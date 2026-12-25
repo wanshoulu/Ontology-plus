@@ -34,15 +34,15 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
 		if (password !== confirm) {
-			setError('Passwords do not match.');
+			setError('两次输入的密码不一致。');
 			return;
 		}
 		if (password.length < MIN_PASSWORD_LENGTH) {
-			setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+			setError(`密码长度至少为 ${MIN_PASSWORD_LENGTH} 个字符。`);
 			return;
 		}
 		if (password.length > MAX_PASSWORD_LENGTH) {
-			setError(`Password must be at most ${MAX_PASSWORD_LENGTH} characters.`);
+			setError(`密码长度最多为 ${MAX_PASSWORD_LENGTH} 个字符。`);
 			return;
 		}
 
@@ -50,7 +50,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 		setError(null);
 		const accepted = await invitationsApi.accept(token, password);
 		if (accepted.error) {
-			setError(accepted.message ?? 'Could not accept the invitation.');
+			setError(accepted.message ?? '无法接受邀请。');
 			setSubmitting(false);
 			return;
 		}
@@ -77,8 +77,8 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 					<div className="flex w-full flex-col gap-4">
 						<p className="text-sm text-body">
 							{kind === InvitationKind.Reset
-								? 'Password updated. Sign in to continue.'
-								: 'Account created. Sign in to continue.'}
+								? '密码已更新。请登录以继续。'
+								: '账户已创建。请登录以继续。'}
 						</p>
 						<Button
 							theme={ButtonTheme.Primary}
@@ -86,7 +86,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 							type="button"
 							onClick={() => router.push('/login')}
 						>
-							Sign in
+							登录
 						</Button>
 					</div>
 				) : (
@@ -96,17 +96,17 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 					>
 						<p className="text-xs text-secondary">
 							{kind === InvitationKind.Reset
-								? 'Set a new password for '
-								: 'Set a password for '}
+								? '为'
+								: '为'}
 							<span className="font-semibold text-body">{email}</span>
-							{kind === InvitationKind.Reset ? '.' : ' to finish joining.'}
+							{kind === InvitationKind.Reset ? '设置新密码。' : '设置密码以完成加入。'}
 						</p>
 						<div className="flex flex-col gap-1.5">
 							<label
 								htmlFor="invite-email"
 								className="text-xs font-semibold text-body dark:text-secondary"
 							>
-								Email
+								邮箱
 							</label>
 							<TextInput id="invite-email" type="email" readOnly value={email} />
 						</div>
@@ -115,7 +115,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 								htmlFor="invite-password"
 								className="text-xs font-semibold text-body dark:text-secondary"
 							>
-								Password
+								密码
 							</label>
 							<TextInput
 								id="invite-password"
@@ -133,7 +133,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 								htmlFor="invite-password-confirm"
 								className="text-xs font-semibold text-body dark:text-secondary"
 							>
-								Confirm password
+								确认密码
 							</label>
 							<TextInput
 								id="invite-password-confirm"
@@ -154,10 +154,10 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 							disabled={submitting}
 						>
 							{submitting
-								? 'Saving…'
+								? '保存中…'
 								: kind === InvitationKind.Reset
-									? 'Save Password'
-									: 'Create Password'}
+									? '保存密码'
+									: '创建密码'}
 						</Button>
 					</form>
 				)}

@@ -62,8 +62,8 @@ export type ModalCreateNewItemProps = {
  * shows the icon of what it creates, the pop-up's own `icon`.
  */
 const submitIconFor = (label: string, icon?: IconName): IconName | undefined => {
-	if (label.startsWith('Save')) return IconName.Save;
-	return /^(Creat|Add|Invit)/.test(label) ? icon : undefined;
+	if (label.startsWith('Save') || label.startsWith('保存')) return IconName.Save;
+	return /^(Creat|Add|Invit|创建|新建|添加|邀请)/.test(label) ? icon : undefined;
 };
 
 /**
@@ -101,9 +101,9 @@ export const ModalCreateNewItem = ({
 				onClick={onClose}
 				theme={ButtonTheme.Icon}
 				size={Size.SMALL}
-				iconOnly
-				aria-label="Close"
-			>
+			iconOnly
+			aria-label="关闭"
+		>
 				<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 			</Button>
 		</div>
@@ -137,9 +137,9 @@ export const ModalCreateNewItem = ({
 						{secondaryAction.label}
 					</Button>
 				)}
-				<Button theme={ButtonTheme.Outline} size={Size.REGULAR} onClick={onClose}>
-					Cancel
-				</Button>
+			<Button theme={ButtonTheme.Outline} size={Size.REGULAR} onClick={onClose}>
+				取消
+			</Button>
 				<Button
 					onClick={() => {
 						void onSubmit();

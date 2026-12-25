@@ -32,8 +32,8 @@ export const ConfirmModal = ({
 	open,
 	title,
 	message,
-	confirmLabel = 'Delete',
-	cancelLabel = 'Cancel',
+	confirmLabel = '删除',
+	cancelLabel = '取消',
 	onConfirm,
 	onCancel,
 	confirming = false,
@@ -66,9 +66,9 @@ export const ConfirmModal = ({
 					disabled={confirming}
 					theme={ButtonTheme.Icon}
 					size={Size.SMALL}
-					iconOnly
-					aria-label="Close"
-				>
+				iconOnly
+				aria-label="关闭"
+			>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
 			</div>

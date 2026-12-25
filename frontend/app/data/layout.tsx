@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { requireUser } from '@/auth/auth-guards';
 
 export const metadata: Metadata = {
-	title: 'Data',
+	title: '数据',
 };
 
 export default async function DataLayout({ children }: { children: React.ReactNode }) {

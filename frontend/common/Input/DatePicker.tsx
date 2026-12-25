@@ -5,6 +5,7 @@
 'use client';
 
 import dayjs, { type Dayjs } from 'dayjs';
+import 'dayjs/locale/zh-cn';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/common/Button';
 import { Icon, IconName } from '@/common/icons';
@@ -13,11 +14,13 @@ import { ButtonTheme, Size } from '@/enums/button';
 import { PopoverAlign } from '@/enums/popover';
 import { fieldBorder } from './fieldStyles';
 
+dayjs.locale('zh-cn');
+
 /** A day as the form stores it: YYYY-MM-DD, with no time or zone. */
 const STORED = 'YYYY-MM-DD';
 const SHOWN = 'MMMM D, YYYY';
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 const YEAR_SPAN = 120;
 
 const parse = (value: string | null | undefined): Dayjs | null => {
@@ -132,7 +135,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 						// Day, then year, then month, then back to the day.
 						onClick={() => setView('years')}
 						className="inline-flex cursor-pointer items-center gap-1 rounded py-1.5 pr-1 pl-2 text-sm font-semibold text-heading hover:text-action-text"
-						aria-label="Choose month and year"
+						aria-label="选择月份和年份"
 					>
 						{shown.format('MMMM YYYY')}
 						<Icon name={IconName.ChevronDown} className="h-6 w-6" aria-hidden />
@@ -141,7 +144,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 						<button
 							type="button"
 							className={NAV_BUTTON}
-							aria-label="Previous month"
+							aria-label="上个月"
 							disabled={min != null && shown.isSame(min, 'month')}
 							onClick={() => setShown(shown.subtract(1, 'month'))}
 						>
@@ -150,7 +153,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 						<button
 							type="button"
 							className={NAV_BUTTON}
-							aria-label="Next month"
+							aria-label="下个月"
 							disabled={max != null && shown.isSame(max, 'month')}
 							onClick={() => setShown(shown.add(1, 'month'))}
 						>
@@ -164,7 +167,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 						type="button"
 						onClick={() => setView('years')}
 						className="inline-flex cursor-pointer items-center gap-1 rounded py-1.5 pr-1 pl-2 text-sm font-semibold text-heading hover:text-action-text"
-						aria-label="Choose year"
+						aria-label="选择年份"
 					>
 						{shown.year()}
 						<Icon name={IconName.ChevronDown} className="h-6 w-6" aria-hidden />
@@ -219,7 +222,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 					ref={listRef}
 					tabIndex={-1}
 					className="max-h-[224px] w-full overflow-y-auto py-3"
-					aria-label="Years"
+					aria-label="年份列表"
 				>
 					{years.map((year) => (
 						<li key={year}>
@@ -281,7 +284,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 							type="button"
 							onClick={onClear}
 						>
-							Clear
+							清除
 						</Button>
 					) : null}
 					<Button
@@ -293,7 +296,7 @@ const Calendar = ({ value, max, min, onApply, onClear }: CalendarProps) => {
 							if (draft != null && draftInBounds) onApply(draft);
 						}}
 					>
-						Apply
+						应用
 					</Button>
 				</div>
 			) : null}
@@ -330,7 +333,7 @@ export const DatePicker = ({
 	disabled = false,
 	error = false,
 	'aria-describedby': describedBy,
-	placeholder = 'Select a date',
+	placeholder = '选择日期',
 }: DatePickerProps) => {
 	const day = parse(value);
 	return (

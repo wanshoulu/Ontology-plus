@@ -22,7 +22,7 @@ const ConsentForm = () => {
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [outcome, setOutcome] = useState<'granted' | 'denied' | null>(null);
-	const clientId = params.get('client_id') ?? 'the MCP client';
+	const clientId = params.get('client_id') ?? '该 MCP 客户端';
 	const scopes = (params.get('scope') ?? '')
 		.split(' ')
 		.map((scope) => scope.trim())
@@ -48,22 +48,22 @@ const ConsentForm = () => {
 			followOAuthRedirect(result.data.url);
 			return;
 		}
-		setError(result.error?.message ?? 'Could not complete authorization.');
+		setError(result.error?.message ?? '无法完成授权。');
 		setSubmitting(false);
 	};
 
 	if (outcome === 'granted') {
 		return (
-			<OauthStatus title="Thank You">
-				Authentication successful. You can close this page.
+			<OauthStatus title="谢谢">
+				认证成功，您可以关闭此页面。
 			</OauthStatus>
 		);
 	}
 
 	if (outcome === 'denied') {
 		return (
-			<OauthStatus title="Authorization Cancelled">
-				You can close this page and return to the application that started sign-in.
+			<OauthStatus title="授权已取消">
+				您可以关闭此页面，并返回发起登录的应用程序。
 			</OauthStatus>
 		);
 	}
@@ -71,16 +71,16 @@ const ConsentForm = () => {
 	return (
 		<div className="flex w-full max-w-md flex-col gap-5">
 			<div className="space-y-2 text-center">
-				<h1 className="text-xl font-semibold text-heading">Authorize MCP access</h1>
+				<h1 className="text-xl font-semibold text-heading">授权 MCP 访问</h1>
 				<p className="text-sm text-body dark:text-secondary">
-					{clientId} is requesting access to Auto Ontology as your account.
+					{clientId} 正在请求以您的账户访问 Auto Ontology。
 				</p>
 			</div>
 
 			{scopes.length ? (
 				<div className="rounded-md border border-divider p-4">
 					<p className="mb-2 text-xs font-semibold text-body dark:text-secondary">
-						Requested access
+						请求的访问权限
 					</p>
 					<ul className="space-y-1 text-sm text-heading">
 						{scopes.map((scope) => (
@@ -100,7 +100,7 @@ const ConsentForm = () => {
 					disabled={submitting}
 					onClick={() => submit(false)}
 				>
-					Cancel
+					取消
 				</Button>
 				<Button
 					theme={ButtonTheme.Primary}
@@ -109,7 +109,7 @@ const ConsentForm = () => {
 					disabled={submitting}
 					onClick={() => submit(true)}
 				>
-					{submitting ? 'Authorizing…' : 'Authorize'}
+					{submitting ? '授权中…' : '授权'}
 				</Button>
 			</div>
 		</div>

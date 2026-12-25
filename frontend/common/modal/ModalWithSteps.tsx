@@ -90,17 +90,17 @@ export const ModalWithSteps = ({
 					onClick={onClose}
 					theme={ButtonTheme.Icon}
 					size={Size.SMALL}
-					iconOnly
-					aria-label="Close"
-				>
+				iconOnly
+				aria-label="关闭"
+			>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
 			</div>
 
 			<nav
-				className="flex min-h-[42px] flex-wrap items-center gap-1 border-b border-[var(--color-menu-divider)] bg-surface-default px-5 py-2"
-				aria-label="Connection wizard steps"
-			>
+			className="flex min-h-[42px] flex-wrap items-center gap-1 border-b border-[var(--color-menu-divider)] bg-surface-default px-5 py-2"
+			aria-label="连接向导步骤"
+		>
 				{steps.map((label, index) => {
 					const status = getStepStatus(index, activeStep, disabledSteps);
 					return (
@@ -147,7 +147,7 @@ export const ModalWithSteps = ({
 						const isPrimary = action.variant !== 'outline';
 						const icon =
 							action.icon ??
-							(isPrimary && action.label.startsWith('Save')
+							(isPrimary && (action.label.startsWith('Save') || action.label.startsWith('保存'))
 								? IconName.Save
 								: undefined);
 						return (

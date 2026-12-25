@@ -366,10 +366,10 @@ export const DataTreeSelect = ({
 					void onToggle();
 				}}
 				className={`inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-body ${menu ? 'group-hover:text-action-text' : ''}`}
-				aria-label={isOpen ? 'Collapse' : 'Expand'}
+				aria-label={isOpen ? '折叠' : '展开'}
 			>
 				{loadingIds[id] ? (
-					<Spinner aria-label="Loading" />
+					<Spinner aria-label="加载中" />
 				) : hasChildren ? (
 					<Icon
 						name={isOpen ? IconName.ChevronDown : IconName.ChevronRight}

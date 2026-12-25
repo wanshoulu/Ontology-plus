@@ -8,8 +8,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const tabs = [
-	{ href: '/admin/users', label: 'Users' },
-	{ href: '/admin/sso', label: 'Single Sign-On' },
+	{ href: '/admin/users', label: '用户' },
+	{ href: '/admin/sso', label: '单点登录' },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {

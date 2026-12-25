@@ -161,7 +161,7 @@ export const auth = betterAuth({
 					: 0;
 				if (removesLastExactAdmin(targetUser?.role, null, otherExactAdmins)) {
 					throw new APIError('BAD_REQUEST', {
-						message: 'The last admin cannot be deleted.',
+						message: '不能删除最后一名管理员。',
 					});
 				}
 				return;
@@ -178,7 +178,7 @@ export const auth = betterAuth({
 			const currentRoles = targetUser.role.split(',');
 			if (body.userId === session.user.id && !sameRoles(currentRoles, requestedRoles)) {
 				throw new APIError('BAD_REQUEST', {
-					message: 'You cannot change your own role.',
+					message: '不能修改您自己的角色。',
 				});
 			}
 
@@ -189,7 +189,7 @@ export const auth = betterAuth({
 					: 0;
 			if (removesLastExactAdmin(targetUser.role, nextRole, otherExactAdmins)) {
 				throw new APIError('BAD_REQUEST', {
-					message: 'The last admin cannot be made a viewer.',
+					message: '不能将最后一名管理员设为浏览者。',
 				});
 			}
 		}),

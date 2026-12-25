@@ -77,7 +77,7 @@ export const RelationshipsModal = ({
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load related entities');
+				setError(response.message ?? '加载相关实体失败');
 			} else {
 				setRows(response.data ?? []);
 				setTotal(response.total ?? 0);
@@ -94,12 +94,12 @@ export const RelationshipsModal = ({
 	const columns: TableColumn<ExplorationNode>[] = [
 		{
 			key: 'type',
-			header: 'Type',
+			header: '类型',
 			width: 'w-16',
 			cell: (row) => {
 				const typeLabel =
 					row.layer === ExplorationLayer.Semantic
-						? 'Term'
+						? '术语'
 						: catalogNodeInfo[row.nodeType].title;
 				return (
 					<Hint text={typeLabel}>
@@ -123,24 +123,24 @@ export const RelationshipsModal = ({
 		},
 		{
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			cell: (row) => {
 				const href = nodeHref(row);
 				return (
 					<div className="flex items-center justify-between gap-2">
 						<Text text={row.name} fill />
 						{href == null ? (
-							<Hint text={`${row.name} has no catalog location to open`}>
+							<Hint text={`${row.name} 没有可打开的目录位置`}>
 								<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-disabled">
 									<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 								</span>
 							</Hint>
 						) : (
-							<Hint text={`Go to ${row.name}`}>
+							<Hint text={`前往 ${row.name}`}>
 								<NextLink
 									href={href}
 									className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-secondary transition-colors hover:bg-action-light-hover hover:text-action-fill dark:hover:bg-action-selected dark:hover:text-action-fill-hover"
-									aria-label={`Open ${row.name}`}
+									aria-label={`打开 ${row.name}`}
 								>
 									<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 								</NextLink>
@@ -152,7 +152,7 @@ export const RelationshipsModal = ({
 		},
 		{
 			key: 'relationships',
-			header: 'Relationships',
+			header: '关系',
 			width: 'w-32',
 			headerClassName: 'text-center!',
 			className: 'text-center',
@@ -160,7 +160,7 @@ export const RelationshipsModal = ({
 		},
 		{
 			key: 'focus',
-			header: 'Focus on graph',
+			header: '在图上聚焦',
 			width: 'w-36',
 			headerClassName: 'px-0! text-center!',
 			className: 'px-0! text-center',
@@ -173,8 +173,8 @@ export const RelationshipsModal = ({
 					<Hint
 						text={
 							focusable
-								? `Focus ${row.name} on the graph`
-								: `${row.name} is not shown on the current graph`
+								? `在图上聚焦 ${row.name}`
+								: `${row.name} 未显示在当前图上`
 						}
 					>
 						{/* A disabled button gets no pointer events, so the span carries the hint. */}
@@ -186,7 +186,7 @@ export const RelationshipsModal = ({
 								type="button"
 								onClick={() => onFocus(row.id)}
 								disabled={!focusable}
-								aria-label={`Focus ${row.name} on the graph`}
+								aria-label={`在图上聚焦 ${row.name}`}
 							>
 								<Icon name={IconName.Focus} className="h-6 w-6" />
 							</Button>
@@ -198,7 +198,7 @@ export const RelationshipsModal = ({
 	];
 
 	// Named for what the layer relates: terms, or tables and views.
-	const related = node?.layer === ExplorationLayer.Semantic ? 'Related Terms' : 'Related Tables';
+	const related = node?.layer === ExplorationLayer.Semantic ? '相关术语' : '相关表';
 	return (
 		<Modal
 			docked
@@ -219,14 +219,14 @@ export const RelationshipsModal = ({
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label={`Close ${related.toLowerCase()}`}
+					aria-label={`关闭${related.toLowerCase()}`}
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
 			</header>
 			<div className="max-h-[45dvh] overflow-y-auto bg-surface-system p-4">
 				{loading ? (
-					<div role="status" aria-label={`Loading ${related.toLowerCase()}`}>
+					<div role="status" aria-label={`正在加载${related.toLowerCase()}`}>
 						<SkeletonTable columns={columns.length} rows={pageRowCount} />
 					</div>
 				) : error != null ? (
@@ -236,7 +236,7 @@ export const RelationshipsModal = ({
 						columns={columns}
 						rows={rows}
 						rowKey={(row) => row.id}
-						emptyMessage={`No ${related}`}
+						emptyMessage={`暂无${related}`}
 					/>
 				)}
 			</div>
