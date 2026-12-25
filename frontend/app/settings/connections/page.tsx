@@ -22,7 +22,7 @@ export default async function ConnectionsSettingsPage() {
 								error={
 									envConnections.error
 										? (envConnections.message ??
-											'Failed to load connection strings.')
+											'加载连接字符串失败。')
 										: null
 								}
 							/>

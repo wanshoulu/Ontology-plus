@@ -250,7 +250,7 @@ const RIBBON: Record<CertificationStatus, { label: string; tone: string }> = {
 		tone: 'bg-warning-bg text-warning',
 	},
 	[CertificationStatus.Pending]: {
-		label: '待认证',
+		label: '待审批',
 		tone: 'bg-link-hover-bg text-link-hover',
 	},
 };

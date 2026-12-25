@@ -29,7 +29,7 @@ import type { Database } from '@/types/datasources';
 import type { ImportEntityCounts, ImportSummary } from '@/types/modelInterchange';
 
 const FORMAT_LABEL: Record<ModelFormat, string> = {
-	[ModelFormat.AUTO_ONTOLOGY]: 'Native Auto Ontology',
+	[ModelFormat.AUTO_ONTOLOGY]: '原生 Auto Ontology',
 	[ModelFormat.OSSIE]: 'Apache Ossie',
 };
 
@@ -45,11 +45,11 @@ const FORMAT_OPTIONS: { value: ModelFormat; description: string }[] = [
 	{
 		value: ModelFormat.AUTO_ONTOLOGY,
 		description:
-			'Everything Auto Ontology stores, including catalog objects Ossie cannot name.',
+			'Auto Ontology 存储的全部内容，包括 Ossie 无法命名的目录对象。',
 	},
 	{
 		value: ModelFormat.OSSIE,
-		description: 'Open Semantic Interchange model, portable to other Ossie tools.',
+		description: 'Open Semantic Interchange 模型，可移植到其他 Ossie 工具。',
 	},
 ];
 
@@ -68,24 +68,24 @@ const createdCountEntries = (counts: ImportEntityCounts): [string, number][] =>
 	Object.entries(counts).filter(([, value]) => value > 0);
 
 const importSummaryText = (summary: ImportSummary): string => {
-	const parts = [`Read as ${FORMAT_LABEL[summary.format]}`];
+	const parts = [`已按 ${FORMAT_LABEL[summary.format]} 读取`];
 	for (const [key, value] of createdCountEntries(summary.created)) {
-		parts.push(`Created ${value} ${key.replace(/_/g, ' ')}`);
+		parts.push(`已创建 ${value} 个 ${key.replace(/_/g, ' ')}`);
 	}
 	if (summary.embeddings) {
 		parts.push(
 			summary.embeddings.skipped
-				? 'Embeddings skipped (embed API key not configured)'
-				: `Embedded ${summary.embeddings.data_rows} data row(s) and ${summary.embeddings.semantic_rows} semantic row(s)`,
+				? '已跳过嵌入生成（未配置 embed API 密钥）'
+				: `已嵌入 ${summary.embeddings.data_rows} 行数据和 ${summary.embeddings.semantic_rows} 行语义数据`,
 		);
 	}
-	return parts.join('; ');
+	return parts.join('；');
 };
 
 const isYamlFile = (file: File): boolean => /\.ya?ml$/i.test(file.name);
 
 const validateYamlFile = (file: File): string | null =>
-	isYamlFile(file) ? null : 'Please choose a .yaml or .yml file.';
+	isYamlFile(file) ? null : '请选择 .yaml 或 .yml 文件。';
 
 export const ImportExportView = () => {
 	const [databases, setDatabases] = useState<Database[]>([]);
@@ -116,7 +116,7 @@ export const ImportExportView = () => {
 			const res = await datasources.getDBs();
 			if (!active) return;
 			if (res.error) {
-				setDatabasesError(res.message ?? 'Failed to load databases.');
+				setDatabasesError(res.message ?? '加载数据库失败。');
 				setDatabases([]);
 			} else {
 				const data = res.data ?? [];
@@ -169,7 +169,7 @@ export const ImportExportView = () => {
 			);
 			if (res.error) {
 				exportProgress.fail();
-				setExportError(res.message ?? 'Failed to export model.');
+				setExportError(res.message ?? '导出模型失败。');
 				return;
 			}
 			await exportProgress.complete();
@@ -180,12 +180,12 @@ export const ImportExportView = () => {
 			setImportMessage(null);
 			setExportMessage(
 				withOntology
-					? `Model exported as ${FORMAT_LABEL[exportFormat]}, with its ontology and mapping.`
-					: `Model exported as ${FORMAT_LABEL[exportFormat]}.`,
+					? `模型已按 ${FORMAT_LABEL[exportFormat]} 格式导出，包含其本体和映射。`
+					: `模型已按 ${FORMAT_LABEL[exportFormat]} 格式导出。`,
 			);
 		} catch {
 			exportProgress.fail();
-			setExportError('Failed to export model.');
+			setExportError('导出模型失败。');
 		} finally {
 			setExporting(false);
 		}
@@ -216,7 +216,7 @@ export const ImportExportView = () => {
 		setImporting(false);
 
 		if (res.error) {
-			setImportError(res.message ?? 'Failed to import model.');
+			setImportError(res.message ?? '导入模型失败。');
 			return;
 		}
 
@@ -234,19 +234,19 @@ export const ImportExportView = () => {
 				<div className="flex items-center gap-2">
 					<Icon name={IconName.Upload} className="h-6 w-6 shrink-0 text-body" />
 					<Text as="h1" variant={TextVariant.PageTitle}>
-						Import / Export
+						导入 / 导出
 					</Text>
 				</div>
 			</StickyPageHeader>
 
 			<div className="mx-auto flex w-full max-w-[900px] flex-col gap-5">
 				<SettingsSection
-					title="Export Model"
+					title="导出模型"
 					bodyClassName="flex flex-col gap-3"
-					hint="Download the catalog and semantic layer for the selected databases as a YAML file, or as a .zip when the Ossie ontology is included."
+					hint="将所选数据库的目录和语义层下载为 YAML 文件；包含 Ossie 本体时则打包为 .zip 文件。"
 				>
 					<fieldset>
-						<legend className="text-sm font-semibold text-body">Select Format</legend>
+						<legend className="text-sm font-semibold text-body">选择格式</legend>
 						<div className="mt-3 flex flex-col gap-3">
 							{FORMAT_OPTIONS.map(({ value, description }) => (
 								<label
@@ -276,30 +276,29 @@ export const ImportExportView = () => {
 						<div className="flex items-center justify-between gap-4 rounded-lg border border-divider bg-surface-default px-4 py-3">
 							<div className="flex flex-col gap-0.5">
 								<span className="text-sm font-semibold text-body">
-									Include Ontology and Mapping
+									包含本体和映射
 								</span>
 								<span className="text-xs/[18px] text-secondary">
-									Also exports the terms as an Ossie ontology, with a mapping onto
-									the semantic model, as a .zip of three files.
+									同时将术语导出为 Ossie 本体，并附带其与语义模型的映射，打包为包含三个文件的 .zip。
 								</span>
 							</div>
 							<Toggle
 								checked={includeOntology}
-								aria-label="Include Ontology and Mapping"
+								aria-label="包含本体和映射"
 								onChange={setIncludeOntology}
 							/>
 						</div>
 					) : null}
 
 					<div className="-mb-2 flex items-center">
-						<p className="text-sm font-semibold text-body">Select Data</p>
+						<p className="text-sm font-semibold text-body">选择数据</p>
 						{databases.length > 0 ? (
 							<button
 								type="button"
 								onClick={toggleSelectAll}
 								className="cursor-pointer p-2 text-sm text-link transition-colors hover:text-link-hover"
 							>
-								{allSelected ? 'Deselect All' : 'Select All'}
+								{allSelected ? '取消全选' : '全选'}
 							</button>
 						) : null}
 					</div>
@@ -311,7 +310,7 @@ export const ImportExportView = () => {
 					) : databasesError ? (
 						<p className="text-sm text-error-text">{databasesError}</p>
 					) : databases.length === 0 ? (
-						<p className="text-sm text-secondary">No Databases Found.</p>
+						<p className="text-sm text-secondary">未找到数据库。</p>
 					) : (
 						<div className="flex max-h-72 flex-col gap-3 overflow-y-auto">
 							{databases.map((db) => (
@@ -330,7 +329,7 @@ export const ImportExportView = () => {
 										</span>
 										<span className="block text-xs/[18px] text-secondary">
 											{db.description ||
-												`${db.num_of_schemas} ${db.num_of_schemas === 1 ? 'schema' : 'schemas'}`}
+												`${db.num_of_schemas} 个 Schema`}
 										</span>
 									</span>
 								</label>
@@ -344,13 +343,13 @@ export const ImportExportView = () => {
 						{exporting ? (
 							<span
 								role="status"
-								aria-label={`Exporting model, ${Math.round(exportProgress.value)} percent`}
+								aria-label={`正在导出模型，${Math.round(exportProgress.value)}%`}
 								className="flex items-center gap-2"
 							>
 								<Spinner aria-hidden />
 								<Text
 									variant={TextVariant.Body}
-									text={`Loading ${Math.round(exportProgress.value)}%`}
+									text={`加载中 ${Math.round(exportProgress.value)}%`}
 								/>
 							</span>
 						) : null}
@@ -365,42 +364,41 @@ export const ImportExportView = () => {
 							iconPosition="left"
 						>
 							<Icon name={IconName.Download} className="h-6 w-6" />
-							Export
+							导出
 						</Button>
 					</div>
 				</SettingsSection>
 
 				<SettingsSection
-					title="Import Model"
+					title="导入模型"
 					bodyClassName="flex flex-col gap-3"
-					hint="Upload a native Auto Ontology or Apache Ossie model YAML file to write it into the catalog and semantic layer. The format is detected from the file."
+					hint="上传原生 Auto Ontology 或 Apache Ossie 模型的 YAML 文件，将其写入目录和语义层。格式将根据文件自动检测。"
 				>
 					<FileUpload
 						value={importFile}
 						uploading={importing}
 						onChange={handleImportFileChange}
 						error={confirmImportOpen ? null : importError}
-						success={importSummary && !importFile ? 'File uploaded successfully' : null}
+						success={importSummary && !importFile ? '文件上传成功' : null}
 						onError={setImportError}
 						validate={validateYamlFile}
 						accept=".yaml,.yml"
-						description="YAML files (.yaml, .yml)"
-						aria-label="Upload a Auto Ontology or Apache Ossie model YAML file"
+						description="YAML 文件（.yaml、.yml）"
+						aria-label="上传 Auto Ontology 或 Apache Ossie 模型 YAML 文件"
 					/>
 
 					<div className="flex items-center justify-between gap-4 rounded-lg border border-divider bg-surface-default px-4 py-3">
 						<div className="flex flex-col gap-0.5">
 							<span className="text-sm font-semibold text-body">
-								Replace Existing Data
+								替换现有数据
 							</span>
 							<span className="text-xs/[18px] text-secondary">
-								Deletes semantic-layer data for the imported databases that
-								isn&apos;t in this file.
+								删除所导入数据库中不包含在此文件内的语义层数据。
 							</span>
 						</div>
 						<Toggle
 							checked={replace}
-							aria-label="Replace Existing Data"
+							aria-label="替换现有数据"
 							onChange={setReplace}
 						/>
 					</div>
@@ -408,16 +406,15 @@ export const ImportExportView = () => {
 					<div className="flex items-center justify-between gap-4 rounded-lg border border-divider bg-surface-default px-4 py-3">
 						<div className="flex flex-col gap-0.5">
 							<span className="text-sm font-semibold text-body">
-								Regenerate Embeddings
+								重新生成嵌入
 							</span>
 							<span className="text-xs/[18px] text-secondary">
-								Embeds newly created nodes and pushes them into the vector
-								databases.
+								为新建节点生成嵌入，并将其写入向量数据库。
 							</span>
 						</div>
 						<Toggle
 							checked={embed}
-							aria-label="Regenerate Embeddings"
+							aria-label="重新生成嵌入"
 							onChange={setEmbed}
 						/>
 					</div>
@@ -432,7 +429,7 @@ export const ImportExportView = () => {
 							iconPosition="left"
 						>
 							<Icon name={IconName.Upload} className="h-6 w-6" />
-							Import
+							导入
 						</Button>
 					</div>
 				</SettingsSection>
@@ -440,22 +437,19 @@ export const ImportExportView = () => {
 
 			<ConfirmModal
 				open={confirmImportOpen}
-				title="Import Model"
+				title="导入模型"
 				message={
 					<>
-						This writes <strong>{importFile?.name}</strong> into the catalog and
-						semantic layer.
+						此操作将把 <strong>{importFile?.name}</strong> 写入目录和语义层。
 						{replace ? (
 							<>
 								{' '}
-								Because <strong>Replace Existing Data</strong> is on, semantic-layer
-								data for the imported databases that isn&apos;t in this file will be
-								deleted. This action cannot be undone.
+								由于已开启<strong>替换现有数据</strong>，所导入数据库中不包含在此文件内的语义层数据将被删除。此操作无法撤销。
 							</>
 						) : null}
 					</>
 				}
-				confirmLabel="Import"
+				confirmLabel="导入"
 				tone="default"
 				icon={IconName.Upload}
 				onConfirm={handleConfirmImport}
@@ -466,7 +460,7 @@ export const ImportExportView = () => {
 
 			<Toast
 				open={importMessage !== null}
-				title={`Model Import ${importSummary ? FORMAT_LABEL[importSummary.format] : ''} successfully:`}
+				title={`模型已按 ${importSummary ? FORMAT_LABEL[importSummary.format] : ''} 格式成功导入：`}
 				message={importMessage ?? ''}
 				variant={ToastVariant.Success}
 				onClose={() => setImportMessage(null)}

@@ -11,8 +11,8 @@ import { IconName } from '@/common/icons';
 import { Role } from '@/enums/auth';
 
 const ROLE_OPTIONS = [
-	{ value: Role.Viewer, label: 'Viewer' },
-	{ value: Role.Admin, label: 'Admin' },
+	{ value: Role.Viewer, label: '查看者' },
+	{ value: Role.Admin, label: '管理员' },
 ];
 
 export type InviteUserInput = {
@@ -38,18 +38,17 @@ export const InviteUserModal = ({ submitting, error, onClose, onInvite }: Invite
 			onClose={onClose}
 			error={error}
 			icon={IconName.Envelope}
-			title="Invite User"
-			submitLabel={submitting ? 'Inviting…' : 'Invite'}
+			title="邀请用户"
+			submitLabel={submitting ? '邀请中…' : '邀请'}
 			canSubmit={!submitting && email.trim() !== ''}
 			submitting={submitting}
 			onSubmit={() => onInvite({ email, name: '', role })}
 		>
 			<p className="text-sm text-body">
-				Create a one-time link for a specific user by email and send it yourself. The link
-				expires in 2 days.
+				通过邮箱为特定用户创建一次性链接，并自行发送。链接将在 2 天后过期。
 			</p>
 			<label className="block space-y-1" htmlFor="invite-email">
-				<span className="block text-sm font-semibold text-body">Email</span>
+				<span className="block text-sm font-semibold text-body">邮箱</span>
 				<TextInput
 					id="invite-email"
 					type="email"
@@ -60,7 +59,7 @@ export const InviteUserModal = ({ submitting, error, onClose, onInvite }: Invite
 				/>
 			</label>
 			<label className="block space-y-1" htmlFor="invite-role">
-				<span className="block text-sm font-semibold text-body">Role</span>
+				<span className="block text-sm font-semibold text-body">角色</span>
 				<Dropdown id="invite-role" value={role} options={ROLE_OPTIONS} onChange={setRole} />
 			</label>{' '}
 		</ModalCreateNewItem>

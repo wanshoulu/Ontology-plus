@@ -59,7 +59,7 @@ export const TermCard = ({ term, owners, stats, onClick }: TermCardProps) => {
 						{term.description}
 					</p>
 				) : (
-					<p className="text-sm italic text-secondary">No Description Available</p>
+					<p className="text-sm italic text-secondary">暂无描述</p>
 				)}
 			</div>
 

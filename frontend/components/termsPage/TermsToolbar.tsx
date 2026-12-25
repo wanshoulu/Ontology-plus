@@ -14,22 +14,22 @@ import { EMPTY_TERM_FILTERS } from '@/lib/termsListing';
 import type { TermFilters, TermsToolbarProps } from '@/types/termsListing';
 
 const SORT_OPTIONS = [
-	{ key: TermSortKey.Name, label: 'Name' },
-	{ key: TermSortKey.Certification, label: 'Certification' },
-	{ key: TermSortKey.ColumnAttributes, label: 'Column Attributes' },
-	{ key: TermSortKey.SqlAttributes, label: 'SQL Attributes' },
-	{ key: TermSortKey.RelatedTerms, label: 'Related Terms' },
+	{ key: TermSortKey.Name, label: '名称' },
+	{ key: TermSortKey.Certification, label: '认证' },
+	{ key: TermSortKey.ColumnAttributes, label: '列属性' },
+	{ key: TermSortKey.SqlAttributes, label: 'SQL 属性' },
+	{ key: TermSortKey.RelatedTerms, label: '相关术语' },
 ];
 
 const FILTER_GROUPS = [
-	{ key: 'ownerIds', label: 'Owners', options: 'owners' },
+	{ key: 'ownerIds', label: '负责人', options: 'owners' },
 	{
 		key: 'certifications',
-		label: 'Certification',
+		label: '认证',
 		options: 'certifications',
-		allLabel: 'All Status',
+		allLabel: '全部状态',
 	},
-	{ key: 'tagIds', label: 'Tags', options: 'tags' },
+	{ key: 'tagIds', label: '标签', options: 'tags' },
 ] as const;
 
 /**
@@ -56,8 +56,8 @@ export const TermsToolbar = ({
 			<InputsSearch
 				value={searchQuery}
 				onChange={onSearchChange}
-				placeholder="Search Terms…"
-				aria-label="Search terms"
+				placeholder="搜索术语…"
+				aria-label="搜索术语"
 				className="min-w-0 flex-1"
 			/>
 			<div className="flex shrink-0 items-center gap-2">
@@ -88,7 +88,7 @@ export const TermsToolbar = ({
 					onClick={() =>
 						onViewModeChange(isCard ? TermsViewMode.Table : TermsViewMode.Card)
 					}
-					aria-label={isCard ? 'Switch to table view' : 'Switch to card view'}
+					aria-label={isCard ? '切换到表格视图' : '切换到卡片视图'}
 					className={`inline-flex items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
 				>
 					<Icon

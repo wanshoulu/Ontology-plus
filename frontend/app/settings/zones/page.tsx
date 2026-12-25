@@ -43,7 +43,7 @@ import { ownerQueries } from '@/lib/queries/owners';
 import type { Owner } from '@/types/owners';
 import { Hint } from '@/common/Hint';
 
-const SORT_OPTIONS: SortMenuOption<'name'>[] = [{ key: 'name', label: 'Name' }];
+const SORT_OPTIONS: SortMenuOption<'name'>[] = [{ key: 'name', label: '名称' }];
 
 const DEFAULT_ZONE_COLOR = '#6bacdb';
 
@@ -258,16 +258,16 @@ const ZoneCard = ({
 						<h2 className="min-w-0 truncate text-base leading-6 font-semibold text-heading">
 							{zone.name}
 						</h2>
-						{!zone.enabled ? <Tag label="Disabled" muted /> : null}
+						{!zone.enabled ? <Tag label="已停用" muted /> : null}
 					</div>
 					<p className="truncate text-sm leading-5 text-secondary">
-						{zone.description?.trim() ? zone.description : 'No description'}
+						{zone.description?.trim() ? zone.description : '无描述'}
 					</p>
 				</div>
 				<PopoverMenu
 					items={[
 						{
-							label: 'Edit',
+							label: '编辑',
 							icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 							onClick: () => onEdit(zone),
 						},
@@ -275,7 +275,7 @@ const ZoneCard = ({
 						...(isAdmin
 							? [
 									{
-										label: zone.enabled ? 'Disable' : 'Enable',
+										label: zone.enabled ? '停用' : '启用',
 										icon: (
 											<Icon
 												name={
@@ -291,7 +291,7 @@ const ZoneCard = ({
 								]
 							: []),
 						{
-							label: 'Delete',
+							label: '删除',
 							icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 							onClick: () => onDelete(zone),
 							danger: true,
@@ -304,7 +304,7 @@ const ZoneCard = ({
 							iconOnly
 							type="button"
 							onClick={toggle}
-							aria-label="Zone actions"
+							aria-label="数据域操作"
 						>
 							<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 						</Button>
@@ -330,12 +330,12 @@ const ZoneCard = ({
 						className={`truncate ${members.length === 0 ? 'text-body' : 'text-secondary'}`}
 					>
 						{members.length === 0
-							? 'No members'
-							: `${members.length} ${members.length === 1 ? 'member' : 'members'}`}
+							? '无成员'
+							: `${members.length} 名成员`}
 					</span>
 				</div>
 				<div className="flex min-w-0 shrink-0 items-center gap-2">
-					<span className="truncate text-body">{owner?.name ?? 'Unassigned'}</span>
+					<span className="truncate text-body">{owner?.name ?? '未分配'}</span>
 					{owner ? (
 						<OwnerAvatar owner={owner} />
 					) : (
@@ -518,7 +518,7 @@ export default function ZonesSettingsPage() {
 		setTreeLoading(true);
 		const response = await datasources.getDBs();
 		if (response.error) {
-			setTreeError(response.message ?? 'Failed to load catalog data.');
+			setTreeError(response.message ?? '加载目录数据失败。');
 			setTreeDatabases([]);
 			setTreeLoading(false);
 			return [];
@@ -596,7 +596,7 @@ export default function ZonesSettingsPage() {
 		if (modalMode === 'edit' && editingZoneId != null && !editItemsHydrated) {
 			const detailResponse = await zonesApi.getById(editingZoneId, currentUserId);
 			if (detailResponse.error) {
-				setSubmitError(detailResponse.message ?? 'Failed to load zone items.');
+				setSubmitError(detailResponse.message ?? '加载数据域条目失败。');
 			} else {
 				const itemIds = detailResponse.data?.items.map((item) => item.id) ?? [];
 				effectiveSelectedItems = new Set(itemIds);
@@ -643,7 +643,7 @@ export default function ZonesSettingsPage() {
 
 			if (response.error) {
 				setSubmitting(false);
-				setSubmitError(response.message ?? 'Failed to create zone.');
+				setSubmitError(response.message ?? '创建数据域失败。');
 				return;
 			}
 
@@ -680,7 +680,7 @@ export default function ZonesSettingsPage() {
 			}
 			setSubmitting(false);
 			setModalOpen(false);
-			setToast('New Zone created!');
+			setToast('新数据域已创建！');
 			return;
 		}
 
@@ -715,7 +715,7 @@ export default function ZonesSettingsPage() {
 		setSubmitting(false);
 
 		if (response && response.error) {
-			setSubmitError(response.message ?? 'Failed to update zone.');
+			setSubmitError(response.message ?? '更新数据域失败。');
 			return;
 		}
 
@@ -739,7 +739,7 @@ export default function ZonesSettingsPage() {
 			await reloadZones();
 		}
 		setModalOpen(false);
-		setToast('Zone updated!');
+		setToast('数据域已更新！');
 	};
 
 	// Suspends or restores a zone, shown at once and put back if the request fails.
@@ -759,7 +759,7 @@ export default function ZonesSettingsPage() {
 			await patchZones((prev) =>
 				prev.map((z) => (z.id === zone.id ? { ...z, enabled: zone.enabled } : z)),
 			);
-			setToggleError(response.message ?? 'Failed to update zone status.');
+			setToggleError(response.message ?? '更新数据域状态失败。');
 		}
 	};
 
@@ -782,7 +782,7 @@ export default function ZonesSettingsPage() {
 		setDeletingZone(false);
 
 		if (response.error) {
-			setDeleteError(response.message ?? 'Failed to delete zone.');
+			setDeleteError(response.message ?? '删除数据域失败。');
 			return;
 		}
 
@@ -809,7 +809,7 @@ export default function ZonesSettingsPage() {
 	const filterGroups: FilterGroup[] = [
 		{
 			key: 'owner',
-			label: 'Owner',
+			label: '负责人',
 			options: owners
 				.filter((owner) => zones.some((zone) => zone.owner_id === owner.id))
 				.map((owner) => ({ value: owner.id, label: owner.name, owner })),
@@ -824,15 +824,15 @@ export default function ZonesSettingsPage() {
 						<div className="flex items-center gap-3">
 							<Icon name={IconName.Zone} className="h-6 w-6 shrink-0 text-body" />
 							<Text as="h1" variant={TextVariant.PageTitle}>
-								Zones
+								数据域
 							</Text>
 						</div>
 						<div className="flex items-center gap-2">
 							<InputsSearch
 								value={query}
 								onChange={setQuery}
-								placeholder="Search Zones…"
-								aria-label="Search zones"
+								placeholder="搜索数据域…"
+								aria-label="搜索数据域"
 								className="min-w-0 flex-1"
 							/>
 							<FilterMenu
@@ -858,7 +858,7 @@ export default function ZonesSettingsPage() {
 								iconPosition="left"
 							>
 								<Icon name={IconName.Zone} className="h-6 w-6" />
-								Create New Zone
+								新建数据域
 							</Button>
 						</div>
 					</div>
@@ -880,7 +880,7 @@ export default function ZonesSettingsPage() {
 						// Nothing of the page is shown until the list is known: the header and
 						// cards, or the empty state, would flash and then be swapped out.
 						<div className="flex flex-1 items-center justify-center">
-							<ProductSpinner aria-label="Loading zones" />
+							<ProductSpinner aria-label="加载数据域中" />
 						</div>
 					) : zones.length > 0 ? (
 						<div className="flex flex-col gap-5">
@@ -889,7 +889,7 @@ export default function ZonesSettingsPage() {
 									role="status"
 									className="py-10 text-center text-sm text-secondary"
 								>
-									No zones match.
+									没有匹配的数据域。
 								</p>
 							) : null}
 							{visibleZones.map((zone) => (
@@ -930,7 +930,7 @@ export default function ZonesSettingsPage() {
 								unoptimized
 								className="hidden h-auto w-full max-w-[684px] dark:block"
 							/>
-							<p className="text-sm font-semibold text-body">No Zones Created Yet</p>
+							<p className="text-sm font-semibold text-body">尚未创建任何数据域</p>
 							<Button
 								theme={ButtonTheme.Primary}
 								size={Size.REGULAR}
@@ -939,7 +939,7 @@ export default function ZonesSettingsPage() {
 								iconPosition="left"
 							>
 								<Icon name={IconName.Zone} className="h-6 w-6" />
-								Create New Zone
+								新建数据域
 							</Button>
 						</div>
 					)}
@@ -949,8 +949,8 @@ export default function ZonesSettingsPage() {
 				open={modalOpen}
 				onClose={closeZoneModal}
 				titleIcon={IconName.Zone}
-				title={modalMode === 'edit' ? 'Edit Zone' : 'Create New Zone'}
-				steps={['Information', 'Data To Connect']}
+				title={modalMode === 'edit' ? '编辑数据域' : '新建数据域'}
+				steps={['信息', '要连接的数据']}
 				activeStep={activeStep}
 				onActiveStepChange={(step) => setActiveStep(step)}
 				disabledSteps={activeStep === 0 ? [1] : []}
@@ -959,7 +959,7 @@ export default function ZonesSettingsPage() {
 					activeStep === 0
 						? [
 								{
-									label: 'Next',
+									label: '下一步',
 									onClick: () => {
 										void goToDataStep();
 									},
@@ -969,13 +969,13 @@ export default function ZonesSettingsPage() {
 						: modalMode === 'create'
 							? [
 									{
-										label: 'Back',
+										label: '返回',
 										onClick: () => setActiveStep(0),
 										variant: 'outline' as const,
 										disabled: submitting,
 									},
 									{
-										label: 'Save',
+										label: '保存',
 										icon: IconName.Save,
 										onClick: () => {
 											void handleSubmit();
@@ -986,13 +986,13 @@ export default function ZonesSettingsPage() {
 								]
 							: [
 									{
-										label: 'Back',
+										label: '返回',
 										onClick: () => setActiveStep(0),
 										variant: 'outline' as const,
 										disabled: submitting,
 									},
 									{
-										label: 'Save Changes',
+										label: '保存更改',
 										icon: IconName.Save,
 										onClick: () => {
 											void handleSubmit();
@@ -1009,9 +1009,9 @@ export default function ZonesSettingsPage() {
 							<FieldLabel
 								icon={IconName.Zone}
 								htmlFor="zone-name"
-								hint="(Max. 25 Characters)"
+								hint="（最多 25 个字符）"
 							>
-								Name
+								名称
 							</FieldLabel>
 							<div className="flex items-center gap-3">
 								<div className="flex-1">
@@ -1021,7 +1021,7 @@ export default function ZonesSettingsPage() {
 										maxLength={25}
 										value={name}
 										onChange={(e) => setName(e.target.value)}
-										placeholder="Set Zone Name"
+										placeholder="设置数据域名称"
 										error={nameExists}
 									/>
 								</div>
@@ -1029,22 +1029,22 @@ export default function ZonesSettingsPage() {
 							</div>
 							{nameExists ? (
 								<p className="mt-1 text-xs text-error-text">
-									A zone with this name already exists
+									已存在同名数据域
 								</p>
 							) : null}
 						</div>
 						<div>
-							<FieldLabel icon={IconName.User}>Owner</FieldLabel>
+							<FieldLabel icon={IconName.User}>负责人</FieldLabel>
 							<OwnersSelect owners={owners} value={ownerId} onChange={setOwnerId} />
 						</div>
 						<div>
 							<FieldLabel
 								icon={IconName.Users}
 								htmlFor="zone-members"
-								hint="(Optional)"
-								info="Members are listed on the zone card."
+								hint="（选填）"
+								info="成员会显示在数据域卡片上。"
 							>
-								Zone Members
+								数据域成员
 							</FieldLabel>
 							<MembersSelect
 								id="zone-members"
@@ -1057,29 +1057,29 @@ export default function ZonesSettingsPage() {
 							<FieldLabel
 								icon={IconName.Description}
 								htmlFor="zone-description"
-								hint="(Optional)"
+								hint="（选填）"
 							>
-								Description
+								描述
 							</FieldLabel>
 							<Textarea
 								id="zone-description"
 								value={description}
 								onChange={(e) => setDescription(e.target.value)}
-								placeholder="Add Description"
+								placeholder="添加描述"
 								rows={3}
 							/>
 						</div>
 					</div>
 				) : (
 					<div className="space-y-3">
-						<FieldLabel icon={IconName.Database} hint="(Optional)">
-							Data To Connect
+						<FieldLabel icon={IconName.Database} hint="（选填）">
+							要连接的数据
 						</FieldLabel>
 						{treeLoading ? (
 							<div
 								className="min-h-[220px] py-4"
 								role="status"
-								aria-label="Loading data tree"
+								aria-label="加载数据树中"
 							>
 								<SkeletonRows rows={7} />
 							</div>
@@ -1104,8 +1104,8 @@ export default function ZonesSettingsPage() {
 			/>
 			<ConfirmModal
 				open={confirmDeleteZone !== null}
-				title="Delete Zone"
-				message="Are you sure you want to delete this zone? This action cannot be undone."
+				title="删除数据域"
+				message="确定要删除此数据域吗？此操作无法撤销。"
 				onConfirm={handleConfirmZoneDelete}
 				onCancel={handleCancelZoneDelete}
 				confirming={deletingZone}

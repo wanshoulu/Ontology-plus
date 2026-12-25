@@ -57,9 +57,9 @@ const TermTagsEditor = ({
 	};
 	const create = async (name: string): Promise<{ error?: string }> => {
 		const response = await tagsApi.create({ name });
-		if (response.error) return { error: response.message ?? 'Failed to create the tag.' };
+		if (response.error) return { error: response.message ?? '创建标签失败。' };
 		const tag = response.data;
-		if (tag == null) return { error: 'Failed to create the tag.' };
+		if (tag == null) return { error: '创建标签失败。' };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
 		await addTagToVocabulary(queryClient, chip);
 		apply([...latest.current, chip]);
@@ -144,8 +144,8 @@ export const TermEditCard = ({
 					readOnly={disabled}
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
-					placeholder="Add a description"
-					aria-label={`Description of ${draft.name ?? term.name}`}
+					placeholder="添加描述"
+					aria-label={`${draft.name ?? term.name} 的描述`}
 				/>
 			</div>
 

@@ -143,7 +143,7 @@ const TermLoadingCard = ({ className }: { className: string }) => (
 );
 
 export const TermsLoadingSkeleton = () => (
-	<div className="flex flex-col gap-5" role="status" aria-label="Loading terms">
+	<div className="flex flex-col gap-5" role="status" aria-label="正在加载术语">
 		{LOADING_SKELETON_OPACITIES.map((opacity) => (
 			<TermLoadingCard key={opacity} className={opacity} />
 		))}
@@ -363,7 +363,7 @@ export const TermsView = () => {
 				skip: skip + offset,
 				limit,
 			});
-			if (res.error) return { error: res.message ?? 'Failed to load terms' };
+			if (res.error) return { error: res.message ?? '加载术语失败' };
 
 			// A newer search may have started while this request was in flight.
 			// `useInfiniteList` already drops a late `items`/`total` response by
@@ -491,12 +491,12 @@ export const TermsView = () => {
 		});
 		setSqlAttrValidating(false);
 		if (res.error) {
-			setSqlAttrValidationMessage(res.message ?? 'SQL validation failed');
+			setSqlAttrValidationMessage(res.message ?? 'SQL 校验失败');
 			return;
 		}
 		const isValid = res.data.valid === true;
 		setSqlAttrSqlValidated(isValid);
-		setSqlAttrValidationMessage(isValid ? 'SQL is valid.' : 'SQL validation failed');
+		setSqlAttrValidationMessage(isValid ? 'SQL 有效。' : 'SQL 校验失败');
 	};
 
 	const handleCreateSqlAttr = async () => {
@@ -512,7 +512,7 @@ export const TermsView = () => {
 		});
 		setSqlAttrSubmitting(false);
 		if (res.error) {
-			setSqlAttrSubmitError(res.message ?? 'Failed to create SQL attribute');
+			setSqlAttrSubmitError(res.message ?? '创建 SQL 属性失败');
 			return;
 		}
 		handleSqlAttrCreated(res.data);
@@ -533,7 +533,7 @@ export const TermsView = () => {
 		const res = await sqlAttributesApi.delete(deletingSqlAttr.id);
 		setDeletingSqlAttrBusy(false);
 		if (res.error) {
-			setDeleteSqlAttrError(res.message ?? 'Failed to delete SQL attribute');
+			setDeleteSqlAttrError(res.message ?? '删除 SQL 属性失败');
 			return;
 		}
 		setSqlAttrs((prev) => prev.filter((attr) => attr.id !== deletingSqlAttr.id));
@@ -572,7 +572,7 @@ export const TermsView = () => {
 
 	const handleSqlAttrEditSave = async (payload: Record<string, ComposerEditValue>) => {
 		if (focusedSqlAttr == null || focusId == null) {
-			return { error: true, message: 'SQL attribute not found' };
+			return { error: true, message: '未找到 SQL 属性' };
 		}
 		setSqlAttrEditError(null);
 		const description =
@@ -581,7 +581,7 @@ export const TermsView = () => {
 				: (focusedSqlAttr.description ?? '');
 		const name = typeof payload.name === 'string' ? payload.name.trim() : focusedSqlAttr.name;
 		if (!name) {
-			return { error: true, message: 'SQL attribute name cannot be blank' };
+			return { error: true, message: 'SQL 属性名称不能为空' };
 		}
 
 		const patch: { name?: string; description?: string } = {};
@@ -599,7 +599,7 @@ export const TermsView = () => {
 		if (Object.keys(patch).length > 0) {
 			const res = await sqlAttributesApi.patch(focusedSqlAttr.id, patch);
 			if (res.error) {
-				return { error: true, message: res.message ?? 'Failed to update SQL attribute' };
+				return { error: true, message: res.message ?? '更新 SQL 属性失败' };
 			}
 			setSqlAttrs((prev) =>
 				prev.map((attr) => (attr.id === focusedSqlAttr.id ? res.data : attr)),
@@ -634,7 +634,7 @@ export const TermsView = () => {
 
 	const handleColumnAttrEditSave = async (payload: Record<string, ComposerEditValue>) => {
 		if (focusedColAttr == null || focusId == null) {
-			return { error: true, message: 'Column attribute not found' };
+			return { error: true, message: '未找到列属性' };
 		}
 		setColumnAttrEditError(null);
 		const description =
@@ -644,7 +644,7 @@ export const TermsView = () => {
 		const name =
 			typeof payload.name === 'string' ? payload.name.trim() : focusedColAttr.name.trim();
 		if (!name) {
-			return { error: true, message: 'Column attribute name cannot be blank' };
+			return { error: true, message: '列属性名称不能为空' };
 		}
 		const sampleValues = Array.isArray(payload.sample_values)
 			? payload.sample_values.map((value) => String(value))
@@ -676,7 +676,7 @@ export const TermsView = () => {
 		if (Object.keys(patch).length > 0) {
 			const res = await termsApi.updateColumnAttribute(focusId, focusedColAttr.id, patch);
 			if (res.error) {
-				return { error: true, message: res.message ?? 'Failed to update column attribute' };
+				return { error: true, message: res.message ?? '更新列属性失败' };
 			}
 			setColumnAttrs((prev) =>
 				prev.map((attr) =>
@@ -716,13 +716,13 @@ export const TermsView = () => {
 
 	const handleTermEditSave = async (payload: Record<string, ComposerEditValue>) => {
 		if (focusedTerm == null || focusId == null) {
-			return { error: true, message: 'Term not found' };
+			return { error: true, message: '未找到术语' };
 		}
 
 		const name =
 			typeof payload.name === 'string' ? payload.name.trim() : focusedTerm.name.trim();
 		if (!name) {
-			return { error: true, message: 'Term name cannot be blank' };
+			return { error: true, message: '术语名称不能为空' };
 		}
 
 		const description =
@@ -747,7 +747,7 @@ export const TermsView = () => {
 		if (Object.keys(patch).length > 0) {
 			const res = await termsApi.update(focusId, patch);
 			if (res.error) {
-				return { error: true, message: res.message ?? 'Failed to update term' };
+				return { error: true, message: res.message ?? '更新术语失败' };
 			}
 			patchTerm(focusId, {
 				name: res.data.name,
@@ -803,7 +803,7 @@ export const TermsView = () => {
 		const record = celebrate.begin();
 		const res = await termsApi.update(focusId, payload);
 		if (res.error) {
-			setWriteError(res.message ?? 'Failed to update certification');
+			setWriteError(res.message ?? '更新认证状态失败');
 			return;
 		}
 		setWriteError(null);
@@ -829,7 +829,7 @@ export const TermsView = () => {
 			certified,
 		});
 		if (res.error) {
-			setWriteError(res.message ?? 'Failed to update certification');
+			setWriteError(res.message ?? '更新认证状态失败');
 			return;
 		}
 		setWriteError(null);
@@ -854,7 +854,7 @@ export const TermsView = () => {
 		const record = celebrate.begin();
 		const res = await sqlAttributesApi.patch(focusedSqlAttr.id, { certified });
 		if (res.error) {
-			setWriteError(res.message ?? 'Failed to update certification');
+			setWriteError(res.message ?? '更新认证状态失败');
 			return;
 		}
 		setWriteError(null);
@@ -879,7 +879,7 @@ export const TermsView = () => {
 			const record = celebrate.begin();
 			const res = await termsApi.updateColumnAttribute(focusId, rowId, { certified });
 			if (res.error) {
-				setWriteError(res.message ?? 'Failed to update certification');
+				setWriteError(res.message ?? '更新认证状态失败');
 				return false;
 			}
 			setWriteError(null);
@@ -905,7 +905,7 @@ export const TermsView = () => {
 			const record = celebrate.begin();
 			const res = await sqlAttributesApi.patch(rowId, { certified });
 			if (res.error) {
-				setWriteError(res.message ?? 'Failed to update certification');
+				setWriteError(res.message ?? '更新认证状态失败');
 				return false;
 			}
 			setWriteError(null);
@@ -964,12 +964,12 @@ export const TermsView = () => {
 		});
 		setSqlEditValidating(false);
 		if (res.error) {
-			setSqlEditValidationMessage(res.message ?? 'SQL validation failed');
+			setSqlEditValidationMessage(res.message ?? 'SQL 校验失败');
 			return;
 		}
 		const isValid = res.data.valid === true;
 		setSqlEditValidated(isValid);
-		setSqlEditValidationMessage(isValid ? 'SQL is valid.' : 'SQL validation failed');
+		setSqlEditValidationMessage(isValid ? 'SQL 有效。' : 'SQL 校验失败');
 	};
 
 	const handleSaveSqlEdit = async () => {
@@ -985,7 +985,7 @@ export const TermsView = () => {
 		});
 		setSqlEditSubmitting(false);
 		if (res.error) {
-			setSqlEditError(res.message ?? 'Failed to save SQL');
+			setSqlEditError(res.message ?? '保存 SQL 失败');
 			return;
 		}
 		resetSqlEditModal();
@@ -1014,7 +1014,7 @@ export const TermsView = () => {
 			if (focusId == null) {
 				return {
 					sections: [],
-					header: { header: { title: 'Column Attribute Not Found' } },
+					header: { header: { title: '未找到列属性' } },
 				};
 			}
 			// TODO: viewer zone-scoping handled in a separate PR — for now the
@@ -1031,7 +1031,7 @@ export const TermsView = () => {
 			if (attr == null) {
 				return {
 					sections: [],
-					header: { header: { title: 'Column Attribute Not Found' } },
+					header: { header: { title: '未找到列属性' } },
 				};
 			}
 			setColumnAttrs(attrs);
@@ -1056,7 +1056,7 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.TEXT_CARD,
 						id: 'description',
-						title: 'Description',
+						title: '描述',
 						body: attr.description ?? '',
 						editable: true,
 						certification: {
@@ -1064,7 +1064,7 @@ export const TermsView = () => {
 							cells: [
 								{
 									id: 'name',
-									label: 'Attribute',
+									label: '属性',
 									icon: IconName.Attributes,
 									status: fieldStatus(attr.certified),
 								},
@@ -1076,17 +1076,17 @@ export const TermsView = () => {
 								{
 									type: ComposerSectionKind.TEXT_CARD as const,
 									id: 'review-status',
-									title: 'Source schema changed',
+									title: '源 Schema 已变更',
 									body: primaryColumn
-										? 'A column this attribute was certified against was renamed, retyped, moved or relinked, or its source was reset. Check it against the current schema, then certify it again.'
-										: 'This attribute is no longer linked to a column: the source dropped or renamed it, or a model import removed the link. Link it again by re-ingesting or compiling the source, or importing a model that declares it, then certify it again.',
+										? '该属性认证所依据的列已被重命名、更改类型、移动或重新关联，或其数据源已被重置。请对照当前 Schema 检查后重新认证。'
+										: '该属性已不再关联到列：数据源删除或重命名了该列，或模型导入移除了关联。请通过重新摄取或编译数据源，或导入声明该列的模型来重新建立关联，然后重新认证。',
 								},
 							]
 						: []),
 					{
 						type: ComposerSectionKind.TAG_LIST,
 						id: 'sample_values',
-						title: 'Sample Values',
+						title: '示例值',
 						values: Array.isArray(attr.sample_values) ? attr.sample_values : [],
 						editable: samplesEditable,
 						hint: samplesEditable ? undefined : sampleValuesReadOnlyHint(attr.datatype),
@@ -1094,7 +1094,7 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.ENTITY_CHIPS,
 						id: 'primary_column',
-						title: 'Primary Column',
+						title: '主列',
 						side: 'right',
 						entities: primaryColumn
 							? [
@@ -1114,7 +1114,7 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.ENTITY_CHIPS,
 						id: 'referenced_columns',
-						title: 'Referenced Columns',
+						title: '引用列',
 						side: 'right',
 						entities: referencedColumns.map((col) => ({
 							id: col.id,
@@ -1129,7 +1129,7 @@ export const TermsView = () => {
 						ownerDirectory,
 						OwnerPermission.catalog,
 						false,
-						'Term Owner',
+						'术语负责人',
 					),
 					tags: entityTagsSection(attr.tags, tagOptions),
 					activity: attr,
@@ -1152,7 +1152,7 @@ export const TermsView = () => {
 			if (res.error || !res.data) {
 				return {
 					sections: [],
-					header: { header: { title: 'SQL Attribute Not Found' } },
+					header: { header: { title: '未找到 SQL 属性' } },
 				};
 			}
 			const attr = res.data;
@@ -1183,7 +1183,7 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.TEXT_CARD,
 						id: 'description',
-						title: 'Description',
+						title: '描述',
 						body: attr.description ?? '',
 						editable: true,
 						suggestable: true,
@@ -1192,7 +1192,7 @@ export const TermsView = () => {
 							cells: [
 								{
 									id: 'name',
-									label: 'SQL Attribute',
+									label: 'SQL 属性',
 									icon: IconName.CodeBracket,
 									status: fieldStatus(attr.certified),
 								},
@@ -1204,8 +1204,8 @@ export const TermsView = () => {
 								{
 									type: ComposerSectionKind.TEXT_CARD as const,
 									id: 'review-status',
-									title: 'Source schema changed',
-									body: 'This definition is unavailable to the query agent. Check the SQL against the current schema, then certify it again.',
+									title: '源 Schema 已变更',
+									body: '该定义对查询代理不可用。请对照当前 Schema 检查 SQL，然后重新认证。',
 								},
 							]
 						: []),
@@ -1223,7 +1223,7 @@ export const TermsView = () => {
 						ownerDirectory,
 						OwnerPermission.catalog,
 						false,
-						'Term Owner',
+						'术语负责人',
 					),
 					tags: entityTagsSection(attr.tags, tagOptions),
 					activity: attr,
@@ -1246,7 +1246,7 @@ export const TermsView = () => {
 			if (res.error || !res.data) {
 				return {
 					sections: [],
-					header: { header: { title: 'Term Not Found' } },
+					header: { header: { title: '未找到术语' } },
 				};
 			}
 			const term = res.data;
@@ -1281,7 +1281,7 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.TEXT_CARD,
 						id: 'description',
-						title: 'Description',
+						title: '描述',
 						body: term.description ?? '',
 						editable: true,
 						certification: {
@@ -1289,18 +1289,18 @@ export const TermsView = () => {
 							cells: [
 								{
 									id: 'name',
-									label: 'Term Name',
+									label: '术语名称',
 									icon: IconName.Terms,
 									status: fieldStatus(term.name_certified),
 								},
 								{
 									id: 'description',
-									label: 'Description',
+									label: '描述',
 									icon: IconName.Description,
 									status: fieldStatus(term.description_certified),
 								},
 								{
-									label: 'Attributes',
+									label: '属性',
 									icon: IconName.Attributes,
 									status: attributesRollup([...termAttrs, ...termSqlAttrs]),
 								},
@@ -1310,13 +1310,13 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.TAG_LIST,
 						id: 'synonyms',
-						title: 'Synonyms',
+						title: '同义词',
 						values: term.synonyms ?? [],
 					},
 					{
 						type: ComposerSectionKind.ENTITY_CHIPS,
 						id: 'entities',
-						title: 'Entities',
+						title: '实体',
 						side: 'right',
 						entities: (term.tables ?? []).map((table) => ({
 							id: table.id,
@@ -1327,7 +1327,7 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.RELATED_TERMS_CHIPS,
 						id: 'related_terms',
-						title: 'Related Terms',
+						title: '相关术语',
 						side: 'right',
 						terms: relatedTerms.map((t) => ({
 							id: t.id,
@@ -1337,18 +1337,18 @@ export const TermsView = () => {
 					{
 						type: ComposerSectionKind.DATA_TABLE,
 						id: 'column_attributes',
-						title: `Column Attributes (${termAttrs.length})`,
+						title: `列属性（${termAttrs.length}）`,
 						icon: IconName.Attributes,
 						rowIdKey: 'id',
 						layout: 'auto',
 						// Attributes are ordered by name or certification only.
 						sortKeys: ['name', 'certification'],
 						columns: [
-							{ key: 'name', label: 'Name', width: 'w-1/4' },
-							{ key: 'description', label: 'Description', truncate: true },
+							{ key: 'name', label: '名称', width: 'w-1/4' },
+							{ key: 'description', label: '描述', truncate: true },
 							{
 								key: 'certification',
-								label: 'Certified',
+								label: '认证',
 								type: ComposerColumnType.CERTIFICATION,
 								align: 'center',
 								width: 'w-44',
@@ -1367,22 +1367,22 @@ export const TermsView = () => {
 								{
 									type: ComposerSectionKind.DATA_TABLE,
 									id: 'sql_attributes',
-									title: `SQL Attributes (${termSqlAttrs.length})`,
+									title: `SQL 属性（${termSqlAttrs.length}）`,
 									icon: IconName.CodeBracket,
 									rowIdKey: 'id',
 									layout: 'auto',
 									// Attributes are ordered by name or certification only.
 									sortKeys: ['name', 'certification'],
 									columns: [
-										{ key: 'name', label: 'Name', width: 'w-1/4' },
+										{ key: 'name', label: '名称', width: 'w-1/4' },
 										{
 											key: 'description',
-											label: 'Description',
+											label: '描述',
 											truncate: true,
 										},
 										{
 											key: 'certification',
-											label: 'Certified',
+											label: '认证',
 											type: ComposerColumnType.CERTIFICATION,
 											align: 'center',
 											width: 'w-44',
@@ -1404,7 +1404,7 @@ export const TermsView = () => {
 						ownerDirectory,
 						OwnerPermission.catalog,
 						true,
-						'Term Owner',
+						'术语负责人',
 					),
 					tags: entityTagsSection(term.tags, tagOptions),
 					activity: term,
@@ -1439,8 +1439,8 @@ export const TermsView = () => {
 				? (focusedTerm?.name ??
 					focusedSqlAttr?.term_name ??
 					focusedColAttr?.term_name ??
-					'Term')
-				: 'Glossary',
+					'术语')
+				: '术语表',
 	};
 
 	useBreadcrumbTrail(
@@ -1486,7 +1486,7 @@ export const TermsView = () => {
 				// Hidden by a changed search or filter: keep the draft, never count it as saved.
 				failed[termId] = draft;
 				messages.push(
-					'Some edited terms are hidden by the current search or filters and were not saved. Clear them to save those terms.',
+					'部分已编辑的术语被当前搜索或筛选条件隐藏，未能保存。请清除搜索或筛选条件后再保存这些术语。',
 				);
 				continue;
 			}
@@ -1494,7 +1494,7 @@ export const TermsView = () => {
 			// the tags would already be saved when Save reports the failure.
 			if (draft.name !== undefined && draft.name.trim() === '') {
 				failed[termId] = draft;
-				messages.push(`${term.name}: Term name cannot be blank`);
+				messages.push(`${term.name}：术语名称不能为空`);
 				continue;
 			}
 			// Tags go first: attaching or detaching one is authorised by the term's current
@@ -1532,7 +1532,7 @@ export const TermsView = () => {
 				if (res.error) {
 					// Keep what did not save; tags that did save are no longer a draft.
 					failed[termId] = tagsFailed ? draft : { ...draft, tags: undefined };
-					messages.push(`${term.name}: ${res.message ?? 'Failed to update term'}`);
+					messages.push(`${term.name}: ${res.message ?? '更新术语失败'}`);
 					continue;
 				}
 				patchTerm(termId, {
@@ -1598,12 +1598,12 @@ export const TermsView = () => {
 												});
 												setDeleteSqlAttrError(null);
 											}}
-											aria-label={`Delete ${sqlAttrTitle}`}
-											title="Delete"
+											aria-label={`删除 ${sqlAttrTitle}`}
+											title="删除"
 											iconPosition="left"
 										>
 											<Icon name={IconName.Trash} className="h-6 w-6" />
-											Delete
+											删除
 										</Button>
 									</>
 								) : (
@@ -1616,12 +1616,12 @@ export const TermsView = () => {
 												setSqlAttrEditError(null);
 												setSqlAttrEditing(true);
 											}}
-											aria-label={`Edit ${sqlAttrTitle}`}
-											title="Edit"
+											aria-label={`编辑 ${sqlAttrTitle}`}
+											title="编辑"
 											iconPosition="left"
 										>
 											<Icon name={IconName.Pencil} className="h-6 w-6" />
-											Edit
+											编辑
 										</Button>
 									</>
 								)}
@@ -1667,11 +1667,11 @@ export const TermsView = () => {
 					open={deletingSqlAttr !== null}
 					onCancel={handleDeleteSqlAttrClose}
 					onConfirm={handleDeleteSqlAttrConfirm}
-					title="Delete SQL Attribute"
+					title="删除 SQL 属性"
 					message={[
-						'Are you sure you want to delete ',
+						'确定要删除 ',
 						<strong key="name">{deletingSqlAttr?.name}</strong>,
-						'? This action cannot be undone.',
+						' 吗？此操作无法撤销。',
 					]}
 					confirming={deletingSqlAttrBusy}
 					error={deleteSqlAttrError}
@@ -1680,12 +1680,12 @@ export const TermsView = () => {
 					open={sqlEditModalOpen}
 					onClose={handleSqlEditClose}
 					error={sqlEditError}
-					title="SQL Code"
-					submitLabel={sqlEditSubmitting ? 'Saving…' : 'Save'}
+					title="SQL 代码"
+					submitLabel={sqlEditSubmitting ? '保存中…' : '保存'}
 					onSubmit={handleSaveSqlEdit}
 					canSubmit={canSaveSqlEdit}
 					secondaryAction={{
-						label: sqlEditValidating ? 'Validating…' : 'Validate SQL',
+						label: sqlEditValidating ? '校验中…' : '校验 SQL',
 						onClick: handleValidateSqlEdit,
 						disabled:
 							trimmedSqlEditValue.length === 0 ||
@@ -1696,7 +1696,7 @@ export const TermsView = () => {
 					<SqlEditor
 						value={sqlEditValue}
 						onChange={handleSqlEditChange}
-						label="SQL Code"
+						label="SQL 代码"
 						rows={10}
 					/>
 
@@ -1733,12 +1733,12 @@ export const TermsView = () => {
 											setColumnAttrEditError(null);
 											setColumnAttrEditing(true);
 										}}
-										aria-label={`Edit ${colAttrTitle}`}
-										title="Edit"
+										aria-label={`编辑 ${colAttrTitle}`}
+										title="编辑"
 										iconPosition="left"
 									>
 										<Icon name={IconName.Pencil} className="h-6 w-6" />
-										Edit
+										编辑
 									</Button>
 								)}
 							</>
@@ -1777,7 +1777,7 @@ export const TermsView = () => {
 				<main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<SinglePageView
 						catalogStyle
-						back={{ href: '/terms', label: 'Glossary' }}
+						back={{ href: '/terms', label: '术语表' }}
 						key={focusId}
 						dataId={focusId}
 						getSinglePage={getSinglePage}
@@ -1793,7 +1793,7 @@ export const TermsView = () => {
 										iconPosition="left"
 									>
 										<Icon name={IconName.CodeBracket} className="h-6 w-6" />
-										Create New SQL Attribute
+										新建 SQL 属性
 									</Button>
 								) : null}
 								{termEditing || !canEditFocusedTerm ? null : (
@@ -1807,7 +1807,7 @@ export const TermsView = () => {
 										iconPosition="left"
 									>
 										<Icon name={IconName.Pencil} className="h-6 w-6" />
-										Edit
+										编辑
 									</Button>
 								)}
 							</>
@@ -1839,32 +1839,32 @@ export const TermsView = () => {
 					onClose={handleCreateSqlAttrClose}
 					error={sqlAttrSubmitError}
 					icon={IconName.CodeBracket}
-					title="Create New SQL Attribute"
-					submitLabel={sqlAttrSubmitting ? 'Creating…' : 'Create'}
+					title="新建 SQL 属性"
+					submitLabel={sqlAttrSubmitting ? '新建中…' : '新建'}
 					onSubmit={handleCreateSqlAttr}
 					canSubmit={canCreateSqlAttr}
 					secondaryAction={{
-						label: sqlAttrValidating ? 'Validating…' : 'Validate SQL',
+						label: sqlAttrValidating ? '校验中…' : '校验 SQL',
 						onClick: handleValidateSqlAttrSql,
 						disabled: trimmedSqlAttrSql.length === 0 || sqlAttrValidating,
 					}}
 				>
 					<div>
-						<label className={FIELD_LABEL_CLASSNAME}>Attribute Name</label>
+						<label className={FIELD_LABEL_CLASSNAME}>属性名称</label>
 						<TextInput
 							type="text"
 							value={sqlAttrName}
 							onChange={(e) => setSqlAttrName(e.target.value)}
-							placeholder="Attribute Name"
+							placeholder="属性名称"
 						/>
 					</div>
 
 					<div>
-						<label className={FIELD_LABEL_CLASSNAME}>Description (Optional)</label>
+						<label className={FIELD_LABEL_CLASSNAME}>描述（选填）</label>
 						<Textarea
 							value={sqlAttrDescription}
 							onChange={(e) => setSqlAttrDescription(e.target.value)}
-							placeholder="Add Description"
+							placeholder="添加描述"
 							rows={3}
 						/>
 					</div>
@@ -1898,7 +1898,7 @@ export const TermsView = () => {
 					className={`sticky top-0 z-10 shrink-0 border-b bg-surface-system px-10 pt-10 ${bodyScrolled ? 'border-divider' : 'border-transparent'}`}
 				>
 					<PageTitle icon={IconName.Terms} className="mb-5">
-						Glossary
+						术语表
 					</PageTitle>
 					<TermsToolbar
 						searchQuery={searchQuery}
@@ -1958,7 +1958,7 @@ export const TermsView = () => {
 					{!loading && error != null && terms.length === 0 && (
 						<div className="mx-auto max-w-lg rounded-2xl border border-error-bg bg-surface-default/90 px-8 py-10 text-center shadow-xl shadow-error-bg dark:border-error-bg dark:shadow-none">
 							<h2 className="text-xl font-semibold text-error-text">
-								Couldn&apos;t load terms
+								无法加载术语
 							</h2>
 							<pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-error-bg bg-error-bg p-3 text-left text-xs text-error-text dark:border-error-bg dark:bg-error-bg">
 								{error}
@@ -1973,7 +1973,7 @@ export const TermsView = () => {
 									type="button"
 									onClick={reloadTerms}
 								>
-									Retry
+									重试
 								</Button>
 							</div>
 						</div>
@@ -1984,8 +1984,8 @@ export const TermsView = () => {
 							className="flex-1"
 							message={
 								debouncedSearchQuery
-									? `'${debouncedSearchQuery}' Term Not Found`
-									: 'No Terms Match The Filters'
+									? `未找到与“${debouncedSearchQuery}”相关的术语`
+									: '没有符合筛选条件的术语'
 							}
 						/>
 					)}
@@ -1997,7 +1997,7 @@ export const TermsView = () => {
 						!filtering && (
 							<EmptyState
 								illustration={<Placeholders.NoTerms />}
-								title="No Terms Created Yet"
+								title="尚未创建任何术语"
 							/>
 						)}
 
@@ -2063,7 +2063,7 @@ export const TermsView = () => {
 									firstItemIndex,
 									lastItemIndex,
 									totalItems,
-								}) => `${firstItemIndex}-${lastItemIndex} out of ${totalItems}`}
+								}) => `第 ${firstItemIndex}-${lastItemIndex} 条，共 ${totalItems} 条`}
 							/>
 						</PaginationRoot>
 					)}

@@ -15,13 +15,13 @@ import { TextVariant } from '@/enums/text';
 
 const MAX_FILES = 10;
 const NOTICE_MS = 4000;
-const DUPLICATE_MESSAGE = 'File already added';
+const DUPLICATE_MESSAGE = '文件已添加';
 const failedMessage = (count: number): string =>
-	`${count} File upload failed. Make sure file type is in the correct format.`;
+	`${count} 个文件上传失败。请确认文件格式正确。`;
 const uploadFailedMessage = (failed: number, total: number): string =>
 	failed < total
-		? `${failed} of ${total} files could not be uploaded due to a problem. Please try again.`
-		: `The ${total === 1 ? 'file' : 'files'} could not be uploaded due to a problem. Please try again.`;
+		? `${total} 个文件中有 ${failed} 个因出现问题无法上传。请重试。`
+		: `文件因出现问题无法上传。请重试。`;
 const SUPPORTED_EXTENSIONS = ['json'];
 const ACCEPT = SUPPORTED_EXTENSIONS.map((extension) => `.${extension}`).join(',');
 
@@ -57,12 +57,12 @@ export type FileUploadModalProps = {
 };
 
 const StatusMark = ({ status }: { status: FileStatus }) => {
-	if (status === 'uploading') return <Spinner aria-label="Uploading" />;
+	if (status === 'uploading') return <Spinner aria-label="上传中" />;
 	if (status === 'success') {
-		return <Icon name={IconName.StatusSuccess} className="h-6 w-6" aria-label="Uploaded" />;
+		return <Icon name={IconName.StatusSuccess} className="h-6 w-6" aria-label="已上传" />;
 	}
 	if (status === 'error') {
-		return <Icon name={IconName.StatusError} className="h-6 w-6" aria-label="Upload failed" />;
+		return <Icon name={IconName.StatusError} className="h-6 w-6" aria-label="上传失败" />;
 	}
 	return null;
 };
@@ -154,7 +154,7 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 		try {
 			outcome = await onUpload(item.file, replace);
 		} catch {
-			outcome = { ok: false, message: 'The upload could not be sent.', conflict: false };
+			outcome = { ok: false, message: '无法发送上传请求。', conflict: false };
 		}
 		if (outcome.ok) {
 			updateFile(item.id, { status: 'success' });
@@ -221,14 +221,14 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 			<div className="flex items-center justify-between border-b border-[var(--color-menu-divider)] px-4 py-3">
 				<div className="flex items-center gap-2">
 					<Icon name={IconName.File} className="h-6 w-6 shrink-0 text-body" aria-hidden />
-					<Text as="h2" variant={TextVariant.Heading} text="File Upload" />
+					<Text as="h2" variant={TextVariant.Heading} text="文件上传" />
 				</div>
 				<Button
 					theme={ButtonTheme.Icon}
 					size={Size.SMALL}
 					iconOnly
 					onClick={handleClose}
-					aria-label="Close"
+					aria-label="关闭"
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
@@ -246,9 +246,9 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 								<Text
 									as="p"
 									variant={TextVariant.Strong}
-									text="Drag your file here"
+									text="将文件拖拽到此处"
 								/>
-								<Text as="p" variant={TextVariant.Body} text="-or-" />
+								<Text as="p" variant={TextVariant.Body} text="或" />
 							</div>
 							<Button
 								theme={ButtonTheme.HyperlinkOutline}
@@ -257,12 +257,12 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 								onClick={() => inputRef.current?.click()}
 							>
 								<Icon name={IconName.Upload} className="h-6 w-6" />
-								Upload from your computer
+								从本地电脑上传
 							</Button>
 							<Text
 								as="p"
 								variant={TextVariant.Note}
-								text={`JSON file type format Only (Max. ${MAX_FILES} files)`}
+								text={`仅支持 JSON 文件格式（最多 ${MAX_FILES} 个文件）`}
 							/>
 						</div>
 					</div>
@@ -270,7 +270,7 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 					<div className="flex h-[284px] flex-col bg-surface-system">
 						<ul
 							className="flex min-h-0 flex-1 flex-col gap-[9px] overflow-y-auto p-5"
-							aria-label="Files to upload"
+							aria-label="待上传文件"
 						>
 							{files.map((item) => (
 								<li
@@ -298,7 +298,7 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 														void handleReplace(item);
 													}}
 												>
-													Replace
+													替换
 												</Button>
 											)}
 											<StatusMark status={item.status} />
@@ -308,7 +308,7 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 												iconOnly
 												disabled={item.status === 'uploading'}
 												onClick={() => removeFile(item.id)}
-												aria-label={`Remove ${item.file.name}`}
+												aria-label={`移除 ${item.file.name}`}
 											>
 												<Icon
 													name={IconName.Trash}
@@ -353,7 +353,7 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 				)}
 				<div className="flex shrink-0 items-center gap-2">
 					<Button theme={ButtonTheme.Outline} size={Size.REGULAR} onClick={handleClose}>
-						Cancel
+						取消
 					</Button>
 					<Button
 						theme={ButtonTheme.Primary}
@@ -366,11 +366,11 @@ export const FileUploadModal = ({ open, onClose, onUpload, onResult }: FileUploa
 						}}
 					>
 						{uploading ? (
-							<Spinner aria-label="Uploading" />
+							<Spinner aria-label="上传中" />
 						) : (
 							<Icon name={IconName.Upload} className="h-6 w-6" />
 						)}
-						Upload
+						上传
 					</Button>
 				</div>
 			</div>

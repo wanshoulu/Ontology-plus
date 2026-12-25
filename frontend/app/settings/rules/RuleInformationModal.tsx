@@ -29,7 +29,7 @@ import { RuleAuthor } from './RuleAuthor';
  */
 export const scopeLabel = (rule: Rule): string => {
 	const objects = rule.filters.objects;
-	if (objects == null || objects.length === 0) return 'All types';
+	if (objects == null || objects.length === 0) return '所有类型';
 	return objects.map((type) => SEARCH_TYPE_TAB_LABEL[type] ?? type).join(', ');
 };
 
@@ -77,7 +77,7 @@ export const RuleInformationModal = ({
 				iconOnly
 				type="button"
 				onClick={onClose}
-				aria-label="Close rule information"
+				aria-label="关闭规则详情"
 			>
 				<Icon name={IconName.Close} className="h-6 w-6" />
 			</Button>
@@ -92,7 +92,7 @@ export const RuleInformationModal = ({
 							className="h-6 w-6 shrink-0 text-secondary"
 							aria-hidden
 						/>
-						<span className="font-semibold text-heading">Created By</span>
+						<span className="font-semibold text-heading">创建者</span>
 						<RuleAuthor author={rule.created_by_user} />
 					</div>
 
@@ -106,7 +106,7 @@ export const RuleInformationModal = ({
 								className="h-6 w-6 shrink-0 text-secondary"
 								aria-hidden
 							/>
-							<span className="font-semibold text-heading">Renamed By</span>
+							<span className="font-semibold text-heading">重命名者</span>
 							<RuleAuthor author={rule.modified_by_user} />
 							<span className="ml-auto shrink-0 text-xs text-secondary">
 								{formatDate(rule.modified)}
@@ -116,7 +116,7 @@ export const RuleInformationModal = ({
 				</div>
 
 				<div className="px-5 py-4">
-					<Row icon={IconName.Tag} label="Tags">
+					<Row icon={IconName.Tag} label="标签">
 						<span className="flex flex-wrap gap-1.5">
 							{rule.tags.map((tag) => (
 								<Tag key={tag.id} label={tag.name} tagId={tag.id} />
@@ -132,10 +132,10 @@ export const RuleInformationModal = ({
 				    anything about this rule, and reading it changes no decision
 				    anyone makes here. */}
 				<div className="space-y-2 px-5 py-4">
-					<Row icon={IconName.Exploration} label="Searched Word">
+					<Row icon={IconName.Exploration} label="搜索词">
 						{`'${rule.search_term}'`}
 					</Row>
-					<Row icon={IconName.Column} label="Applies To">
+					<Row icon={IconName.Column} label="应用于">
 						{scopeLabel(rule)}
 					</Row>
 				</div>
@@ -144,7 +144,7 @@ export const RuleInformationModal = ({
 
 		<div className="flex items-center justify-end bg-surface-default px-4 py-3 border-t border-[var(--color-menu-divider)]">
 			<Button theme={ButtonTheme.Outline} size={Size.REGULAR} type="button" onClick={onClose}>
-				Close
+				关闭
 			</Button>
 		</div>
 	</Modal>

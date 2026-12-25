@@ -31,7 +31,7 @@ import { UserAvatar } from '@/common/UserAvatar';
 import { initials } from '@/lib/initials';
 import { invalidateOwners } from '@/lib/queries/owners';
 
-const SORT_OPTIONS: SortMenuOption<'name'>[] = [{ key: 'name', label: 'Name' }];
+const SORT_OPTIONS: SortMenuOption<'name'>[] = [{ key: 'name', label: '名称' }];
 
 const DEFAULT_GROUP_COLOR = '#6bacdb';
 
@@ -57,8 +57,8 @@ const emptyDraft = (): Draft => ({
 });
 
 const ROLE_OPTIONS = [
-	{ value: Role.Viewer, label: 'Viewer' },
-	{ value: Role.Admin, label: 'Admin' },
+	{ value: Role.Viewer, label: '查看者' },
+	{ value: Role.Admin, label: '管理员' },
 ];
 
 const asRole = (role: string): Role => (role === Role.Admin ? Role.Admin : Role.Viewer);
@@ -103,22 +103,22 @@ const GroupCard = ({
 							{group.name}
 						</h2>
 						<span className="shrink-0 text-sm leading-5 text-secondary">
-							{group.role === Role.Admin ? 'Admin' : 'Viewer'}
+							{group.role === Role.Admin ? '管理员' : '查看者'}
 						</span>
 					</div>
 					<p className="truncate text-sm leading-5 text-secondary">
-						{group.description?.trim() ? group.description : 'No description'}
+						{group.description?.trim() ? group.description : '暂无描述'}
 					</p>
 				</div>
 				<PopoverMenu
 					items={[
 						{
-							label: 'Edit',
+							label: '编辑',
 							icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 							onClick: () => onEdit(group),
 						},
 						{
-							label: 'Delete',
+							label: '删除',
 							icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 							onClick: () => onDelete(group),
 							danger: true,
@@ -131,7 +131,7 @@ const GroupCard = ({
 							iconOnly
 							type="button"
 							onClick={toggle}
-							aria-label={`Actions for ${group.name}`}
+							aria-label={`${group.name} 的操作`}
 						>
 							<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 						</Button>
@@ -155,7 +155,7 @@ const GroupCard = ({
 					</span>
 				) : null}
 				<span className={`truncate ${count === 0 ? 'text-body' : 'text-secondary'}`}>
-					{count === 0 ? 'No members' : `${count} ${count === 1 ? 'member' : 'members'}`}
+					{count === 0 ? '暂无成员' : `${count} 名成员`}
 				</span>
 			</div>
 		</li>
@@ -190,7 +190,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		const result = await groupsApi.getAll();
 		if (!isCurrent()) return;
 		if (result.error) {
-			setLoadError(messageOf(result, 'Failed to load groups.'));
+			setLoadError(messageOf(result, '加载群组失败。'));
 			setGroups([]);
 		} else {
 			setLoadError(null);
@@ -292,7 +292,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 				: await groupsApi.update(draft.id, input);
 		setSaving(false);
 		if (result.error || result.data == null) {
-			setSubmitError(messageOf(result, 'Could not save the group.'));
+			setSubmitError(messageOf(result, '无法保存群组。'));
 			return;
 		}
 		setDraft(null);
@@ -307,7 +307,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		const result = await groupsApi.delete(pendingDelete.id);
 		setDeleting(false);
 		if (result.error) {
-			setDeleteError(messageOf(result, 'Could not delete the group.'));
+			setDeleteError(messageOf(result, '无法删除群组。'));
 			return;
 		}
 		setPendingDelete(null);
@@ -345,7 +345,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 				// Nothing of the page is shown until the list is known: the header and
 				// table, or the empty state, would flash and then be swapped out.
 				<div className="flex flex-1 items-center justify-center">
-					<ProductSpinner aria-label="Loading groups" />
+					<ProductSpinner aria-label="加载群组" />
 				</div>
 			) : isEmpty ? (
 				// Same layout and type as the Zones empty state.
@@ -369,7 +369,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						unoptimized
 						className="hidden h-auto w-full max-w-[684px] dark:block"
 					/>
-					<p className="text-sm font-semibold text-body">No Groups Created Yet</p>
+					<p className="text-sm font-semibold text-body">尚未创建任何群组</p>
 					<Button
 						theme={ButtonTheme.Primary}
 						size={Size.REGULAR}
@@ -378,7 +378,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						iconPosition="left"
 					>
 						<Icon name={IconName.Users} className="h-6 w-6" />
-						Create New Group
+						新建群组
 					</Button>
 				</div>
 			) : (
@@ -391,15 +391,15 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 									className="h-6 w-6 shrink-0 text-body"
 								/>
 								<Text as="h1" variant={TextVariant.PageTitle}>
-									Groups
+									群组
 								</Text>
 							</div>
 							<div className="flex items-center gap-2">
 								<InputsSearch
 									value={query}
 									onChange={setQuery}
-									placeholder="Search Groups…"
-									aria-label="Search groups"
+									placeholder="搜索群组…"
+									aria-label="搜索群组"
 									className="min-w-0 flex-1"
 								/>
 								<SortMenu
@@ -419,14 +419,14 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 									iconPosition="left"
 								>
 									<Icon name={IconName.Users} className="h-6 w-6" />
-									Create New Group
+									新建群组
 								</Button>
 							</div>
 						</div>
 					</StickyPageHeader>
 					{visibleGroups.length === 0 ? (
 						<p role="status" className="py-10 text-center text-sm text-secondary">
-							No groups match.
+							没有匹配的群组。
 						</p>
 					) : (
 						<ul className="flex flex-col gap-4">
@@ -452,8 +452,8 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 				onClose={closeDraft}
 				error={submitError}
 				icon={IconName.Users}
-				title={draft?.id == null ? 'Create Group' : 'Edit Group'}
-				submitLabel={draft?.id == null ? 'Create' : 'Save'}
+				title={draft?.id == null ? '新建群组' : '编辑群组'}
+				submitLabel={draft?.id == null ? '新建' : '保存'}
 				canSubmit={canSave}
 				onSubmit={save}
 			>
@@ -462,7 +462,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						<div className="flex items-end gap-2">
 							<div className="min-w-0 flex-1">
 								<label htmlFor="group-name" className={labelClassName}>
-									Name
+									名称
 								</label>
 								<TextInput
 									id="group-name"
@@ -473,11 +473,11 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 										setDraft({ ...draft, name: event.target.value });
 										setSubmitError(null);
 									}}
-									placeholder="Finance"
+									placeholder="财务"
 								/>
 							</div>
 							<div>
-								<span className="sr-only">Color</span>
+								<span className="sr-only">颜色</span>
 								<ColorPicker
 									value={draft.color}
 									onChange={(color) => setDraft({ ...draft, color })}
@@ -486,7 +486,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						</div>
 						<div>
 							<label htmlFor="group-description" className={labelClassName}>
-								Description
+								描述
 							</label>
 							<Textarea
 								id="group-description"
@@ -500,12 +500,12 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						<div className="flex items-end gap-4">
 							<div className="min-w-0 flex-1">
 								<label htmlFor="group-role" className={labelClassName}>
-									Role
+									角色
 								</label>
 								<Dropdown
 									id="group-role"
 									value={draft.role as Role}
-									placeholder="Select Role"
+									placeholder="选择角色"
 									options={ROLE_OPTIONS}
 									onChange={(next) => setDraft({ ...draft, role: next })}
 								/>
@@ -513,12 +513,12 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						</div>
 						<div>
 							<label htmlFor="group-members" className={labelClassName}>
-								Members
+								成员
 							</label>
 							{usersLoading ? (
-								<p className="text-xs text-secondary">Loading users…</p>
+								<p className="text-xs text-secondary">正在加载用户…</p>
 							) : memberOptions.length === 0 ? (
-								<p className="text-xs text-secondary">No users to add.</p>
+								<p className="text-xs text-secondary">没有可添加的用户。</p>
 							) : (
 								<MembersSelect
 									id="group-members"
@@ -535,11 +535,11 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 
 			<ConfirmModal
 				open={pendingDelete != null}
-				title="Delete Group"
+				title="删除群组"
 				message={
 					pendingDelete == null
 						? ''
-						: `Delete group "${pendingDelete.name}"? Members keep their accounts.`
+						: `确定要删除群组"${pendingDelete.name}"吗？成员将保留其账号。`
 				}
 				onConfirm={confirmDelete}
 				onCancel={() => {

@@ -51,12 +51,12 @@ import { Hint } from '@/common/Hint';
 import { TOOLBAR_BUTTON } from '@/common/SortMenu';
 
 const TYPE_LABELS: Record<TagItemType, string> = {
-	[TagItemType.Term]: 'Term',
+	[TagItemType.Term]: '术语',
 	[TagItemType.Schema]: 'Schema',
-	[TagItemType.Table]: 'Table',
-	[TagItemType.Column]: 'Column',
-	[TagItemType.ColumnAttribute]: 'Column Attribute',
-	[TagItemType.SqlAttribute]: 'SQL Attribute',
+	[TagItemType.Table]: '表',
+	[TagItemType.Column]: '列',
+	[TagItemType.ColumnAttribute]: '列属性',
+	[TagItemType.SqlAttribute]: 'SQL 属性',
 };
 
 // The same icon each kind is drawn with in global search — see
@@ -120,7 +120,7 @@ const TaggedByCell = ({ item }: { item: TagItem }) => {
 const COLUMNS: TableColumn<TagItem>[] = [
 	{
 		key: 'type',
-		header: 'Type',
+		header: '类型',
 		width: 'w-16',
 		nowrap: true,
 		// Icon only, as in the legacy list; the kind is still named for assistive tech.
@@ -138,29 +138,29 @@ const COLUMNS: TableColumn<TagItem>[] = [
 	},
 	{
 		key: 'name',
-		header: 'Name',
+		header: '名称',
 		truncate: true,
 		title: (item) => item.name,
 		cell: (item) => <span className="min-w-0 truncate">{item.name}</span>,
 	},
 	{
 		key: 'path',
-		header: 'Location',
+		header: '位置',
 		truncate: true,
 		title: (item) => item.path ?? '',
 		// Only a term has no location: it is a glossary entry, not a catalog object.
-		cell: (item) => item.path ?? <span className="text-disabled">NA</span>,
+		cell: (item) => item.path ?? <span className="text-disabled">无</span>,
 	},
 	{
 		key: 'tagged_by',
-		header: 'Tagged By',
+		header: '打标者',
 		width: 'w-48',
 		nowrap: true,
 		cell: (item) => <TaggedByCell item={item} />,
 	},
 	{
 		key: 'tagged',
-		header: 'Tagged Date',
+		header: '打标日期',
 		width: 'w-32',
 		nowrap: true,
 		cell: (item) => formatDate(item.tagged),
@@ -199,7 +199,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		tagsApi.getById(tagId).then((response) => {
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load tag.');
+				setError(response.message ?? '加载标签失败。');
 				setTag(null);
 			} else {
 				setError(null);
@@ -245,7 +245,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 				limit,
 			});
 			if (response.error) {
-				return { error: response.message ?? 'Failed to load tagged items.' };
+				return { error: response.message ?? '加载打标条目失败。' };
 			}
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
@@ -311,7 +311,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 			const renamed = await tagsApi.update(tag.id, { name: trimmedDraft });
 			if (renamed.error) {
 				setSaving(false);
-				setSaveError(renamed.message ?? 'Failed to rename tag.');
+				setSaveError(renamed.message ?? '重命名标签失败。');
 				return;
 			}
 			setTag(renamed.data ?? tag);
@@ -344,7 +344,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		if (failed > 0) {
 			setRemoved(new Map());
 			setSaveError(
-				`${failed} item${failed === 1 ? '' : 's'} could not be removed from the tag.`,
+				`有 ${failed} 个条目无法从标签中移除。`,
 			);
 			return;
 		}
@@ -359,7 +359,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		const response = await tagsApi.delete(tag.id);
 		setDeleting(false);
 		if (response.error) {
-			setDeleteError(response.message ?? 'Failed to delete tag.');
+			setDeleteError(response.message ?? '删除标签失败。');
 			return;
 		}
 		void invalidateTagVocabulary(queryClient);
@@ -382,7 +382,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 				...COLUMNS,
 				{
 					key: 'actions',
-					header: <span className="sr-only">Actions</span>,
+					header: <span className="sr-only">操作</span>,
 					width: 'w-px',
 					nowrap: true,
 					// Hugs its button: tighter side padding than the other columns.
@@ -403,7 +403,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 								onClick={() =>
 									setRemoved((prev) => new Map(prev).set(itemKey(item), item))
 								}
-								aria-label={`Remove ${item.name} from tag`}
+								aria-label={`从标签中移除 ${item.name}`}
 							>
 								<Icon name={IconName.Trash} className="h-6 w-6" />
 							</Button>
@@ -432,10 +432,10 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 			<div className={`w-full space-y-5 ${TAGS_PANEL_PADDING}`}>
 				<EmptyState
 					icon={IconName.Tag}
-					title="This tag could not be opened"
+					title="无法打开此标签"
 					description={error}
 					action={{
-						label: 'Back to Tags',
+						label: '返回标签列表',
 						onClick: () => router.push(TAGS_PATH),
 						shadow: false,
 					}}
@@ -455,11 +455,11 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 			>
 				<div className="flex w-full flex-1 flex-col gap-5">
 					<div className="flex items-center gap-2">
-						<Hint text="Go back to Tags page">
+						<Hint text="返回标签页">
 							<button
 								type="button"
 								onClick={() => router.push(TAGS_PATH)}
-								aria-label="Go back to Tags page"
+								aria-label="返回标签页"
 								className={`inline-flex shrink-0 items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
 							>
 								<Icon name={IconName.ChevronDoubleLeft} className="h-6 w-6" />
@@ -474,7 +474,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 									<div className="settings-edit-field min-w-0">
 										<TextInput
 											type="text"
-											aria-label="Tag name"
+											aria-label="标签名称"
 											value={draftName}
 											maxLength={MAX_TAG_NAME_LENGTH}
 											disabled={saving}
@@ -497,8 +497,8 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 						<InputsSearch
 							value={query}
 							onChange={setQuery}
-							placeholder="Search this page…"
-							aria-label="Search tagged items on this page"
+							placeholder="搜索本页…"
+							aria-label="搜索本页的打标条目"
 							className="min-w-0 flex-1"
 						/>
 						{editing ? (
@@ -515,7 +515,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 									iconPosition="left"
 								>
 									<Icon name={IconName.Trash} className="h-6 w-6" />
-									{`Delete '${tag?.name ?? ''}' Tag`}
+									{`删除标签"${tag?.name ?? ''}"`}
 								</Button>
 								<Button
 									theme={ButtonTheme.DangerOutline}
@@ -524,7 +524,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 									onClick={stopEditing}
 									disabled={saving}
 								>
-									Discard
+									放弃
 								</Button>
 								<Button
 									theme={ButtonTheme.Primary}
@@ -535,7 +535,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 									iconPosition="left"
 								>
 									<Icon name={IconName.Save} className="h-6 w-6" aria-hidden />
-									Save
+									保存
 								</Button>
 							</>
 						) : protectedTag || tag == null ? null : (
@@ -547,7 +547,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 								iconPosition="left"
 							>
 								<Icon name={IconName.Pencil} className="h-6 w-6" />
-								Edit
+								编辑
 							</Button>
 						)}
 					</div>
@@ -567,13 +567,13 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 								type="button"
 								onClick={reload}
 							>
-								Retry
+								重试
 							</Button>
 						</div>
 					) : null}
 
 					{itemsLoading ? (
-						<div role="status" aria-label="Loading tagged items">
+						<div role="status" aria-label="加载打标条目中">
 							<SkeletonTable columns={5} rows={4} />
 						</div>
 					) : null}
@@ -607,7 +607,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 										firstItemIndex,
 										lastItemIndex,
 										totalItems,
-									}) => `${firstItemIndex}-${lastItemIndex} out of ${totalItems}`}
+									}) => `第 ${firstItemIndex}-${lastItemIndex} 条，共 ${totalItems} 条`}
 								/>
 							</PaginationRoot>
 						</div>
@@ -617,8 +617,8 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 						<EmptyState
 							variant={EmptyStateVariant.Inline}
 							icon={IconName.Tag}
-							title="Nothing is tagged with this tag"
-							description="Terms, tables, columns, column attributes and SQL attributes carrying this tag will be listed here."
+							title="暂无使用此标签的条目"
+							description="带有此标签的术语、表、列、列属性和 SQL 属性将在此列出。"
 							className="rounded-lg border border-dashed border-divider bg-surface-default  "
 						/>
 					) : null}
@@ -628,8 +628,8 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 							className="flex-1"
 							message={
 								query.trim()
-									? `'${query.trim()}' Not Found on This Page`
-									: 'Every Item Was Removed'
+									? `本页未找到"${query.trim()}"`
+									: '所有条目均已移除'
 							}
 						/>
 					) : null}
@@ -638,11 +638,11 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 
 			<ConfirmModal
 				open={confirmDelete}
-				title="Delete Tag"
+				title="删除标签"
 				message={
 					tag == null
 						? ''
-						: `Are you sure you want to delete "${tag.name}"? This action cannot be undone.`
+						: `确定要删除"${tag.name}"吗？此操作无法撤销。`
 				}
 				onConfirm={handleConfirmDelete}
 				onCancel={() => {

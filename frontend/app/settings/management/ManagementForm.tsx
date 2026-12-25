@@ -21,10 +21,10 @@ import { SemanticCompilationPanel } from './SemanticCompilationPanel';
 import { SqlQueryTimeoutCard } from './SqlQueryTimeoutCard';
 
 const COMPILATION_HINT =
-	'When enabled, the ingestion service compiles the semantic layer for every connected database on startup and once every 24 hours. Enabling it also triggers a compilation run immediately.';
+	'启用后，摄取服务会在启动时以及每 24 小时为所有已连接的数据库编译语义层。启用时还会立即触发一次编译。';
 
 const PAGE_HINT =
-	"Turn features on or off for the whole instance. A change is saved immediately and overrides the deployment's environment and defaults.";
+	'为整个实例开启或关闭功能。更改会立即保存，并覆盖部署的环境配置和默认值。';
 
 const SEMANTIC_COMPILATION_KEY = 'semantic_compilation_enabled' satisfies FeatureFlagKey;
 
@@ -109,13 +109,13 @@ export const ManagementForm = ({
 
 		if (res.error) {
 			setFlags((current) => ({ ...current, [key]: !next })); // roll back
-			showError(res.message ?? `Failed to update ${name}. Please try again.`);
+			showError(res.message ?? `${name} 更新失败。请重试。`);
 			return;
 		}
 		if (key === SEMANTIC_COMPILATION_KEY && res.enabled) {
 			setCompilationStatusNonce((nonce) => nonce + 1);
 		}
-		showMessage(`${name} ${res.enabled ? 'enabled' : 'disabled'}.`);
+		showMessage(`已${res.enabled ? '启用' : '停用'} ${name}。`);
 		// The nav and Discovery filters are server-rendered from these flags.
 		router.refresh();
 	};
@@ -153,7 +153,7 @@ export const ManagementForm = ({
 				<div className="flex items-center gap-2">
 					<Icon name={IconName.Settings} className="h-6 w-6 shrink-0 text-body" />
 					<Text as="h1" variant={TextVariant.PageTitle}>
-						Configurations
+						配置
 					</Text>
 					<Tooltip
 						slotContent={PAGE_HINT}
@@ -175,7 +175,7 @@ export const ManagementForm = ({
 				<div className="flex flex-col gap-5">
 					{GROUPS_BEFORE_COMPILATION.map(renderFlagGroup)}
 
-					<SettingsSection title="Semantic Compilation" hint={COMPILATION_HINT}>
+					<SettingsSection title="语义编译" hint={COMPILATION_HINT}>
 						<SemanticCompilationPanel
 							enabled={flags[SEMANTIC_COMPILATION_KEY]}
 							statusNonce={compilationStatusNonce}
@@ -186,17 +186,17 @@ export const ManagementForm = ({
 							<div className="flex items-center justify-between rounded-lg border border-divider bg-surface-default   px-4 py-3">
 								<div className="flex flex-col pr-4">
 									<span className="text-sm font-semibold text-heading">
-										Enable Semantic Compilation
+										启用语义编译
 									</span>
 									<span className="text-xs text-secondary">
 										{flags[SEMANTIC_COMPILATION_KEY]
-											? 'Running on the 24h schedule.'
-											: 'Currently off.'}
+											? '正按 24 小时计划运行。'
+											: '当前已关闭。'}
 									</span>
 								</div>
 								<Toggle
 									checked={flags[SEMANTIC_COMPILATION_KEY]}
-									aria-label="Enable Semantic Compilation"
+									aria-label="启用语义编译"
 									disabled={saving.has(SEMANTIC_COMPILATION_KEY)}
 									onChange={() => handleToggle(SEMANTIC_COMPILATION_KEY)}
 								/>
@@ -206,13 +206,13 @@ export const ManagementForm = ({
 
 					{GROUPS_AFTER_COMPILATION.map(renderFlagGroup)}
 
-					<SettingsSection title="Agent" bodyClassName="flex flex-col gap-3">
+					<SettingsSection title="代理" bodyClassName="flex flex-col gap-3">
 						{AGENT_FLAGS.map(renderFlagCard)}
 						<SqlQueryTimeoutCard
 							initialSeconds={initialTimeoutSeconds}
 							onError={showError}
 							onSaved={(seconds) =>
-								showMessage(`SQL Query Timeout set to ${seconds} seconds.`)
+								showMessage(`SQL 查询超时已设置为 ${seconds} 秒。`)
 							}
 						/>
 					</SettingsSection>

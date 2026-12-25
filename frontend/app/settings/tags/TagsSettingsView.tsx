@@ -62,9 +62,9 @@ import { initials } from '@/lib/initials';
 /** As long as the Rules list waits: long enough to type a word into the box. */
 const SEARCH_DEBOUNCE_MS = 1000;
 const SORT_OPTIONS: SortMenuOption<TagSortField>[] = [
-	{ key: 'name', label: 'Name' },
-	{ key: 'created', label: 'Created Date' },
-	{ key: 'modified', label: 'Modified Date' },
+	{ key: 'name', label: '名称' },
+	{ key: 'created', label: '创建日期' },
+	{ key: 'modified', label: '修改日期' },
 ];
 
 /**
@@ -82,7 +82,7 @@ type NameDialog = { mode: 'create' } | { mode: 'rename'; tag: Tag };
  * Rendering the creation date twice would read as an edit that never happened.
  */
 const modifiedLabel = (tag: Tag): string =>
-	tag.modified === tag.created ? 'Never' : formatDate(tag.modified);
+	tag.modified === tag.created ? '永不' : formatDate(tag.modified);
 
 /**
  * Every cell keeps its content on a 20px line — the height of an author avatar
@@ -121,12 +121,12 @@ const TagAuthorCell = ({ author }: { author: TagAuthor | null | undefined }) => 
 
 // The list's columns as the table lays them out: the header text and each column's share of the width.
 const TAGS_SKELETON_COLUMNS = [
-	{ label: 'Name', className: 'w-[14%]', cell: 'h-6 w-16 rounded-md' },
-	{ label: 'Created By', className: 'w-[22%]', cell: 'h-3 w-32' },
-	{ label: 'Created Date', className: 'w-[16%]', cell: 'h-3 w-20' },
-	{ label: 'Modified By', className: 'w-[22%]', cell: 'h-3 w-32' },
-	{ label: 'Modified Date', className: 'w-[16%]', cell: 'h-3 w-20' },
-	{ label: 'Actions', className: 'w-[10%]', cell: 'h-4 w-4' },
+	{ label: '名称', className: 'w-[14%]', cell: 'h-6 w-16 rounded-md' },
+	{ label: '创建者', className: 'w-[22%]', cell: 'h-3 w-32' },
+	{ label: '创建日期', className: 'w-[16%]', cell: 'h-3 w-20' },
+	{ label: '修改者', className: 'w-[22%]', cell: 'h-3 w-32' },
+	{ label: '修改日期', className: 'w-[16%]', cell: 'h-3 w-20' },
+	{ label: '操作', className: 'w-[10%]', cell: 'h-4 w-4' },
 ];
 
 /**
@@ -135,7 +135,7 @@ const TAGS_SKELETON_COLUMNS = [
  * pager under it. The panel clips what does not fit, as it does the real rows.
  */
 const TagsListSkeleton = () => (
-	<div role="status" aria-label="Loading tags" className="flex w-full flex-1 flex-col gap-5">
+	<div role="status" aria-label="加载标签中" className="flex w-full flex-1 flex-col gap-5">
 		<div aria-hidden className="flex items-center gap-3">
 			<SkeletonBlock onPage variant={SkeletonVariant.CIRCLE} className="h-6 w-6 shrink-0" />
 			<SkeletonBlock onPage className="h-6 w-16" />
@@ -232,8 +232,8 @@ const TagsList = () => {
 	}, []);
 	const userOptions = users.map((user) => ({ value: user.id, label: user.name || user.email }));
 	const filterGroups: FilterGroup[] = [
-		{ key: 'createdBy', label: 'Created By', options: userOptions, single: true },
-		{ key: 'modifiedBy', label: 'Modified By', options: userOptions, single: true },
+		{ key: 'createdBy', label: '创建者', options: userOptions, single: true },
+		{ key: 'modifiedBy', label: '修改者', options: userOptions, single: true },
 	];
 
 	// The height of the panel the list sits in, which is what sets the page size.
@@ -279,7 +279,7 @@ const TagsList = () => {
 				limit,
 			});
 			setHasLoaded(true);
-			if (response.error) return { error: response.message ?? 'Failed to load tags.' };
+			if (response.error) return { error: response.message ?? '加载标签失败。' };
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
 		[debouncedQuery, sortBy, direction, filter, page, pageSize],
@@ -348,7 +348,7 @@ const TagsList = () => {
 		setSubmitting(false);
 
 		if (response.error) {
-			setSubmitError(response.message ?? `Failed to ${creating ? 'create' : 'rename'} tag.`);
+			setSubmitError(response.message ?? `${creating ? '创建' : '重命名'}标签失败。`);
 			return;
 		}
 
@@ -382,7 +382,7 @@ const TagsList = () => {
 		setDeleting(false);
 
 		if (response.error) {
-			setDeleteError(response.message ?? 'Failed to delete tag.');
+			setDeleteError(response.message ?? '删除标签失败。');
 			return;
 		}
 
@@ -406,7 +406,7 @@ const TagsList = () => {
 	const columns: TableColumn<Tag>[] = [
 		{
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			// A real link rather than the row's click handler alone: it keeps
 			// middle-click and "open in new tab" on the tag's name. The row stays
 			// clickable too, so the whole width still opens the tag.
@@ -425,14 +425,14 @@ const TagsList = () => {
 		},
 		{
 			key: 'created_by',
-			header: 'Created By',
+			header: '创建者',
 			width: 'w-px',
 			nowrap: true,
 			cell: (tag) => <TagAuthorCell author={tag.created_by_user} />,
 		},
 		{
 			key: 'created',
-			header: 'Created Date',
+			header: '创建日期',
 			width: 'w-px',
 			nowrap: true,
 			className: CELL_LINE,
@@ -440,7 +440,7 @@ const TagsList = () => {
 		},
 		{
 			key: 'modified_by',
-			header: 'Modified By',
+			header: '修改者',
 			width: 'w-px',
 			nowrap: true,
 			// Blank rather than an author for a tag nothing has edited: there is no
@@ -452,7 +452,7 @@ const TagsList = () => {
 		},
 		{
 			key: 'modified',
-			header: 'Modified Date',
+			header: '修改日期',
 			width: 'w-px',
 			nowrap: true,
 			className: CELL_LINE,
@@ -460,7 +460,7 @@ const TagsList = () => {
 		},
 		{
 			key: 'actions',
-			header: <span className="sr-only">Actions</span>,
+			header: <span className="sr-only">操作</span>,
 			width: 'w-px',
 			nowrap: true,
 			// Hugs the menu button: tighter side padding than the other columns.
@@ -477,12 +477,12 @@ const TagsList = () => {
 						<PopoverMenu
 							items={[
 								{
-									label: 'Rename Tag',
+									label: '重命名标签',
 									icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 									onClick: () => openRenameModal(tag),
 								},
 								{
-									label: 'Delete Tag',
+									label: '删除标签',
 									icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 									onClick: () => handleRequestDelete(tag),
 									danger: true,
@@ -495,7 +495,7 @@ const TagsList = () => {
 									iconOnly
 									type="button"
 									onClick={toggle}
-									aria-label={`Actions for ${tag.name}`}
+									aria-label={`${tag.name} 的操作`}
 								>
 									<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 								</Button>
@@ -525,7 +525,7 @@ const TagsList = () => {
 							<div className="flex items-center gap-3">
 								<Icon name={IconName.Tag} className="h-6 w-6 shrink-0 text-body" />
 								<Text as="h1" variant={TextVariant.PageTitle}>
-									Tags
+									标签
 								</Text>
 							</div>
 
@@ -542,8 +542,8 @@ const TagsList = () => {
 									<InputsSearch
 										value={query}
 										onChange={setQuery}
-										placeholder="Search Tags…"
-										aria-label="Search tags"
+										placeholder="搜索标签…"
+										aria-label="搜索标签"
 										className="min-w-0 flex-1"
 									/>
 									<FilterMenu
@@ -582,7 +582,7 @@ const TagsList = () => {
 										iconPosition="left"
 									>
 										<Icon name={IconName.Tag} className="h-6 w-6" />
-										Create New Tag
+										新建标签
 									</Button>
 								</div>
 							) : null}
@@ -594,7 +594,7 @@ const TagsList = () => {
 							) : null}
 
 							{loading ? (
-								<div className="py-2" role="status" aria-label="Loading tags">
+								<div className="py-2" role="status" aria-label="加载标签中">
 									<SkeletonRows rows={4} />
 								</div>
 							) : tags.length > 0 ? (
@@ -630,7 +630,7 @@ const TagsList = () => {
 												lastItemIndex,
 												totalItems,
 											}) =>
-												`${firstItemIndex}-${lastItemIndex} out of ${totalItems}`
+												`第 ${firstItemIndex}-${lastItemIndex} 条，共 ${totalItems} 条`
 											}
 										/>
 									</PaginationRoot>
@@ -648,19 +648,19 @@ const TagsList = () => {
 										className="flex-1"
 										message={
 											debouncedQuery
-												? `'${debouncedQuery}' Tag Not Found`
-												: 'No Tags Match The Filters'
+												? `未找到"${debouncedQuery}"标签`
+												: '没有符合筛选条件的标签'
 										}
 									/>
 								) : (
 									<EmptyState
 										variant={EmptyStateVariant.Inline}
 										icon={IconName.Tag}
-										title="No Tags Yet"
-										description="Tags label catalog items so they can be found and governed together."
+										title="尚未创建任何标签"
+										description="标签用于标记目录条目，便于统一查找和治理。"
 										action={{
 											shadow: false,
-											label: 'Create New Tag',
+											label: '新建标签',
 											icon: IconName.Tag,
 											onClick: openCreateModal,
 										}}
@@ -677,8 +677,8 @@ const TagsList = () => {
 				open={dialog !== null}
 				onClose={closeDialog}
 				icon={IconName.Tag}
-				title={renaming == null ? 'Create New Tag' : 'Rename Tag'}
-				submitLabel={renaming == null ? 'Create' : 'Save'}
+				title={renaming == null ? '新建标签' : '重命名标签'}
+				submitLabel={renaming == null ? '新建' : '保存'}
 				canSubmit={canSubmit}
 				onSubmit={handleSubmit}
 				error={submitError}
@@ -689,9 +689,9 @@ const TagsList = () => {
 						className="mb-1 flex items-center gap-2 text-sm font-semibold text-body"
 					>
 						<Icon name={IconName.Tag} className="h-6 w-6 text-secondary" />
-						Tag Name
+						标签名称
 						<span className="font-normal text-secondary">
-							(Max. {MAX_TAG_NAME_LENGTH})
+							（最多 {MAX_TAG_NAME_LENGTH} 个字符）
 						</span>
 					</label>
 					<TextInput
@@ -706,7 +706,7 @@ const TagsList = () => {
 							// makes it stale rather than helpful.
 							setSubmitError(null);
 						}}
-						placeholder="Type Tag Name"
+						placeholder="输入标签名称"
 					/>
 				</div>
 
@@ -716,11 +716,11 @@ const TagsList = () => {
 
 			<ConfirmModal
 				open={confirmDeleteTag !== null}
-				title="Delete Tag"
+				title="删除标签"
 				message={
 					confirmDeleteTag == null
 						? ''
-						: `Are you sure you want to delete "${confirmDeleteTag.name}"? This action cannot be undone.`
+						: `确定要删除"${confirmDeleteTag.name}"吗？此操作无法撤销。`
 				}
 				onConfirm={handleConfirmDelete}
 				onCancel={handleCancelDelete}

@@ -42,20 +42,20 @@ const acronymColumns = (
 ): TableColumn<Acronym>[] => [
 	{
 		key: 'name',
-		header: 'Name',
+		header: '名称',
 		width: 'w-56',
 		className: 'font-semibold',
 		cell: (acronym) => acronym.name,
 	},
 	{
 		key: 'description',
-		header: 'Description',
+		header: '描述',
 		className: 'wrap-anywhere',
 		cell: (acronym) => acronym.description,
 	},
 	{
 		key: 'actions',
-		header: <span className="sr-only">Actions</span>,
+		header: <span className="sr-only">操作</span>,
 		width: 'w-px',
 		nowrap: true,
 		// Hugs its button: tighter side padding than the other columns.
@@ -66,12 +66,12 @@ const acronymColumns = (
 				<PopoverMenu
 					items={[
 						{
-							label: 'Edit',
+							label: '编辑',
 							icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 							onClick: () => onEdit(acronym),
 						},
 						{
-							label: 'Delete',
+							label: '删除',
 							icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 							onClick: () => onDelete(acronym),
 							danger: true,
@@ -215,8 +215,8 @@ const AcronymsSection = ({ onLoaded }: { onLoaded: () => void }) => {
 
 	return (
 		<SettingsSection
-			title="Supplements"
-			hint="Define definitions for your account, department, or database context"
+			title="补充"
+			hint="为您的账户、部门或数据库上下文定义释义"
 			action={
 				<Button
 					theme={ButtonTheme.Primary}
@@ -226,12 +226,12 @@ const AcronymsSection = ({ onLoaded }: { onLoaded: () => void }) => {
 					iconPosition="left"
 				>
 					<Icon name={IconName.ChatBubble} className="h-6 w-6" />
-					Add
+					添加
 				</Button>
 			}
 		>
 			{loading ? (
-				<div role="status" aria-label="Loading supplements">
+				<div role="status" aria-label="加载补充中">
 					<SkeletonTable columns={3} rows={5} />
 				</div>
 			) : hasAcronyms ? (
@@ -244,7 +244,7 @@ const AcronymsSection = ({ onLoaded }: { onLoaded: () => void }) => {
 			) : (
 				<EmptyState
 					variant={EmptyStateVariant.Inline}
-					title="No Supplements Created Yet"
+					title="尚未创建任何补充"
 					icon={IconName.ChatBubble}
 					className={TABLE_CARD_CONTAINER_CLASSNAME}
 				/>
@@ -254,33 +254,33 @@ const AcronymsSection = ({ onLoaded }: { onLoaded: () => void }) => {
 				open={modalOpen}
 				onClose={handleClose}
 				icon={IconName.ChatBubble}
-				title={isEditing ? 'Edit Supplement' : 'Add Supplement'}
-				submitLabel={isEditing ? 'Save' : 'Add'}
+				title={isEditing ? '编辑补充' : '添加补充'}
+				submitLabel={isEditing ? '保存' : '添加'}
 				onSubmit={handleSubmit}
 				canSubmit={Boolean(canSubmit)}
-				error={nameExists ? 'An acronym with this name already exists' : null}
+				error={nameExists ? '已存在同名缩略语' : null}
 			>
 				<div>
-					<label className="mb-1 block text-sm font-semibold text-body">Name</label>
+					<label className="mb-1 block text-sm font-semibold text-body">名称</label>
 					<TextInput
 						type="text"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder="Name"
+						placeholder="名称"
 						error={nameExists}
 					/>
 					{checkingName && name.trim() && (
-						<p className="mt-1 text-xs text-secondary">Checking name…</p>
+						<p className="mt-1 text-xs text-secondary">正在检查名称…</p>
 					)}
 				</div>
 				<div>
 					<label className="mb-1 block text-sm font-semibold text-body">
-						Description
+						描述
 					</label>
 					<Textarea
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
-						placeholder="Add Short Description"
+						placeholder="添加简短描述"
 						rows={4}
 					/>
 				</div>
@@ -288,8 +288,8 @@ const AcronymsSection = ({ onLoaded }: { onLoaded: () => void }) => {
 
 			<ConfirmModal
 				open={confirmDelete !== null}
-				title="Delete Acronym"
-				message="Are you sure you want to delete this acronym? This action cannot be undone."
+				title="删除缩略语"
+				message="确定要删除此缩略语吗？此操作无法撤销。"
 				onConfirm={handleDelete}
 				onCancel={() => setConfirmDelete(null)}
 			/>
@@ -336,7 +336,7 @@ const CustomPromptsSection = ({
 			}
 			// Stays open on a failed write, with the draft, so nothing typed is lost.
 			if (ok) setEditing(false);
-			else setSaveError('The prompt could not be saved. Try again.');
+			else setSaveError('提示词保存失败。请重试。');
 		} finally {
 			setSaving(false);
 		}
@@ -362,7 +362,7 @@ const CustomPromptsSection = ({
 								disabled={saving}
 								onClick={handleCancel}
 							>
-								Discard
+								放弃
 							</Button>
 							<Button
 								theme={ButtonTheme.Primary}
@@ -374,11 +374,11 @@ const CustomPromptsSection = ({
 								}}
 							>
 								{saving ? (
-									<Spinner aria-label="Saving" className="h-6 w-6" />
+									<Spinner aria-label="保存中" className="h-6 w-6" />
 								) : (
 									<Icon name={IconName.Save} className="h-6 w-6" aria-hidden />
 								)}
-								{saving ? 'Saving…' : 'Save'}
+								{saving ? '保存中…' : '保存'}
 							</Button>
 						</div>
 					) : (
@@ -390,7 +390,7 @@ const CustomPromptsSection = ({
 							iconPosition="left"
 						>
 							<Icon name={IconName.Pencil} className="h-6 w-6" />
-							{hasPrompts ? 'Edit' : 'Add'}
+							{hasPrompts ? '编辑' : '添加'}
 						</Button>
 					)
 				}
@@ -405,10 +405,10 @@ const CustomPromptsSection = ({
 									setDraft(e.target.value);
 									setSaveError(null);
 								}}
-								placeholder="Enter Your Custom Prompt Prefix…"
+								placeholder="输入您的自定义提示词前缀…"
 								rows={Math.max(4, draft.split('\n').length)}
 								readOnly={saving}
-								aria-label="Prompt"
+								aria-label="提示词"
 								autoFocus
 							/>
 						</div>
@@ -430,7 +430,7 @@ const CustomPromptsSection = ({
 					<div
 						className={`space-y-3 p-4 ${TABLE_CARD_CONTAINER_CLASSNAME}`}
 						role="status"
-						aria-label="Loading custom prompts"
+						aria-label="加载自定义提示词中"
 					>
 						<SkeletonBlock className="h-3 w-20" />
 						<SkeletonBlock
@@ -442,7 +442,7 @@ const CustomPromptsSection = ({
 					<EmptyState
 						variant={EmptyStateVariant.Inline}
 						icon={IconName.ChatBubble}
-						title="No Prompt"
+						title="暂无提示词"
 						className={TABLE_CARD_CONTAINER_CLASSNAME}
 					/>
 				)}
@@ -470,7 +470,7 @@ export default function SemanticInputSettingsPage() {
 				if (!cancelled) setPrompts(data);
 			})
 			.catch(() => {
-				if (!cancelled) setError('Failed to load custom prompts.');
+				if (!cancelled) setError('加载自定义提示词失败。');
 			})
 			.finally(() => {
 				if (!cancelled) setLoading(false);
@@ -514,7 +514,7 @@ export default function SemanticInputSettingsPage() {
 	const handleDelete = async (id: string): Promise<boolean> => {
 		try {
 			const response = await promptsApi.delete(id);
-			if (!response.ok) throw new Error('Delete failed');
+			if (!response.ok) throw new Error('删除失败');
 			setPrompts((prev) => prev.filter((p) => p.id !== id));
 			return true;
 		} catch {
@@ -536,7 +536,7 @@ export default function SemanticInputSettingsPage() {
 				    them. The sections stay mounted, hidden, because they do the loading. */}
 				{!ready && (
 					<div className="flex flex-1 items-center justify-center">
-						<ProductSpinner aria-label="Loading semantic input" />
+						<ProductSpinner aria-label="加载语义输入中" />
 					</div>
 				)}
 				{ready ? (
@@ -547,15 +547,15 @@ export default function SemanticInputSettingsPage() {
 								className="h-6 w-6 shrink-0 text-body"
 							/>
 							<Text as="h1" variant={TextVariant.PageTitle}>
-								Semantic Input
+								语义输入
 							</Text>
 						</div>
 					</StickyPageHeader>
 				) : null}
 				<div className={`mx-auto w-full max-w-[900px] space-y-5 ${ready ? '' : 'hidden'}`}>
 					<CustomPromptsSection
-						title="Custom Prompts"
-						subtitle="Default prompt prefixes automatically applied to all user prompts in this account"
+						title="自定义提示词"
+						subtitle="自动应用于此账户中所有用户提示词的默认提示词前缀"
 						prompts={prompts}
 						loading={loading}
 						onCreate={handleCreate}

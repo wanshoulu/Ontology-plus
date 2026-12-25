@@ -189,7 +189,7 @@ export const auth = betterAuth({
 					: 0;
 			if (removesLastExactAdmin(targetUser.role, nextRole, otherExactAdmins)) {
 				throw new APIError('BAD_REQUEST', {
-					message: '不能将最后一名管理员设为浏览者。',
+					message: '不能将最后一名管理员设为查看者。',
 				});
 			}
 		}),

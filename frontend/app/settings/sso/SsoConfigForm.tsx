@@ -23,7 +23,7 @@ import { Toast } from '@/common/Toast';
 // and the providerId segment of the native callback (/api/auth/sso/callback/sso).
 const SSO_PROVIDER_ID = 'sso';
 
-const NOT_DEFINED = 'Not defined';
+const NOT_DEFINED = '未定义';
 
 export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvider[] }) => {
 	// Seeded from the server (see page.tsx) so the correct view renders on first
@@ -64,12 +64,12 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 		});
 
 		if (result.error) {
-			setError(result.error.message ?? 'Failed to save the SSO provider.');
+			setError(result.error.message ?? 'SSO 提供方保存失败。');
 			setSubmitting(false);
 			return;
 		}
 
-		setMessage('SSO provider saved.');
+		setMessage('SSO 提供方已保存。');
 		setClientId('');
 		setClientSecret('');
 		setEditMode(false);
@@ -91,15 +91,15 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 			const result = await authApi.deleteProvider(id);
 
 			if (result.error) {
-				setError(result.error.message ?? 'Failed to delete the SSO provider.');
+				setError(result.error.message ?? 'SSO 提供方删除失败。');
 				return;
 			}
 
-			setMessage(`SSO provider "${id}" deleted.`);
+			setMessage(`SSO 提供方"${id}"已删除。`);
 			setProviders(await authApi.listProviders());
 		} catch {
 			// A transport failure rejects instead of returning `{ error }`.
-			setError('Failed to delete the SSO provider.');
+			setError('SSO 提供方删除失败。');
 		} finally {
 			setConfirmingId(null);
 			setDeletingId(null);
@@ -119,14 +119,14 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 				<div className="flex items-center gap-3">
 					<Icon name={IconName.Access} className="h-6 w-6 shrink-0 text-body" />
 					<Text as="h1" variant={TextVariant.PageTitle}>
-						Single Sign-On (OIDC)
+						单点登录（OIDC）
 					</Text>
 				</div>
 			</StickyPageHeader>
 			<div className="mx-auto w-full max-w-[900px] space-y-5">
 				<SettingsSection
-					title="OIDC Provider"
-					hint="Configure a single OpenID Connect provider. Endpoints are discovered from the issuer. The client secret is stored securely and never shown again."
+					title="OIDC 提供方"
+					hint="配置单个 OpenID Connect 提供方。端点将从颁发者自动发现。客户端密钥会被安全存储，且不会再次显示。"
 					action={
 						editing ? (
 							<div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 									disabled={submitting}
 									onClick={() => setEditMode(false)}
 								>
-									Cancel
+									取消
 								</Button>
 								<Button
 									theme={ButtonTheme.Primary}
@@ -154,7 +154,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 											aria-hidden
 										/>
 									)}
-									{submitting ? 'Saving…' : 'Save Provider'}
+									{submitting ? '保存中…' : '保存提供方'}
 								</Button>
 							</div>
 						) : (
@@ -168,8 +168,8 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 										disabled={deletingId === provider.provider_id}
 									>
 										{deletingId === provider.provider_id
-											? 'Deleting…'
-											: 'Delete Provider'}
+											? '删除中…'
+											: '删除提供方'}
 									</Button>
 								) : (
 									<Button
@@ -185,7 +185,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 										}}
 									>
 										<Icon name={IconName.Access} className="h-6 w-6" />
-										Add Provider
+										添加提供方
 									</Button>
 								)}
 							</div>
@@ -195,19 +195,19 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 					{!editing ? (
 						<div className="flex flex-col gap-3">
 							<SettingsRow
-								title="Issuer URL"
+								title="颁发者 URL"
 								icon={IconName.Url}
 								description={provider?.issuer ?? NOT_DEFINED}
 							/>
 							<SettingsRow
-								title="Client ID"
+								title="客户端 ID"
 								icon={IconName.ClientId}
 								description={
 									provider ? (provider.client_id ?? '••••••••') : NOT_DEFINED
 								}
 							/>
 							<SettingsRow
-								title="Client Secret"
+								title="客户端密钥"
 								icon={IconName.Password}
 								description={provider ? '••••••••' : NOT_DEFINED}
 							/>
@@ -219,7 +219,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 							className="flex flex-col gap-3"
 						>
 							<SettingsRow
-								title="Issuer URL"
+								title="颁发者 URL"
 								htmlFor="issuer"
 								icon={IconName.Url}
 								editable
@@ -234,7 +234,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 								/>
 							</SettingsRow>
 							<SettingsRow
-								title="Client ID"
+								title="客户端 ID"
 								htmlFor="clientId"
 								icon={IconName.ClientId}
 								editable
@@ -249,7 +249,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 								/>
 							</SettingsRow>
 							<SettingsRow
-								title="Client Secret"
+								title="客户端密钥"
 								htmlFor="clientSecret"
 								icon={IconName.Password}
 								editable
@@ -274,11 +274,10 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 					if (deletingId === null) setConfirmingId(null);
 				}}
 				onConfirm={() => (confirmingId === null ? undefined : handleDelete(confirmingId))}
-				title="Delete SSO Provider"
+				title="删除 SSO 提供方"
 				message={
 					<>
-						Are you sure you want to delete <strong>{confirmingId}</strong>? Users will
-						no longer be able to sign in with it. This action cannot be undone.
+						确定要删除 <strong>{confirmingId}</strong> 吗？用户将无法再使用它登录。此操作无法撤销。
 					</>
 				}
 				confirming={deletingId !== null}

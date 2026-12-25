@@ -23,8 +23,8 @@ type EditUserModalProps = {
 };
 
 const ROLE_OPTIONS = [
-	{ value: Role.Viewer, label: 'Viewer' },
-	{ value: Role.Admin, label: 'Admin' },
+	{ value: Role.Viewer, label: '查看者' },
+	{ value: Role.Admin, label: '管理员' },
 ];
 
 export const EditUserModal = ({
@@ -44,8 +44,8 @@ export const EditUserModal = ({
 			onClose={onClose}
 			error={error}
 			icon={IconName.User}
-			title="Edit User"
-			submitLabel={submitting ? 'Saving…' : 'Save'}
+			title="编辑用户"
+			submitLabel={submitting ? '保存中…' : '保存'}
 			canSubmit={!submitting && name.trim() !== ''}
 			submitting={submitting}
 			onSubmit={() => onEdit({ name: name.trim(), role })}
@@ -55,7 +55,7 @@ export const EditUserModal = ({
 			</Text>
 
 			<label className="block space-y-1" htmlFor="edit-user-name">
-				<span className="block text-sm font-semibold text-body">Name</span>
+				<span className="block text-sm font-semibold text-body">名称</span>
 				<TextInput
 					id="edit-user-name"
 					type="text"
@@ -67,7 +67,7 @@ export const EditUserModal = ({
 			</label>
 
 			<label className="block space-y-1" htmlFor="edit-user-role">
-				<span className="block text-sm font-semibold text-body">Role</span>
+				<span className="block text-sm font-semibold text-body">角色</span>
 				<Dropdown
 					id="edit-user-role"
 					value={role}

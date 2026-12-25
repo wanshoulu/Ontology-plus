@@ -36,7 +36,7 @@ type Notice = { message: string; variant: ToastVariant };
 
 const ROLE_LABELS: Record<string, string> = {
 	admin: '管理员',
-	viewer: '浏览者',
+	viewer: '查看者',
 };
 
 const roleLabel = (role: string | null | undefined): string =>

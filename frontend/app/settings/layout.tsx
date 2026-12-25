@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { SettingsPanelLayout } from '@/components/settings/SettingsPanelLayout';
 import { requireAdmin } from '@/auth/auth-guards';
 export const metadata: Metadata = {
-	title: 'Settings',
+	title: '设置',
 };
 
 // The entire Settings section (Connections, Zones, Users, SSO) is admin-only.

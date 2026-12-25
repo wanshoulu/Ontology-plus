@@ -35,8 +35,8 @@ import { InviteUserModal, type InviteUserInput } from './InviteUserModal';
 import { initials } from '@/lib/initials';
 
 const invitationStatusLabel: Record<InvitationStatus, string> = {
-	[InvitationStatus.Active]: 'Active',
-	[InvitationStatus.Expired]: 'Expired',
+	[InvitationStatus.Active]: '启用',
+	[InvitationStatus.Expired]: '已过期',
 };
 
 /** The link with the middle of its token elided, so a row stays short; copying still takes the whole link. */
@@ -74,9 +74,9 @@ export const UsersManager = () => {
 	const adminCount = users.filter((user) => user.role === Role.Admin).length;
 	const editingRoleLockedReason =
 		editingUser?.id === currentUserId
-			? 'You cannot change your own role.'
+			? '不能修改您自己的角色。'
 			: editingUser?.role === Role.Admin && adminCount <= 1
-				? 'The last admin cannot be made a viewer.'
+				? '不能将最后一名管理员设为查看者。'
 				: null;
 
 	useEffect(() => {
@@ -93,7 +93,7 @@ export const UsersManager = () => {
 		setError(null);
 		const actionResult = await action();
 		if (actionResult.error) {
-			setError(actionErrorMessage(actionResult.error, 'Action failed.'));
+			setError(actionErrorMessage(actionResult.error, '操作失败。'));
 		} else {
 			await invalidateOwners(queryClient);
 		}
@@ -108,7 +108,7 @@ export const UsersManager = () => {
 		setInviteError(null);
 		const result = await invitationsApi.create({ email, name, role });
 		if (result.error) {
-			setInviteError(result.message ?? 'Failed to invite the user.');
+			setInviteError(result.message ?? '邀请用户失败。');
 			setInviting(false);
 			return;
 		}
@@ -117,24 +117,24 @@ export const UsersManager = () => {
 		const [listed, invited] = await Promise.all([usersApi.list(), invitationsApi.list()]);
 		setUsers(listed.users);
 		if (listed.error) setError(listed.error);
-		if (invited.error) setError(invited.message ?? 'Failed to load invitations.');
+		if (invited.error) setError(invited.message ?? '加载邀请失败。');
 		else setInvitations(invited.invitations);
 	};
 
 	const editUser = async (user: User, input: UpdateUserInput) => {
 		if (user.id === currentUserId && input.role !== user.role) {
-			setEditError('You cannot change your own role.');
+			setEditError('不能修改您自己的角色。');
 			return;
 		}
 		if (user.role === Role.Admin && adminCount <= 1 && input.role !== Role.Admin) {
-			setEditError('The last admin cannot be made a viewer.');
+			setEditError('不能将最后一名管理员设为查看者。');
 			return;
 		}
 		setEditing(true);
 		setEditError(null);
 		const result = await usersApi.update(user.id, input);
 		if (result.error) {
-			setEditError(actionErrorMessage(result.error, 'Failed to update the user.'));
+			setEditError(actionErrorMessage(result.error, '更新用户失败。'));
 			setEditing(false);
 			return;
 		}
@@ -165,14 +165,14 @@ export const UsersManager = () => {
 			setError(null);
 			const result = await invitationsApi.resetPassword(user.id);
 			if (result.error) {
-				setError(result.message ?? 'Failed to reset the password.');
+				setError(result.message ?? '重置密码失败。');
 				setBusyId(null);
 				return;
 			}
 			const [listed, invited] = await Promise.all([usersApi.list(), invitationsApi.list()]);
 			setUsers(listed.users);
 			if (listed.error) setError(listed.error);
-			if (invited.error) setError(invited.message ?? 'Failed to load invitations.');
+			if (invited.error) setError(invited.message ?? '加载邀请失败。');
 			else setInvitations(invited.invitations);
 			setBusyId(null);
 		})();
@@ -184,7 +184,7 @@ export const UsersManager = () => {
 			setError(null);
 			const result = await invitationsApi.remove(invitation.id);
 			if (result.error) {
-				setError(result.message ?? 'Failed to delete the invitation.');
+				setError(result.message ?? '删除邀请失败。');
 				setBusyId(null);
 				return;
 			}
@@ -196,7 +196,7 @@ export const UsersManager = () => {
 	const columns: TableColumn<User>[] = [
 		{
 			key: 'name',
-			header: 'User Name',
+			header: '用户名',
 			cell: (user) => (
 				<span className="flex min-w-0 items-center gap-2">
 					<UserAvatar size="sm" image={user.image}>
@@ -208,19 +208,19 @@ export const UsersManager = () => {
 		},
 		{
 			key: 'email',
-			header: 'Email',
+			header: '邮箱',
 			cell: (user) => user.email,
 		},
 		{
 			key: 'role',
-			header: 'Role',
+			header: '角色',
 			width: 'w-32',
 			nowrap: true,
-			cell: (user) => (user.role === Role.Admin ? 'Admin' : 'Viewer'),
+			cell: (user) => (user.role === Role.Admin ? '管理员' : '查看者'),
 		},
 		{
 			key: 'actions',
-			header: <span className="sr-only">Actions</span>,
+			header: <span className="sr-only">操作</span>,
 			width: 'w-px',
 			nowrap: true,
 			// Hugs its button: tighter side padding than the other columns.
@@ -237,7 +237,7 @@ export const UsersManager = () => {
 						<PopoverMenu
 							items={[
 								{
-									label: 'Edit',
+									label: '编辑',
 									icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 									onClick: () => {
 										setEditError(null);
@@ -245,13 +245,13 @@ export const UsersManager = () => {
 									},
 								},
 								{
-									label: 'Reset Password',
+									label: '重置密码',
 									icon: <Icon name={IconName.Password} className="h-6 w-6" />,
 									onClick: () => resetPassword(user),
 									disabled: isSelf,
 								},
 								{
-									label: 'Delete',
+									label: '删除',
 									icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 									onClick: () => void deleteUser(user),
 									disabled: isLastAdmin,
@@ -266,7 +266,7 @@ export const UsersManager = () => {
 									type="button"
 									disabled={busy}
 									onClick={toggle}
-									aria-label={`Actions for ${user.name || user.email}`}
+									aria-label={`${user.name || user.email} 的操作`}
 								>
 									<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 								</Button>
@@ -281,19 +281,19 @@ export const UsersManager = () => {
 	const invitationColumns: TableColumn<Invitation>[] = [
 		{
 			key: 'email',
-			header: 'Email',
+			header: '邮箱',
 			cell: (invitation) => invitation.email,
 		},
 		{
 			key: 'role',
-			header: 'Role',
+			header: '角色',
 			width: 'w-28',
 			nowrap: true,
-			cell: (invitation) => (invitation.role === Role.Admin ? 'Admin' : 'Viewer'),
+			cell: (invitation) => (invitation.role === Role.Admin ? '管理员' : '查看者'),
 		},
 		{
 			key: 'status',
-			header: 'Status',
+			header: '状态',
 			width: 'w-28',
 			nowrap: true,
 			cell: (invitation) =>
@@ -309,14 +309,14 @@ export const UsersManager = () => {
 		},
 		{
 			key: 'expires',
-			header: 'Expires',
+			header: '过期时间',
 			width: 'w-40',
 			nowrap: true,
 			cell: (invitation) => formatDate(invitation.expires_at, 'MMM DD YYYY HH:mm'),
 		},
 		{
 			key: 'link',
-			header: 'Link',
+			header: '链接',
 			truncate: true,
 			maxWidthClass: 'max-w-md',
 			title: (invitation) => invitation.url ?? '',
@@ -334,7 +334,7 @@ export const UsersManager = () => {
 		},
 		{
 			key: 'actions',
-			header: <span className="sr-only">Actions</span>,
+			header: <span className="sr-only">操作</span>,
 			width: 'w-px',
 			nowrap: true,
 			// Hugs its button: tighter side padding than the other columns.
@@ -345,7 +345,7 @@ export const UsersManager = () => {
 					<PopoverMenu
 						items={[
 							{
-								label: 'Delete Invite',
+								label: '删除邀请',
 								icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 								onClick: () => deleteInvitation(invitation),
 								danger: true,
@@ -359,7 +359,7 @@ export const UsersManager = () => {
 								iconOnly
 								type="button"
 								onClick={toggle}
-								aria-label={`Actions for ${invitation.email}`}
+								aria-label={`${invitation.email} 的操作`}
 							>
 								<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 							</Button>
@@ -376,7 +376,7 @@ export const UsersManager = () => {
 		return (
 			<main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-surface-system p-10">
 				<div className="flex w-full flex-1 items-center justify-center">
-					<ProductSpinner aria-label="Loading users" />
+					<ProductSpinner aria-label="加载用户中" />
 				</div>
 			</main>
 		);
@@ -392,29 +392,29 @@ export const UsersManager = () => {
 							className="h-6 w-6 shrink-0 text-body"
 						/>
 						<Text as="h1" variant={TextVariant.PageTitle}>
-							Users
+							用户
 						</Text>
 					</div>
 				</StickyPageHeader>
 
 				<div className="flex flex-col gap-5">
 					<SettingsSection
-						title="Users"
-						hint="Admins manage users; viewers can read the other pages and use chat."
+						title="用户"
+						hint="管理员负责管理用户；查看者可以浏览其他页面并使用聊天。"
 					>
 						<Table
 							columns={columns}
 							rows={users}
 							rowKey={(user) => user.id}
 							layout="auto"
-							emptyMessage="No Users Found"
+							emptyMessage="未找到用户"
 							emptyIcon={IconName.User}
 						/>
 					</SettingsSection>
 
 					<SettingsSection
-						title="Invitations"
-						hint="Create a one-time link for a specific user by email and send it yourself. The link expires in 2 days."
+						title="邀请"
+						hint="通过邮箱为特定用户创建一次性链接，并自行发送。链接将在 2 天后过期。"
 						action={
 							<Button
 								theme={ButtonTheme.Primary}
@@ -427,7 +427,7 @@ export const UsersManager = () => {
 								}}
 							>
 								<Icon name={IconName.Envelope} className="h-6 w-6" />
-								Invite
+								邀请
 							</Button>
 						}
 					>
@@ -436,7 +436,7 @@ export const UsersManager = () => {
 							rows={invitations}
 							rowKey={(invitation) => invitation.id}
 							layout="auto"
-							emptyMessage="No Invitations"
+							emptyMessage="暂无邀请"
 							emptyIcon={IconName.Envelope}
 						/>
 					</SettingsSection>
@@ -471,13 +471,13 @@ export const UsersManager = () => {
 
 			<ConfirmModal
 				open={pendingDeleteUser !== null}
-				title="Delete User"
+				title="删除用户"
 				message={
 					pendingDeleteUser == null
 						? ''
-						: `Delete user "${pendingDeleteUser.name || pendingDeleteUser.email}"? This permanently removes the account and its data.`
+						: `删除用户"${pendingDeleteUser.name || pendingDeleteUser.email}"？此操作将永久移除该账户及其数据。`
 				}
-				confirmLabel="Delete"
+				confirmLabel="删除"
 				onConfirm={confirmDeleteUser}
 				onCancel={() => {
 					if (pendingDeleteUser == null || busyId !== pendingDeleteUser.id) {

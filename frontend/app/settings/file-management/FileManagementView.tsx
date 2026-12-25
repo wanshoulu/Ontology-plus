@@ -46,18 +46,18 @@ type UploadToast = { message: string; variant: ToastVariant };
 
 /** Announced once every file of a round went through; problems are told in the popup. */
 const successToast = (total: number): UploadToast => ({
-	message: `${total}/${total} ${total === 1 ? 'file' : 'files'} successfully uploaded. The graph is built in the background.`,
+	message: `${total}/${total} 个文件上传成功。图谱将在后台构建。`,
 	variant: ToastVariant.Success,
 });
 
 const errorToast = (message: string): UploadToast => ({ message, variant: ToastVariant.Error });
 
 const SORT_OPTIONS: SortMenuOption<FileSortField>[] = [
-	{ key: 'name', label: 'File Name' },
-	{ key: 'status', label: 'Status' },
-	{ key: 'size', label: 'File Size' },
-	{ key: 'uploadedBy', label: 'Uploaded By' },
-	{ key: 'uploadedAt', label: 'Uploaded Date' },
+	{ key: 'name', label: '文件名' },
+	{ key: 'status', label: '状态' },
+	{ key: 'size', label: '文件大小' },
+	{ key: 'uploadedBy', label: '上传者' },
+	{ key: 'uploadedAt', label: '上传日期' },
 ];
 
 const sortText = (upload: ConversationUpload, field: FileSortField): string => {
@@ -112,7 +112,7 @@ const StatusCell = ({ upload }: { upload: ConversationUpload }) => {
 };
 
 const deleteMessage = (upload: ConversationUpload): string =>
-	`Are you sure you want to delete "${upload.file_name}"? Its turns and graph are removed with it. This action cannot be undone.`;
+	`确定要删除"${upload.file_name}"吗？其对话轮次和图谱将一并被移除。此操作无法撤销。`;
 
 export const FileManagementView = () => {
 	const queryClient = useQueryClient();
@@ -147,7 +147,7 @@ export const FileManagementView = () => {
 		if (!res.error) return { ok: true };
 		return {
 			ok: false,
-			message: res.message ?? 'The file could not be uploaded.',
+			message: res.message ?? '文件上传失败。',
 			// Only a conversation that is already there can be replaced; one still
 			// being processed would refuse a replace too.
 			conflict: res.status === 409 && res.code === 'exists',
@@ -157,17 +157,17 @@ export const FileManagementView = () => {
 	const rebuild = async (upload: ConversationUpload) => {
 		const res = await conversationUploadsApi.rebuild(upload.id);
 		refresh();
-		if (res.error) setToast(errorToast(res.message ?? 'The graph could not be rebuilt.'));
+		if (res.error) setToast(errorToast(res.message ?? '图谱重建失败。'));
 	};
 
 	const remove = async (upload: ConversationUpload) => {
 		const res = await conversationUploadsApi.delete(upload.id);
 		refresh();
 		if (res.error) {
-			setToast(errorToast(res.message ?? 'The file could not be deleted.'));
+			setToast(errorToast(res.message ?? '文件删除失败。'));
 			return;
 		}
-		setToast({ message: `"${upload.file_name}" deleted`, variant: ToastVariant.Success });
+		setToast({ message: `已删除"${upload.file_name}"`, variant: ToastVariant.Success });
 	};
 
 	const needle = query.trim().toLowerCase();
@@ -189,13 +189,13 @@ export const FileManagementView = () => {
 	const columns: TableColumn<ConversationUpload>[] = [
 		{
 			key: 'name',
-			header: 'File Name',
+			header: '文件名',
 			cell: (upload) => <Text text={upload.file_name} />,
 			className: 'text-heading',
 		},
 		{
 			key: 'status',
-			header: 'Status',
+			header: '状态',
 			width: 'w-px',
 			nowrap: true,
 			className: 'text-body',
@@ -203,7 +203,7 @@ export const FileManagementView = () => {
 		},
 		{
 			key: 'size',
-			header: 'File Size',
+			header: '文件大小',
 			width: 'w-px',
 			nowrap: true,
 			className: 'text-body',
@@ -211,7 +211,7 @@ export const FileManagementView = () => {
 		},
 		{
 			key: 'uploadedBy',
-			header: 'Uploaded By',
+			header: '上传者',
 			width: 'w-px',
 			nowrap: true,
 			cell: (upload) => (
@@ -220,7 +220,7 @@ export const FileManagementView = () => {
 		},
 		{
 			key: 'uploadedAt',
-			header: 'Uploaded Date',
+			header: '上传日期',
 			width: 'w-px',
 			nowrap: true,
 			className: 'text-body',
@@ -228,7 +228,7 @@ export const FileManagementView = () => {
 		},
 		{
 			key: 'actions',
-			header: <span className="sr-only">Actions</span>,
+			header: <span className="sr-only">操作</span>,
 			width: 'w-px',
 			nowrap: true,
 			// Hugs the menu button: tighter side padding than the other columns.
@@ -239,13 +239,13 @@ export const FileManagementView = () => {
 					<PopoverMenu
 						items={[
 							{
-								label: 'Rebuild Graph',
+								label: '重建图谱',
 								icon: <Icon name={IconName.SemanticFabric} className="h-6 w-6" />,
 								onClick: () => void rebuild(upload),
 								disabled: !canRebuild(upload),
 							},
 							{
-								label: 'Delete',
+								label: '删除',
 								icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 								onClick: () => setConfirmDelete(upload),
 								danger: true,
@@ -258,7 +258,7 @@ export const FileManagementView = () => {
 								iconOnly
 								type="button"
 								onClick={toggle}
-								aria-label={`Actions for ${upload.file_name}`}
+								aria-label={`${upload.file_name} 的操作`}
 							>
 								<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 							</Button>
@@ -278,7 +278,7 @@ export const FileManagementView = () => {
 			onClick={() => setUploadOpen(true)}
 		>
 			<Icon name={IconName.File} className="h-6 w-6" />
-			{uploads.length === 0 ? 'Upload Files' : 'Upload New Files'}
+			{uploads.length === 0 ? '上传文件' : '上传新文件'}
 		</Button>
 	);
 
@@ -286,7 +286,7 @@ export const FileManagementView = () => {
 	if (uploadsQuery.isPending) {
 		body = (
 			<div role="status" className="flex flex-1 items-center justify-center">
-				<Spinner aria-label="Loading files" />
+				<Spinner aria-label="加载文件" />
 			</div>
 		);
 	} else if (uploadsQuery.isError && uploads.length === 0) {
@@ -319,7 +319,7 @@ export const FileManagementView = () => {
 						unoptimized
 						className="hidden h-auto w-full max-w-[684px] dark:block"
 					/>
-					<p className="text-sm font-semibold text-body">No Files Were Uploaded Yet</p>
+					<p className="text-sm font-semibold text-body">尚未上传任何文件</p>
 					{uploadButton}
 				</div>
 			</div>
@@ -330,7 +330,7 @@ export const FileManagementView = () => {
 				<div className="flex items-center gap-3">
 					<Icon name={IconName.File} className="h-6 w-6 shrink-0 text-body" />
 					<Text as="h1" variant={TextVariant.PageTitle}>
-						File Management
+						文件管理
 					</Text>
 				</div>
 
@@ -341,15 +341,15 @@ export const FileManagementView = () => {
 							setQuery(next);
 							setPage(1);
 						}}
-						placeholder="Search Files…"
-						aria-label="Search files"
+						placeholder="搜索文件…"
+						aria-label="搜索文件"
 						className="min-w-0 flex-1"
 					/>
 					<FilterMenu
 						groups={[
 							{
 								key: 'status',
-								label: 'Status',
+								label: '状态',
 								options: statuses.map((value) => ({ value, label: value })),
 							},
 						]}
@@ -394,7 +394,7 @@ export const FileManagementView = () => {
 											lastItemIndex,
 											totalItems,
 										}) =>
-											`${firstItemIndex}-${lastItemIndex} out of ${totalItems}`,
+											`第 ${firstItemIndex}-${lastItemIndex} 条，共 ${totalItems} 条`,
 									}
 								: undefined
 						}
@@ -404,8 +404,8 @@ export const FileManagementView = () => {
 						className="flex-1"
 						message={
 							needle !== ''
-								? `'${query.trim()}' File Not Found`
-								: 'No Files Match The Filters'
+								? `未找到"${query.trim()}"相关文件`
+								: '没有符合筛选条件的文件'
 						}
 					/>
 				) : null}
@@ -435,7 +435,7 @@ export const FileManagementView = () => {
 
 			<ConfirmModal
 				open={confirmDelete !== null}
-				title="Delete File"
+				title="删除文件"
 				message={confirmDelete == null ? '' : deleteMessage(confirmDelete)}
 				onConfirm={() => {
 					if (confirmDelete != null) void remove(confirmDelete);

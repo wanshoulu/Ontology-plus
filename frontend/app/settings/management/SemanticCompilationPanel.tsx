@@ -72,16 +72,16 @@ export const SemanticCompilationPanel = ({
 		// The ingestion service deletes in the background and answers 202, so the
 		// request only starts the reset. Nothing here depends on the response, so
 		// it is left unawaited and only a failure to reach the API is surfaced.
-		onMessage('Semantic layer reset started — it runs in the background.');
+		onMessage('语义层重置已开始——将在后台运行。');
 		semanticCompilationApi.reset().catch(() => {
-			onError('Failed to reset the semantic layer. Please try again.');
+			onError('重置语义层失败。请重试。');
 		});
 	};
 
 	if (!hasDatabases) {
 		return (
 			<div className="flex items-center rounded-lg border border-divider bg-surface-default   px-4 py-3">
-				<span className="text-sm text-secondary">Please connect any data source</span>
+				<span className="text-sm text-secondary">请先连接任意数据源</span>
 			</div>
 		);
 	}
@@ -92,14 +92,14 @@ export const SemanticCompilationPanel = ({
 				<div className="flex items-center justify-between rounded-lg border border-divider bg-surface-default   px-4 py-3">
 					<div className="flex flex-col">
 						<span className="text-sm font-semibold text-heading">
-							{running && 'Semantic compilation is running'}
-							{!running && failed && 'Semantic compilation failed'}
-							{!running && !failed && 'Semantic compilation is ready'}
+							{running && '语义编译正在运行'}
+							{!running && failed && '语义编译失败'}
+							{!running && !failed && '语义编译已就绪'}
 						</span>
 						<span className="text-xs text-secondary">
 							{failed && !running
-								? `Last attempt: ${formatDate(lastFailureAt as string, 'MMM DD YYYY, HH:mm Z')}`
-								: `Last semantic compilation: ${
+								? `上次尝试：${formatDate(lastFailureAt as string, 'MMM DD YYYY, HH:mm Z')}`
+								: `上次语义编译：${
 										lastSuccessAt
 											? formatDate(lastSuccessAt, 'MMM DD YYYY, HH:mm Z')
 											: '—'
@@ -107,7 +107,7 @@ export const SemanticCompilationPanel = ({
 						</span>
 					</div>
 					{running ? (
-						<Hint text="Semantic Compilation Is Running">
+						<Hint text="语义编译正在运行">
 							<span>
 								<Spinner className="h-6 w-6 shrink-0 text-action-text" />
 							</span>
@@ -115,14 +115,14 @@ export const SemanticCompilationPanel = ({
 					) : failed ? (
 						<span
 							className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-error-bg text-error-text"
-							title="Semantic Compilation Failed"
+							title="语义编译失败"
 						>
 							<Icon name={IconName.Close} className="h-6 w-6" />
 						</span>
 					) : (
 						<span
 							className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-action/15 text-action-text"
-							title="Semantic Compilation Is Ready"
+							title="语义编译已就绪"
 						>
 							<Icon name={IconName.Check} className="h-6 w-6" />
 						</span>
@@ -136,11 +136,10 @@ export const SemanticCompilationPanel = ({
 				<div className="flex items-center justify-between rounded-lg border border-divider bg-surface-default   px-4 py-3">
 					<div className="flex flex-col pr-4">
 						<span className="text-sm font-semibold text-heading">
-							Reset Semantic Layer
+							重置语义层
 						</span>
 						<span className="text-xs text-secondary">
-							Deletes the semantic layer for every database, and rebuild it from
-							scratch.
+							删除所有数据库的语义层，并从头重新构建。
 						</span>
 					</div>
 					<Button
@@ -149,17 +148,17 @@ export const SemanticCompilationPanel = ({
 						onClick={() => setConfirmModalOpen(true)}
 					>
 						<Icon name={IconName.Refresh} className="h-6 w-6" aria-hidden />
-						Reset
+						重置
 					</Button>
 				</div>
 			)}
 
 			<ConfirmModal
 				open={confirmModalOpen}
-				title="Reset Semantic Layer"
+				title="重置语义层"
 				icon={IconName.Refresh}
-				message="This deletes the semantic layer and a rebuild will be triggered."
-				confirmLabel="Reset"
+				message="此操作将删除语义层，并触发重新构建。"
+				confirmLabel="重置"
 				onConfirm={handleReset}
 				onCancel={() => setConfirmModalOpen(false)}
 			/>
