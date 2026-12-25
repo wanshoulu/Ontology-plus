@@ -2172,7 +2172,8 @@ def test_an_answer_in_words_is_not_capped_at_the_query_summary() -> None:
         "description"
     ]
 
-    assert "With sql empty: the answer itself, not a description" in words
+    assert "the answer itself in Simplified Chinese" in words
+    assert "not a description of it" in words
     assert "only this field" in words
     assert "long" not in words
     assert query.startswith("Two to four")

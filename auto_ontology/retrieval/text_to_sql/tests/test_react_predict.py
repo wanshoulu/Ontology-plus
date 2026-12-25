@@ -564,14 +564,14 @@ def test_the_episode_passes_through_the_planner_origin(kumo_calls) -> None:
 @pytest.mark.parametrize(
     ("question", "args", "message"),
     [
-        ("Forecast churn as of 2025-02-29", {}, "invalid"),
+        ("Forecast churn as of 2025-02-29", {}, "起始点无效"),
         ("Forecast churn as of 2024-03-31T09:00:00Z", {}, "YYYY-MM-DD"),
         ("Forecast churn as of March 31, 2024", {}, "YYYY-MM-DD"),
         ("Forecast churn as of yesterday", {}, "YYYY-MM-DD"),
-        ("Forecast churn as of 2024-03-31 or 2024-04-01", {}, "just one"),
-        ("Forecast churn with context cutoff 2024-04-01", {}, "alongside"),
-        ("Forecast as of 2024-03-31, context cutoff 2024-04-01", {}, "later"),
-        ("Forecast churn", {"forecast_origin": "2024-04-01"}, "stated"),
+        ("Forecast churn as of 2024-03-31 or 2024-04-01", {}, "只能指定一个"),
+        ("Forecast churn with context cutoff 2024-04-01", {}, "同时指定预测起始点"),
+        ("Forecast as of 2024-03-31, context cutoff 2024-04-01", {}, "不能晚于预测起始点"),
+        ("Forecast churn", {"forecast_origin": "2024-04-01"}, "必须在问题中明确给出"),
         (
             "Forecast from the end of January",
             {"forecast_origin": "the end of January"},
