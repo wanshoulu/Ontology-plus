@@ -44,7 +44,7 @@ export const ConnectionsInfoCardView = ({
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
 				icon={IconName.Connection}
-				title="No Results"
+				title="无结果"
 			/>
 		);
 	}

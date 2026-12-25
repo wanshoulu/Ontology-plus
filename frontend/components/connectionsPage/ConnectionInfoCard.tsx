@@ -37,7 +37,7 @@ export const ConnectionInfoCard = ({
 			? []
 			: [
 					{
-						label: 'Edit',
+						label: '编辑',
 						icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 						onClick: () => onEdit(connection),
 					},
@@ -46,7 +46,7 @@ export const ConnectionInfoCard = ({
 			? []
 			: [
 					{
-						label: 'Remove',
+						label: '移除',
 						icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 						onClick: () => onDelete(connection.database_name),
 						danger: true,
@@ -85,7 +85,7 @@ export const ConnectionInfoCard = ({
 									iconOnly
 									type="button"
 									onClick={toggle}
-									aria-label={`Actions for ${connection.database_name}`}
+									aria-label={`${connection.database_name} 的操作`}
 								>
 									<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 								</Button>
@@ -104,16 +104,16 @@ export const ConnectionInfoCard = ({
 								onSsoFederationChange(connection.database_name, checked)
 							}
 							data-testid={`sso-federation-${connection.database_name}`}
-							aria-label="SSO federation"
+							aria-label="SSO 联合"
 						/>
 						<span className="min-w-0">
 							<span className="block text-xs font-semibold text-heading">
-								Authenticate as Signed-In User
+								以登录用户身份认证
 							</span>
 							<span className="block text-xs text-secondary">
 								{ssoFederationOn
-									? 'Chat runs SQL with each user’s own Databricks privileges.'
-									: 'Chat runs SQL with this connection’s stored access token.'}
+									? '对话将以每个用户自己的 Databricks 权限运行 SQL。'
+									: '对话将使用此连接存储的访问令牌运行 SQL。'}
 							</span>
 						</span>
 					</label>

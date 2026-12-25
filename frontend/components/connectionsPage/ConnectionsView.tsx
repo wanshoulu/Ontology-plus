@@ -45,7 +45,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 		error: loadError,
 		refetch,
 	} = useQuery(connectionQueries.list());
-	const error = loadError ? 'Unable to load connections.' : null;
+	const error = loadError ? '无法加载连接。' : null;
 
 	/** Where a write puts what it just changed — the list the page reads from. */
 	const patchConnections = (update: Parameters<typeof patchConnectionList>[1]) =>
@@ -105,7 +105,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 						: c,
 				),
 			);
-			setSsoError(res.message ?? 'Failed to update connection.');
+			setSsoError(res.message ?? '更新连接失败。');
 		}
 	};
 
@@ -128,7 +128,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 		setDeleting(false);
 
 		if (res.error) {
-			setDeleteError(res.message ?? 'Failed to delete connection.');
+			setDeleteError(res.message ?? '删除连接失败。');
 			return;
 		}
 
@@ -143,7 +143,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 			<div className="mb-5 flex items-center gap-2">
 				<Icon name={IconName.Connection} className="h-6 w-6 shrink-0 text-body" />
 				<Text as="h1" variant={TextVariant.PageTitle}>
-					Connections
+					连接
 				</Text>
 			</div>
 			{envSection}
@@ -161,7 +161,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 	if (loading) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
-				<ProductSpinner aria-label="Loading connections" />
+				<ProductSpinner aria-label="正在加载连接" />
 			</div>
 		);
 	}
@@ -170,10 +170,10 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 		return (
 			<>
 				{header}
-				<SettingsSection title="Connections">
+				<SettingsSection title="连接">
 					<div className="flex items-center justify-between gap-4">
 						<p className="text-sm text-secondary">
-							We couldn’t load your connections. Check your connection and try again.
+							无法加载你的连接。请检查连接后重试。
 						</p>
 						<Button
 							theme={ButtonTheme.Secondary}
@@ -183,7 +183,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 								void refetch();
 							}}
 						>
-							Try again
+							重试
 						</Button>
 					</div>
 				</SettingsSection>
@@ -196,8 +196,8 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 			{header}
 			<div className="flex w-full min-w-0 flex-col">
 				<SettingsSection
-					title="Your Connections"
-					hint="Databases this workspace can read from. Passwords are stored securely and never shown."
+					title="你的连接"
+					hint="此工作区可读取的数据库。密码会被安全存储，且绝不会显示。"
 					action={
 						connections.length > 0 ? (
 							<Button
@@ -208,7 +208,7 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 								iconPosition="left"
 							>
 								<Icon name={IconName.Database} className="h-6 w-6" />
-								Add Connection
+								添加连接
 							</Button>
 						) : undefined
 					}
@@ -217,11 +217,11 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 						<EmptyState
 							variant={EmptyStateVariant.Borderless}
 							illustration={<Placeholders.NoConnections />}
-							title="Connect your first database"
-							description="Add a connection to start exploring your data."
+							title="连接你的第一个数据库"
+							description="添加一个连接，开始探索你的数据。"
 							action={{
 								shadow: false,
-								label: 'Add Connection',
+								label: '添加连接',
 								icon: IconName.Database,
 								onClick: handleCreateConnection,
 							}}
@@ -241,18 +241,18 @@ export const ConnectionsView = ({ envSection = null }: ConnectionsViewProps) => 
 
 				<ConfirmModal
 					open={deletingConnection !== null}
-					title="Remove Connection"
+					title="移除连接"
 					message={
 						deletingConnection ? (
 							<>
-								Are you sure you want to remove{' '}
-								<strong>{deletingConnection}</strong>? The connection goes away
-								immediately; its ingested data is cleaned up in the background. This
-								action cannot be undone.
+								确定要移除{' '}
+								<strong>{deletingConnection}</strong>？连接将立即被移除；
+								其已摄取的数据会在后台清理。
+								此操作无法撤销。
 							</>
 						) : null
 					}
-					confirmLabel="Remove"
+					confirmLabel="移除"
 					onConfirm={handleDeleteConfirm}
 					onCancel={handleDeleteClose}
 					confirming={deleting}

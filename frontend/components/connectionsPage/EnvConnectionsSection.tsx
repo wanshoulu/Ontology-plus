@@ -13,22 +13,22 @@ export type EnvConnectionsSectionProps = {
 };
 
 const HINT =
-	'These connections come from the CONNECTION_STRINGS environment variable. To add, change or remove one, update your deployment config. Passwords are hidden.';
+	'这些连接来自 CONNECTION_STRINGS 环境变量。如需添加、更改或移除连接，请更新部署配置。密码已隐藏。';
 
 export const EnvConnectionsSection = ({
 	connectionStrings,
 	error = null,
 }: EnvConnectionsSectionProps) => (
 	<SettingsSection
-		title="Connection Strings"
+		title="连接串"
 		hint={HINT}
-		action={<Tag label="Managed by your deployment" />}
+		action={<Tag label="由部署方管理" />}
 		bodyClassName="flex flex-col gap-3"
 	>
 		{error ? (
-			<p className="text-sm text-secondary">Couldn’t load the connection strings. {error}</p>
+			<p className="text-sm text-secondary">无法加载连接串。{error}</p>
 		) : connectionStrings.length === 0 ? (
-			<p className="text-sm text-secondary">No connection strings are configured.</p>
+			<p className="text-sm text-secondary">未配置任何连接串。</p>
 		) : (
 			<ul className="flex w-full flex-col gap-3">
 				{connectionStrings.map((connectionString, index) => (

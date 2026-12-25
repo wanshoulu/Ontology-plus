@@ -51,7 +51,7 @@ export const ConnectionConnectStep = ({
 	if (loading) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
-				<ProductSpinner aria-label="Loading connection" />
+				<ProductSpinner aria-label="正在加载连接" />
 			</div>
 		);
 	}
@@ -64,7 +64,7 @@ export const ConnectionConnectStep = ({
 	return (
 		<div className="flex flex-1 flex-col gap-4 p-2">
 			<p className="text-sm text-body dark:text-secondary">
-				Connect to {connectionDisplayName[connectionType]}
+				连接到 {connectionDisplayName[connectionType]}
 			</p>
 			<div className="flex w-full flex-col gap-3">
 				{fields.map((field) => {
@@ -151,7 +151,7 @@ export const ConnectionConnectStep = ({
 								/>
 								{encoded !== '' && (
 									<span className="flex items-center gap-2 text-xs text-secondary">
-										{`Loaded ${Math.round((encoded.length * 3) / 4 / 1024)} KB`}
+										{`已加载 ${Math.round((encoded.length * 3) / 4 / 1024)} KB`}
 										{field.optional && (
 											// An edit form restores the saved file with the input
 											// itself empty, so leaving the input alone keeps it;
@@ -171,7 +171,7 @@ export const ConnectionConnectStep = ({
 												}}
 												data-testid={`connection-field-${field.key}-remove`}
 											>
-												Remove
+												移除
 											</Button>
 										)}
 									</span>
@@ -218,8 +218,8 @@ export const ConnectionConnectStep = ({
 							)}
 							{keepsCurrent && (
 								<span className="text-xs text-secondary">
-									Leave empty to keep the stored value. Changing the server
-									settings or user means entering it again.
+									留空即保留已存储的值。
+									更改服务器设置或用户后需要重新输入。
 								</span>
 							)}
 							{field.hint != null && (
@@ -238,7 +238,7 @@ export const ConnectionConnectStep = ({
 						onClick={onTestConnection}
 						disabled={testButtonDisabled}
 					>
-						{testingConnection ? 'Test Connection…' : 'Test Connection'}
+						{testingConnection ? '测试连接…' : '测试连接'}
 					</Button>
 				)}
 				{testSuccessMessage != null && (

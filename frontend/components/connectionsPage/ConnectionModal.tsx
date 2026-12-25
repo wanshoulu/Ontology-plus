@@ -19,9 +19,9 @@ import {
 } from '@/enums/connection';
 import type { Connection, ConnectionInput, ConnectionParams } from '@/types/connection';
 
-const TYPE_STEP = 'Select Connector';
-const CONNECT_STEP = 'Connect';
-const SCHEMA_STEP = 'Select Schemas';
+const TYPE_STEP = '选择连接器';
+const CONNECT_STEP = '连接';
+const SCHEMA_STEP = '选择模式';
 
 /**
  * Connectors whose backend honours a `schemas` ingestion allowlist and returns a
@@ -386,18 +386,18 @@ export const ConnectionModal = ({
 
 		if ('error' in res && res.error) {
 			setIsConnectionTested(false);
-			setAlert(res.message ?? 'Connection test failed.');
+			setAlert(res.message ?? '连接测试失败。');
 			return;
 		}
 
 		if (!('success' in res)) {
 			setIsConnectionTested(false);
-			setAlert('Connection test failed.');
+			setAlert('连接测试失败。');
 			return;
 		}
 
 		setIsConnectionTested(true);
-		setTestSuccessMessage('Connection successful.');
+		setTestSuccessMessage('连接成功。');
 		// The test response carries the connection's schemas — feed the picker.
 		setAvailableSchemas(res.schemas);
 		setAlert(null);
@@ -405,7 +405,7 @@ export const ConnectionModal = ({
 
 	const handleSubmit = useCallback(async (): Promise<void> => {
 		if (!isConnectionTested) {
-			setAlert(`Connection must be tested before ${editing ? 'saving' : 'creating'}.`);
+			setAlert(`${editing ? '保存' : '新建'}前必须先测试连接。`);
 			return;
 		}
 
@@ -419,7 +419,7 @@ export const ConnectionModal = ({
 		setLoading(false);
 
 		if ('error' in res && res.error) {
-			setAlert(res.message ?? `Failed to ${editing ? 'update' : 'create'} the connection.`);
+			setAlert(res.message ?? `${editing ? '更新' : '新建'}连接失败。`);
 			return;
 		}
 
@@ -451,8 +451,8 @@ export const ConnectionModal = ({
 					<div className="flex flex-col gap-2">
 						<p className="px-2 text-xs text-secondary">
 							{connectionType === ConnectionType.ORACLE
-								? 'Leave empty to ingest only the connecting user’s own schema.'
-								: 'Leave empty to ingest all schemas.'}
+								? '留空则仅摄取连接用户自身的模式。'
+								: '留空则摄取所有模式。'}
 						</p>
 						<ConnectionSelectDataStep
 							availableDatabases={availableSchemas}
@@ -468,13 +468,13 @@ export const ConnectionModal = ({
 
 	const footerActions: StepperFooterAction[] = useMemo(() => {
 		if (onTypeStep) {
-			return [{ label: 'Cancel', onClick: onCancel, variant: 'outline' }];
+			return [{ label: '取消', onClick: onCancel, variant: 'outline' }];
 		}
 
 		const actions: StepperFooterAction[] = [
 			activeStep === 0
-				? { label: 'Cancel', onClick: onCancel, variant: 'outline' }
-				: { label: 'Back', onClick: handleBack, variant: 'outline' },
+				? { label: '取消', onClick: onCancel, variant: 'outline' }
+				: { label: '返回', onClick: handleBack, variant: 'outline' },
 		];
 
 		const isLastStep = activeStep === steps.length - 1;
@@ -484,14 +484,14 @@ export const ConnectionModal = ({
 		actions.push(
 			isLastStep
 				? {
-						label: editing ? 'Save' : 'Create',
+						label: editing ? '保存' : '新建',
 						onClick: () => {
 							void handleSubmit();
 						},
 						disabled: blocked,
 						loading,
 					}
-				: { label: 'Next', onClick: handleNext, disabled: blocked, loading },
+				: { label: '下一步', onClick: handleNext, disabled: blocked, loading },
 		);
 
 		return actions;
@@ -514,7 +514,7 @@ export const ConnectionModal = ({
 		<ModalWithSteps
 			open={open}
 			onClose={onCancel}
-			title={editing ? `Edit ${connection.database_name}` : 'Create New Connection'}
+			title={editing ? `编辑 ${connection.database_name}` : '新建连接'}
 			steps={steps}
 			activeStep={activeStep}
 			onActiveStepChange={setActiveStep}

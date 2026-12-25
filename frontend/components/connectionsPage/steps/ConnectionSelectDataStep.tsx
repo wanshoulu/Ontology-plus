@@ -26,8 +26,8 @@ export const ConnectionSelectDataStep = ({
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
 				icon={IconName.Database}
-				title="No Databases to Select"
-				description="No databases were discovered for this connection. You can still create it and run ingest later."
+				title="没有可选择的数据库"
+				description="未在此连接中发现任何数据库。你仍然可以创建连接，稍后再运行摄取。"
 				className="min-h-[360px]"
 			/>
 		);
@@ -44,7 +44,7 @@ export const ConnectionSelectDataStep = ({
 	return (
 		<div className="flex flex-col gap-2 p-2">
 			<p className="text-sm text-body dark:text-secondary">
-				Select databases or schemas to include in the catalog.
+				选择要纳入目录的数据库或模式。
 			</p>
 			<ul className="flex max-h-[360px] flex-col gap-1 overflow-y-auto rounded-lg border border-divider p-2">
 				{availableDatabases.map((name) => (
