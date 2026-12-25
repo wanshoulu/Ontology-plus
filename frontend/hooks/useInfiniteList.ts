@@ -148,7 +148,7 @@ export function useInfiniteList<T>(
 				// would otherwise leave the in-flight flag set for good, and
 				// with it every later `loadMore`.
 				page = {
-					error: thrown instanceof Error ? thrown.message : 'Failed to load',
+					error: thrown instanceof Error ? thrown.message : '加载失败',
 				};
 			}
 			// A newer read started meanwhile and owns the flag from here on.

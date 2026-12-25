@@ -34,8 +34,8 @@ describe('connectorsToCsv', () => {
 	it('writes a header and quotes cells', () => {
 		const csv = connectorsToCsv([db('a"b', { dialect: 'snowflake' })], []);
 		expect(csv.split('\r\n')).toEqual([
-			'"Name","Connector","Owner","Created","Last Pulled"',
-			'"a""b","Snowflake","Unassigned","",""',
+			'"名称","连接器","负责人","创建时间","最近拉取"',
+			'"a""b","Snowflake","未分配","",""',
 		]);
 	});
 

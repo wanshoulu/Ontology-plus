@@ -17,8 +17,7 @@
 
 import { stringifySqlResponse } from '@/lib/sqlResponse';
 
-export const GENERIC_ANSWER_ERROR =
-	'Something went wrong. Please try again, and if the issue persists, contact our support';
+export const GENERIC_ANSWER_ERROR = '出错了。请重试，如果问题仍然存在，请联系我们的支持团队';
 
 /** The agent's answer: prose in `response`, plus the SQL it ran and its result. */
 export type AgentAnswer = {

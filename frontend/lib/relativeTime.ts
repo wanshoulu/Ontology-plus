@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 const UNITS: [limit: number, seconds: number, unit: string][] = [
-	[60, 1, 'second'],
-	[3600, 60, 'minute'],
-	[86400, 3600, 'hour'],
-	[604800, 86400, 'day'],
-	[2592000, 604800, 'week'],
-	[31536000, 2592000, 'month'],
+	[60, 1, '秒'],
+	[3600, 60, '分钟'],
+	[86400, 3600, '小时'],
+	[604800, 86400, '天'],
+	[2592000, 604800, '周'],
+	[31536000, 2592000, '个月'],
 ];
 
 /**
@@ -16,17 +16,17 @@ const UNITS: [limit: number, seconds: number, unit: string][] = [
  * "Never" when there is no moment, which is what an object nobody has edited shows.
  */
 export const timeAgo = (iso: string | null | undefined, now: Date = new Date()): string => {
-	if (iso == null || iso === '') return 'Never';
+	if (iso == null || iso === '') return '从未';
 	const then = new Date(iso).getTime();
-	if (Number.isNaN(then)) return 'Never';
+	if (Number.isNaN(then)) return '从未';
 	const elapsed = Math.max(0, Math.floor((now.getTime() - then) / 1000));
-	if (elapsed < 60) return 'Just now';
+	if (elapsed < 60) return '刚刚';
 	for (const [limit, seconds, unit] of UNITS) {
 		if (elapsed < limit) {
 			const count = Math.floor(elapsed / seconds);
-			return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+			return `${count}${unit}前`;
 		}
 	}
 	const years = Math.floor(elapsed / 31536000);
-	return `${years} year${years === 1 ? '' : 's'} ago`;
+	return `${years}年前`;
 };

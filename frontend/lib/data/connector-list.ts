@@ -12,7 +12,7 @@ export const connectorKey = (database: Database): string =>
 	isConnectionType(database.dialect) ? database.dialect : '';
 
 export const connectorLabel = (key: string): string =>
-	isConnectionType(key) ? connectionDisplayName[key] : 'Other';
+	isConnectionType(key) ? connectionDisplayName[key] : '其他';
 
 /** The connectors whose name contains `query`, ignoring case; all when it is blank. */
 export const searchConnectors = (databases: Database[], query: string): Database[] => {
@@ -37,11 +37,11 @@ export const toCsv = (header: string[], rows: string[][]): string =>
 
 /** The given connectors as CSV text: name, connector, owner, created, last pulled. */
 export const connectorsToCsv = (databases: Database[], owners: Owner[]): string => {
-	const header = ['Name', 'Connector', 'Owner', 'Created', 'Last Pulled'];
+	const header = ['名称', '连接器', '负责人', '创建时间', '最近拉取'];
 	const rows = databases.map((database) => [
 		database.name,
 		connectorLabel(connectorKey(database)),
-		owners.find((owner) => owner.id === database.owner_id)?.name ?? 'Unassigned',
+		owners.find((owner) => owner.id === database.owner_id)?.name ?? '未分配',
 		database.created ?? '',
 		database.pulled ?? '',
 	]);

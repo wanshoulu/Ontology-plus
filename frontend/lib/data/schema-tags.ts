@@ -15,9 +15,9 @@ export const saveSchemaTags = async (
 ): Promise<{ error: string | null; tags?: TagChip[] }> => {
 	// Read again on each save so a retry can tell which writes already landed.
 	const response = await datasources.getSchemasForDatabase(databaseId);
-	if (response.error) return { error: response.message ?? 'Failed to read schema tags' };
+	if (response.error) return { error: response.message ?? '读取模式标签失败' };
 	const schema = response.data?.find(({ id }) => id === schemaId);
-	if (schema == null) return { error: 'Schema not found' };
+	if (schema == null) return { error: '未找到模式' };
 
 	return syncTags({
 		type: TagItemType.Schema,

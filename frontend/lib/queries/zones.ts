@@ -31,7 +31,7 @@ export const zoneQueries = {
 			queryKey: listKey(userId),
 			queryFn: async (): Promise<Zone[]> => {
 				const res = await zonesApi.getAll(userId);
-				if (res.error) throw new Error(res.message ?? 'Failed to load zones.');
+				if (res.error) throw new Error(res.message ?? '加载数据域失败。');
 				return res.data ?? [];
 			},
 		}),

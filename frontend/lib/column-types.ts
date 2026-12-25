@@ -74,6 +74,6 @@ export const sampleValuesEditable = (dataType: string | null | undefined): boole
 export const sampleValuesReadOnlyHint = (dataType: string | null | undefined): string => {
 	// Phrased around the type name rather than in front of it: "A integer" is
 	// what an indefinite article yields for half the type names there are.
-	const described = dataType?.trim() ? `typed ${dataType.trim()}` : 'with no declared type';
-	return `Sample values of a column ${described} are read-only — only text-typed columns (text, varchar, json, …) can be edited.`;
+	const described = dataType?.trim() ? `类型为 ${dataType.trim()} 的列` : '未声明类型的列';
+	return `${described}的示例值为只读——仅文本类型的列（text、varchar、json 等）可以编辑。`;
 };

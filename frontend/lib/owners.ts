@@ -158,7 +158,7 @@ export const entityOwnerSection = (
 	owners: Owner[],
 	permission: string,
 	editable = true,
-	title = 'Owner',
+	title = '负责人',
 ): ComposerOwnerSection => ({
 	type: ComposerSectionKind.OWNER,
 	id: OWNER_SECTION_ID,

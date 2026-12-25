@@ -22,7 +22,7 @@ export const connectionQueries = {
 			queryKey: LIST_KEY,
 			queryFn: async (): Promise<Connection[]> => {
 				const res = await connectionsApi.getAll();
-				if (res.error) throw new Error(res.message ?? 'Failed to load connections.');
+				if (res.error) throw new Error(res.message ?? '加载连接失败。');
 				return res.data ?? [];
 			},
 		}),

@@ -15,7 +15,7 @@ export const termQueries = {
 			queryFn: async (): Promise<CertificationStatus> => {
 				const res = await termsApi.get(termId);
 				if (res.error || !res.data) {
-					throw new Error(res.message ?? 'Failed to load the term.');
+					throw new Error(res.message ?? '加载术语失败。');
 				}
 				return res.data.certification;
 			},

@@ -11,7 +11,7 @@ const ALL_KEY = ['owners'] as const;
 
 const readOwners = async (): Promise<Owner[]> => {
 	const res = await ownersApi.list();
-	if (res.error) throw new Error(res.message ?? 'Failed to load owners.');
+	if (res.error) throw new Error(res.message ?? '加载负责人失败。');
 	return res.data ?? [];
 };
 

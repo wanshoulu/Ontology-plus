@@ -120,7 +120,7 @@ export const createInvitation = async ({
 	const prisma = getPrisma();
 	const existingUser = await prisma.user.findFirst({ where: { email } });
 	if (existingUser) {
-		throw new InviteConflictError('A user with this email already exists.');
+		throw new InviteConflictError('该邮箱的用户已存在。');
 	}
 
 	const token = generateInviteToken();
@@ -203,13 +203,13 @@ export const acceptInvitation = async (
 ): Promise<{ email: string } | { error: string; status: number }> => {
 	if (password.length < MIN_PASSWORD_LENGTH) {
 		return {
-			error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+			error: `密码长度至少为 ${MIN_PASSWORD_LENGTH} 个字符。`,
 			status: 400,
 		};
 	}
 	if (password.length > MAX_PASSWORD_LENGTH) {
 		return {
-			error: `Password must be at most ${MAX_PASSWORD_LENGTH} characters.`,
+			error: `密码长度最多为 ${MAX_PASSWORD_LENGTH} 个字符。`,
 			status: 400,
 		};
 	}
@@ -217,7 +217,7 @@ export const acceptInvitation = async (
 	const prisma = getPrisma();
 	const existing = await prisma.invitation.findUnique({ where: { token } });
 	if (!existing || !isLiveInvitation(existing)) {
-		return { error: 'This invitation is invalid or has expired.', status: 404 };
+		return { error: '该邀请无效或已过期。', status: 404 };
 	}
 
 	const hashedPassword = await hashPassword(password);
@@ -246,7 +246,7 @@ export const acceptInvitation = async (
 				where: { email: invitation.email },
 			});
 			if (existingUser) {
-				throw new InviteConflictError('A user with this email already exists.');
+				throw new InviteConflictError('该邮箱的用户已存在。');
 			}
 
 			const userId = randomUUID();
@@ -268,7 +268,7 @@ export const acceptInvitation = async (
 		return { email };
 	} catch (error) {
 		if (error instanceof InviteNotFoundError) {
-			return { error: 'This invitation is invalid or has expired.', status: 404 };
+			return { error: '该邀请无效或已过期。', status: 404 };
 		}
 		if (error instanceof InviteConflictError) {
 			return { error: error.message, status: 409 };
@@ -286,21 +286,21 @@ export class InviteConflictError extends Error {
 
 export class InviteNotFoundError extends Error {
 	constructor() {
-		super('Invitation not found');
+		super('未找到邀请');
 		this.name = 'InviteNotFoundError';
 	}
 }
 
 export class ResetUserNotFoundError extends Error {
 	constructor() {
-		super('User not found.');
+		super('未找到用户。');
 		this.name = 'ResetUserNotFoundError';
 	}
 }
 
 export class CannotResetSelfError extends Error {
 	constructor() {
-		super('You cannot reset your own password this way.');
+		super('您不能通过这种方式重置自己的密码。');
 		this.name = 'CannotResetSelfError';
 	}
 }

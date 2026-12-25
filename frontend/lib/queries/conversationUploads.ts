@@ -34,7 +34,7 @@ export const isProcessing = (upload: ConversationUpload, now: number = Date.now(
 
 const readUploads = async (): Promise<ConversationUpload[]> => {
 	const res = await conversationUploadsApi.list();
-	if (res.error) throw new Error(res.message ?? 'Failed to load the uploaded files.');
+	if (res.error) throw new Error(res.message ?? '加载已上传文件失败。');
 	return res.data ?? [];
 };
 

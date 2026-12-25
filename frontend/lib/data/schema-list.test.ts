@@ -33,9 +33,9 @@ describe('schemasToCsv', () => {
 			[{ id: 'u1', name: 'Ada' } as never],
 		);
 		expect(csv.split('\r\n')).toEqual([
-			'"Name","Owner","Tables","Added"',
+			'"名称","负责人","表","添加时间"',
 			'"Sales","Ada","2","2021-11-26T00:00:00Z"',
-			'"\'=cmd","Unassigned","2",""',
+			'"\'=cmd","未分配","2",""',
 		]);
 	});
 });

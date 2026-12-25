@@ -97,7 +97,7 @@ export async function requireSessionCaller(): Promise<NextResponse | null> {
 	const session = await getCurrentSession();
 	if (session?.user.id) return null;
 	return NextResponse.json(
-		{ error: 'API tokens must be managed from a signed-in session, not with an API token.' },
+		{ error: 'API Token 必须在已登录的会话中管理，而不能使用 API Token 进行管理。' },
 		{ status: 403 },
 	);
 }

@@ -46,9 +46,9 @@ describe('tablesToCsv', () => {
 			[{ id: 'u1', name: 'Ada' } as never],
 		);
 		expect(csv.split('\r\n')).toEqual([
-			'"Name","Tags","Owner","Certified","Columns"',
-			'"Accounts","DevOps; PII","Ada","Yes","3"',
-			'"\'=cmd","","Unassigned","No","3"',
+			'"名称","标签","负责人","已认证","列"',
+			'"Accounts","DevOps; PII","Ada","是","3"',
+			'"\'=cmd","","未分配","否","3"',
 		]);
 	});
 });

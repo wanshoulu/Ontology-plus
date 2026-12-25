@@ -19,12 +19,12 @@ export const searchTables = (tables: Table[], query: string): Table[] => {
 /** The given tables as CSV text: name, tags, owner, certified, columns. */
 export const tablesToCsv = (tables: Table[], owners: Owner[]): string =>
 	toCsv(
-		['Name', 'Tags', 'Owner', 'Certified', 'Columns'],
+		['名称', '标签', '负责人', '已认证', '列'],
 		tables.map((table) => [
 			table.name,
 			(table.tags ?? []).map((tag) => tag.name).join('; '),
-			owners.find((owner) => owner.id === table.owner_id)?.name ?? 'Unassigned',
-			table.description_certified === true ? 'Yes' : 'No',
+			owners.find((owner) => owner.id === table.owner_id)?.name ?? '未分配',
+			table.description_certified === true ? '是' : '否',
 			String(table.columns_count ?? 0),
 		]),
 	);

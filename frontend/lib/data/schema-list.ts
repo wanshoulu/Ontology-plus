@@ -19,10 +19,10 @@ export const searchSchemas = (schemas: Schema[], query: string): Schema[] => {
 /** The given schemas as CSV text: name, owner, tables. */
 export const schemasToCsv = (schemas: Schema[], owners: Owner[]): string =>
 	toCsv(
-		['Name', 'Owner', 'Tables', 'Added'],
+		['名称', '负责人', '表', '添加时间'],
 		schemas.map((schema) => [
 			schema.schema_name,
-			owners.find((owner) => owner.id === schema.owner_id)?.name ?? 'Unassigned',
+			owners.find((owner) => owner.id === schema.owner_id)?.name ?? '未分配',
 			String(schema.tables_count ?? 0),
 			schema.created ?? '',
 		]),

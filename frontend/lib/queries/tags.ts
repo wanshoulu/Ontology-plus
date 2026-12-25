@@ -36,7 +36,7 @@ const byName = (left: TagChip, right: TagChip): number =>
  */
 const readVocabulary = async (): Promise<TagChip[]> => {
 	const res = await tagsApi.getAll();
-	if (res.error) throw new Error(res.message ?? 'Failed to load tags.');
+	if (res.error) throw new Error(res.message ?? '加载标签失败。');
 	return (res.data ?? [])
 		.map((tag) => ({ id: tag.id, name: tag.name, created: tag.created }))
 		.sort(byName);

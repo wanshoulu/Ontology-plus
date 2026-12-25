@@ -35,4 +35,4 @@ export const AUTHORS_PARAM_ON = '1';
  * this" and can do nothing with which flavour of nobody it was, so no screen
  * offers a second answer for it.
  */
-export const AUTO_GENERATED_LABEL = 'Auto Generated';
+export const AUTO_GENERATED_LABEL = '自动生成';

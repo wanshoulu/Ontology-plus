@@ -80,7 +80,7 @@ export const entityTagsSection = (
 ): ComposerEntityTagsSection => ({
 	type: ComposerSectionKind.ENTITY_TAGS,
 	id: TAGS_SECTION_ID,
-	title: 'Tags',
+	title: '标签',
 	tags: tags ?? [],
 	options,
 	editable: true,
@@ -136,7 +136,7 @@ export const syncTags = async ({
 	for (const write of writes) {
 		const res = await write();
 		if (res.error) {
-			return { error: res.message ?? 'Failed to update tags', tags };
+			return { error: res.message ?? '更新标签失败', tags };
 		}
 		tags = res.data ?? tags;
 	}

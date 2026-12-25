@@ -17,16 +17,16 @@ import { usePathname } from 'next/navigation';
 import type { BreadcrumbItem, CrumbIconName } from '@/common/Breadcrumbs';
 
 const SECTION_LABELS: Record<string, string> = {
-	'/chat': 'Chat',
-	'/discovery': 'Discovery',
-	'/terms': 'Glossary',
-	'/analysis': 'Analyses',
-	'/exploration': 'Exploration',
-	'/data': 'Data',
-	'/analytics': 'Analytics',
-	'/settings': 'Settings',
-	'/account/profile': 'My Profile',
-	'/account/api-tokens': 'API Tokens',
+	'/chat': '对话',
+	'/discovery': '发现',
+	'/terms': '术语表',
+	'/analysis': '分析',
+	'/exploration': '探索',
+	'/data': '数据',
+	'/analytics': '统计',
+	'/settings': '设置',
+	'/account/profile': '我的资料',
+	'/account/api-tokens': 'API Token',
 };
 
 // Each page's icon, from the design library, on its crumb.
@@ -44,17 +44,17 @@ const SECTION_ICONS: Record<string, CrumbIconName> = {
 };
 
 const SETTINGS_SECTION_LABELS: Record<string, string> = {
-	connections: 'Connections',
-	zones: 'Zones',
-	groups: 'Groups',
-	tags: 'Tags',
-	rules: 'Rules',
-	'semantic-input': 'Semantic Input',
-	users: 'Users',
-	sso: 'Single Sign-On',
-	'import-export': 'Import / Export',
-	management: 'Configurations',
-	themes: 'Themes',
+	connections: '连接',
+	zones: '数据域',
+	groups: '用户组',
+	tags: '标签',
+	rules: '规则',
+	'semantic-input': '语义输入',
+	users: '用户',
+	sso: '单点登录',
+	'import-export': '导入 / 导出',
+	management: '配置',
+	themes: '主题',
 };
 
 // Each settings page's icon, the same ones its side panel row wears.
