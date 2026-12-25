@@ -198,7 +198,7 @@ const TreeSkeletonRow = ({ depth }: { depth: number }) => {
 	return (
 		<div
 			role="status"
-			aria-label="Loading"
+			aria-label="加载中"
 			className={`flex h-8 items-center gap-1 py-0.5 ${indentClass(depth)}`}
 		>
 			<span className="size-6 shrink-0" aria-hidden />
@@ -260,7 +260,7 @@ const Row = ({
 		<button
 			type="button"
 			aria-expanded={open}
-			aria-label={open ? `Collapse ${name}` : `Expand ${name}`}
+			aria-label={open ? `收起 ${name}` : `展开 ${name}`}
 			aria-busy={loading || undefined}
 			className={ARROW_CLASS}
 			onClick={() => onToggle?.()}
@@ -641,7 +641,7 @@ const AllDataBlock = ({
 				open={open}
 				onToggle={() => setOpen((o) => !o)}
 				hasChildren={hasDatabases}
-				name="All Data"
+				name="所有数据"
 				selected={selectedId == null}
 				onActivate={activate}
 			/>
@@ -716,7 +716,7 @@ export function DataTree({
 		// rows scroll up to the header instead of being cut off above it.
 		<nav
 			className={`flex min-h-0 flex-1 flex-col gap-y-1 overflow-y-auto px-5 pt-4 pb-4 ${className}`}
-			aria-label="Datasource tree"
+			aria-label="数据源树"
 		>
 			<AllDataBlock
 				selectedId={selectedId}

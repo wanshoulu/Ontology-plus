@@ -60,13 +60,13 @@ export const ColorPicker = ({ value, onChange }: ColorPickerProps) => {
 			panelClassName="w-[192px]"
 			surfaceClassName="rounded-lg bg-[var(--color-menu-surface)] shadow-menu"
 			trigger={({ toggle }) => (
-				<Hint text="Pick Color">
+				<Hint text="选择颜色">
 					<ColorSwatch
 						// The colour is user data, so it cannot be a Tailwind class.
 						style={{ backgroundColor: value }}
 						size={Size.LARGE}
 						onClick={toggle}
-						aria-label="Pick Color"
+						aria-label="选择颜色"
 					/>
 				</Hint>
 			)}
@@ -80,7 +80,7 @@ export const ColorPicker = ({ value, onChange }: ColorPickerProps) => {
 									<Hint key={color} text={color}>
 										<button
 											type="button"
-											aria-label={`Color ${color}`}
+											aria-label={`颜色 ${color}`}
 											aria-pressed={value.toLowerCase() === color}
 											onClick={() => {
 												onChange(color);
@@ -108,10 +108,10 @@ export const ColorPicker = ({ value, onChange }: ColorPickerProps) => {
 							<TextInput
 								size="small"
 								className="min-w-0 flex-1"
-								placeholder="Enter #hex"
+								placeholder="输入 #hex"
 								value={hex}
 								error={invalid}
-								aria-label="Hex colour"
+								aria-label="十六进制颜色"
 								onChange={(event) => setHex(event.target.value)}
 								onKeyDown={(event) => {
 									if (event.key === 'Enter' && parsed != null) {
@@ -134,7 +134,7 @@ export const ColorPicker = ({ value, onChange }: ColorPickerProps) => {
 									close();
 								}}
 							>
-								Set
+								设置
 							</Button>
 						</div>
 					</div>

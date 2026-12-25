@@ -69,7 +69,7 @@ export const ChatView = () => {
 			setConversations(
 				summaries.map((s: ConversationSummary) => ({
 					id: s.id,
-					title: s.title || 'New conversation',
+					title: s.title || '新会话',
 					messages: [],
 					createdAt: new Date(s.created_at).getTime(),
 				})),
@@ -215,7 +215,7 @@ export const ChatView = () => {
 			let convId = activeConvId;
 			if (!convId) {
 				try {
-					const title = text.slice(0, 50) || 'New conversation';
+					const title = text.slice(0, 50) || '新会话';
 					const created = await conversationsApi.create(title);
 					convId = created.id;
 					loadedFocusRef.current = convId;
@@ -248,7 +248,7 @@ export const ChatView = () => {
 			<main className="flex min-w-0 flex-1 flex-col">
 				{semanticReady == null ? (
 					<div className="flex flex-1 items-center justify-center">
-						<ProductSpinner aria-label="Checking semantic layer" />
+						<ProductSpinner aria-label="正在检查语义层" />
 					</div>
 				) : !semanticReady ? (
 					<SemanticNotReady />

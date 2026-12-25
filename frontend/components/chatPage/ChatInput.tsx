@@ -99,7 +99,7 @@ export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
 				<textarea
 					ref={textareaRef}
 					rows={1}
-					placeholder="Ask a Question…"
+					placeholder="提问…"
 					onInput={handleInput}
 					onKeyDown={handleKeyDown}
 					className="flex-1 resize-none rounded-lg border border-divider bg-surface-default px-3 py-2 text-sm text-body outline-none selection:bg-text-edit placeholder:text-disabled hover:text-secondary focus:border-divider-strong focus:text-body focus:ring-1 focus:ring-divider-strong disabled:text-disabled"
@@ -113,7 +113,7 @@ export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
 						iconOnly
 						type="button"
 						onClick={handleStop}
-						aria-label="Stop generation"
+						aria-label="停止生成"
 					>
 						<Icon name={IconName.Stop} className="h-6 w-6" />
 					</Button>
@@ -125,7 +125,7 @@ export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
 						iconOnly
 						type="submit"
 						disabled={!hasText}
-						aria-label="Send message"
+						aria-label="发送消息"
 					>
 						<Icon name={IconName.Send} className="h-6 w-6" />
 					</Button>

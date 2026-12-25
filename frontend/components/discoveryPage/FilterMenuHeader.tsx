@@ -21,14 +21,14 @@ export const FilterMenuHeader = ({
 	disabled?: boolean;
 }) => (
 	<div className="flex items-center justify-between gap-5 px-4 py-1.5 text-sm leading-5 whitespace-nowrap">
-		<span className="text-secondary">Filter By</span>
+		<span className="text-secondary">筛选依据</span>
 		<button
 			type="button"
 			onClick={onBulk}
 			disabled={disabled}
 			className="cursor-pointer text-link transition-colors hover:text-link-hover focus-visible:text-link-hover focus-visible:outline-none disabled:cursor-default disabled:text-link/40"
 		>
-			{allSelected ? 'Deselect All' : 'Select All'}
+			{allSelected ? '取消全选' : '全选'}
 		</button>
 	</div>
 );

@@ -45,7 +45,7 @@ export const MessageList = ({
 			<div
 				className="flex flex-1 flex-col gap-4 p-6"
 				role="status"
-				aria-label="Loading messages"
+				aria-label="正在加载消息"
 			>
 				<SkeletonBlock className="h-16 w-2/3" />
 				<SkeletonBlock className="ml-auto h-12 w-1/2" />
@@ -63,8 +63,8 @@ export const MessageList = ({
 						<Icon name={IconName.ChatBubble} className="h-6 w-6 text-action-text" />
 					</div>
 				}
-				title="Ask a Question"
-				description="Type a natural-language question and the system will search your data, construct a SQL query, and return results."
+				title="提问"
+				description="输入自然语言问题，系统会检索你的数据、构造 SQL 查询并返回结果。"
 			/>
 		);
 	}

@@ -32,10 +32,10 @@ export const ChartToolbar: FC<{
 			) : (
 				<Icon name={IconName.ChevronDown} className="h-6 w-6" />
 			)}
-			{dataOpen ? 'Hide Data' : 'Show Data'}
+			{dataOpen ? '隐藏数据' : '显示数据'}
 		</Button>
 		<div className="ml-auto">
-			<Hint text="Download the Chart Data as CSV">
+			<Hint text="将图表数据下载为 CSV">
 				<Button
 					theme={ButtonTheme.Secondary}
 					size={Size.SMALL}

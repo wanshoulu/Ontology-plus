@@ -75,7 +75,7 @@ export function degenerateKpis(spec: ChartSpec): ChartKpi[] | null {
 				{
 					label: spec.title,
 					value: `≈ ${formatValue(max, fmt)}`,
-					sub: `across all ${values.length}`,
+					sub: `共 ${values.length} 项`,
 					tone: 'accent',
 				},
 			];

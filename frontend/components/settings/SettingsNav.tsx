@@ -12,54 +12,54 @@ type NavItem = { label: string; href: string; icon: IconName };
 type NavSection = { title: string; items: NavItem[] };
 
 const CONNECTIONS_NAV_ITEM: NavItem = {
-	label: 'Connections',
+	label: '连接',
 	href: '/settings/connections',
 	icon: IconName.Connection,
 };
 const FILE_MANAGEMENT_NAV_ITEM: NavItem = {
-	label: 'File Management',
+	label: '文件管理',
 	href: '/settings/file-management',
 	icon: IconName.File,
 };
-const TAGS_NAV_ITEM: NavItem = { label: 'Tags', href: '/settings/tags', icon: IconName.Tag };
+const TAGS_NAV_ITEM: NavItem = { label: '标签', href: '/settings/tags', icon: IconName.Tag };
 const RULES_NAV_ITEM: NavItem = {
-	label: 'Rules',
+	label: '规则',
 	href: '/settings/rules',
 	icon: IconName.Lightning,
 };
 const SEMANTIC_INPUT_NAV_ITEM: NavItem = {
-	label: 'Semantic Input',
+	label: '语义输入',
 	href: '/settings/semantic-input',
 	icon: IconName.SemanticFabric,
 };
 // The route keeps its original `/settings/management` path; only the label changed.
 const CONFIGURATION_NAV_ITEM: NavItem = {
-	label: 'Configurations',
+	label: '配置',
 	href: '/settings/management',
 	icon: IconName.Settings,
 };
 const THEMES_NAV_ITEM: NavItem = {
-	label: 'Themes',
+	label: '主题',
 	href: '/settings/themes',
 	icon: IconName.Theme,
 };
 const USERS_NAV_ITEM: NavItem = {
-	label: 'Users',
+	label: '用户',
 	href: '/settings/users',
 	icon: IconName.UserManagement,
 };
 const GROUPS_NAV_ITEM: NavItem = {
-	label: 'Groups',
+	label: '群组',
 	href: '/settings/groups',
 	icon: IconName.Users,
 };
 const SSO_NAV_ITEM: NavItem = {
-	label: 'Single Sign-On',
+	label: '单点登录',
 	href: '/settings/sso',
 	icon: IconName.Access,
 };
 const IMPORT_EXPORT_NAV_ITEM: NavItem = {
-	label: 'Import / Export',
+	label: '导入 / 导出',
 	href: '/settings/import-export',
 	icon: IconName.Upload,
 };
@@ -84,7 +84,7 @@ export const SettingsNav = ({ collapsed = false }: SettingsNavProps) => {
 	// The design system's Settings panel: its section names and the order of its rows.
 	const sections: NavSection[] = [
 		{
-			title: 'Content Setup',
+			title: '内容设置',
 			items: [
 				CONNECTIONS_NAV_ITEM,
 				FILE_MANAGEMENT_NAV_ITEM,
@@ -94,12 +94,12 @@ export const SettingsNav = ({ collapsed = false }: SettingsNavProps) => {
 				RULES_NAV_ITEM,
 			],
 		},
-		{ title: 'Appearance', items: [THEMES_NAV_ITEM] },
+		{ title: '外观', items: [THEMES_NAV_ITEM] },
 		{
-			title: 'Access & Security',
+			title: '访问与安全',
 			items: [USERS_NAV_ITEM, GROUPS_NAV_ITEM, SSO_NAV_ITEM],
 		},
-		{ title: 'Data Management', items: [IMPORT_EXPORT_NAV_ITEM] },
+		{ title: '数据管理', items: [IMPORT_EXPORT_NAV_ITEM] },
 	];
 
 	const isSelected = (item: NavItem) =>
@@ -109,7 +109,7 @@ export const SettingsNav = ({ collapsed = false }: SettingsNavProps) => {
 		return (
 			<nav
 				className="flex flex-col items-center gap-3 px-1 pt-4"
-				aria-label="Settings sections"
+				aria-label="设置分区"
 			>
 				{sections.map((section, index) => (
 					<div key={section.title} className="flex w-full flex-col items-center gap-3">
@@ -141,7 +141,7 @@ export const SettingsNav = ({ collapsed = false }: SettingsNavProps) => {
 	return (
 		<nav
 			className="flex min-h-0 flex-1 flex-col gap-y-1 overflow-y-auto p-4"
-			aria-label="Settings sections"
+			aria-label="设置分区"
 		>
 			{sections.map((section) => (
 				<div key={section.title} className="flex flex-col gap-y-1">

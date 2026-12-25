@@ -63,7 +63,7 @@ const headerLinks = (item: GlobalSearchItem, kind: SearchObjectType): HeaderLink
 	const kindIcon = SEARCH_TYPE_ICON[kind] ?? IconName.Description;
 	const main: HeaderLink =
 		kind === SearchObjectType.Tag
-			? { label: 'Tag', icon: kindIcon, href: tagPath(item.id) }
+			? { label: '标签', icon: kindIcon, href: tagPath(item.id) }
 			: [
 						SearchObjectType.Db,
 						SearchObjectType.Schema,
@@ -71,14 +71,14 @@ const headerLinks = (item: GlobalSearchItem, kind: SearchObjectType): HeaderLink
 						SearchObjectType.View,
 						SearchObjectType.Column,
 				  ].includes(kind)
-				? { label: 'Data', icon: kindIcon, href: page }
+				? { label: '数据', icon: kindIcon, href: page }
 				: kind === SearchObjectType.Analysis || kind === SearchObjectType.PqlAnalysis
-					? { label: 'Analyses Page', icon: kindIcon, href: page }
-					: { label: 'Single Page', icon: kindIcon, href: page };
+					? { label: '分析页面', icon: kindIcon, href: page }
+					: { label: '独立页面', icon: kindIcon, href: page };
 	return [
 		main,
 		...(exploration != null
-			? [{ label: 'Exploration', icon: IconName.Exploration, href: exploration }]
+			? [{ label: '探索', icon: IconName.Exploration, href: exploration }]
 			: []),
 	];
 };
@@ -126,7 +126,7 @@ const QuickViewBreadcrumbs = ({ crumbs }: { crumbs: GlobalSearchItem['breadcrumb
 		.join(' » ');
 	return (
 		<nav
-			aria-label="Location"
+			aria-label="位置"
 			className={`flex min-w-0 items-center gap-0.5 text-sm text-secondary ${collapsed ? 'flex-nowrap' : 'flex-wrap'}`}
 		>
 			{shown.map((crumb, index) => (
@@ -140,7 +140,7 @@ const QuickViewBreadcrumbs = ({ crumbs }: { crumbs: GlobalSearchItem['breadcrumb
 						<button
 							type="button"
 							title={hidden}
-							aria-label={`Show the places in between: ${hidden}`}
+							aria-label={`显示中间位置：${hidden}`}
 							aria-expanded={false}
 							onClick={() => setExpanded(true)}
 							className="shrink-0 cursor-pointer rounded py-1 pr-2 pl-1 hover:bg-action-light-hover"
@@ -185,7 +185,7 @@ const QuickViewLoadFailure = () => {
 			role="alert"
 			className="flex items-center justify-between gap-2 rounded-lg border border-divider bg-surface-default p-3 text-sm text-error-text"
 		>
-			<span>Some details could not be loaded.</span>
+			<span>部分详情无法加载。</span>
 			<button
 				type="button"
 				className={HEADER_LINK}
@@ -196,7 +196,7 @@ const QuickViewLoadFailure = () => {
 					})
 				}
 			>
-				Retry
+				重试
 			</button>
 		</div>
 	);
@@ -223,7 +223,7 @@ export const QuickView = ({ item, onClose, onNavigate }: QuickViewProps): ReactN
 
 	return (
 		<aside
-			aria-label={`Quick View: ${item.name ?? item.id}`}
+			aria-label={`快速预览：${item.name ?? item.id}`}
 			className="flex h-full min-h-0 flex-col bg-surface-system"
 		>
 			<header className="flex shrink-0 flex-col gap-2 border-b border-divider bg-surface-default p-5">
@@ -245,7 +245,7 @@ export const QuickView = ({ item, onClose, onNavigate }: QuickViewProps): ReactN
 						theme={ButtonTheme.Icon}
 						size={Size.SMALL}
 						iconOnly
-						aria-label="Close Quick View"
+						aria-label="关闭快速预览"
 					>
 						<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 					</Button>

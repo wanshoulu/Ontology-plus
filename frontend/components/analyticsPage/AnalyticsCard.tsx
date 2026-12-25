@@ -46,7 +46,7 @@ export const AnalyticsCard = ({ row }: { row: ConversationAnalytics }) => {
 						{row.response}
 					</p>
 				) : (
-					<p className="text-sm text-secondary italic">No Reasoning Recorded</p>
+					<p className="text-sm text-secondary italic">暂无推理记录</p>
 				)}
 			</div>
 

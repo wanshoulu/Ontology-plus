@@ -43,8 +43,8 @@ export const ChartDataTable: FC<{ spec: ChartSpec; id?: string }> = ({ spec, id 
 	}, [spec]);
 
 	return (
-		<div className="mt-3" role="region" aria-label="Chart data" id={id}>
-			<div className="mb-1 text-xs font-semibold text-secondary">Query results</div>
+		<div className="mt-3" role="region" aria-label="图表数据" id={id}>
+			<div className="mb-1 text-xs font-semibold text-secondary">查询结果</div>
 			<DynamicTable table={table} />
 		</div>
 	);

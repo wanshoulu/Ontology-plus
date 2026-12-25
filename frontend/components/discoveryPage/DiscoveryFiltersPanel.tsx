@@ -198,7 +198,7 @@ const FilterSection = ({ title, children }: { title: string; children: ReactNode
  */
 const OBJECT_FILTER_GROUPS: { title: string; types: SearchObjectType[] }[] = [
 	{
-		title: 'All Semantic Objects',
+		title: '所有语义对象',
 		types: [
 			SearchObjectType.Term,
 			SearchObjectType.Attribute,
@@ -208,7 +208,7 @@ const OBJECT_FILTER_GROUPS: { title: string; types: SearchObjectType[] }[] = [
 		],
 	},
 	{
-		title: 'All Data Objects',
+		title: '所有数据对象',
 		types: [
 			SearchObjectType.Db,
 			SearchObjectType.Schema,
@@ -217,7 +217,7 @@ const OBJECT_FILTER_GROUPS: { title: string; types: SearchObjectType[] }[] = [
 			SearchObjectType.Column,
 		],
 	},
-	{ title: 'System', types: [SearchObjectType.Tag] },
+	{ title: '系统', types: [SearchObjectType.Tag] },
 ];
 
 const OBJECT_FILTER_ICON: Record<SearchObjectType, IconName> = {
@@ -302,7 +302,7 @@ const ObjectsFilter = ({
 					theme={SelectButtonTheme.SelectField}
 					onClick={toggle}
 					aria-expanded={open}
-					aria-label="Filter by object type"
+					aria-label="按对象类型筛选"
 				>
 					<span className="truncate">{selectionSummary(selected)}</span>
 					<Icon
@@ -405,13 +405,13 @@ const TagsFilter = ({
 	// worth naming, and neither is "no tag matches this search".
 	const emptyMessage =
 		error !== null
-			? 'Could not load tags'
+			? '无法加载标签'
 			: isPending
-				? 'Loading tags…'
+				? '正在加载标签…'
 				: options.length === 0
-					? 'No tags exist yet'
+					? '暂无标签'
 					: matches.length === 0 && !untaggedMatches
-						? 'No tag matches this search'
+						? '没有与此搜索匹配的标签'
 						: null;
 
 	// Every option there is, in the order they are listed. Built from the
@@ -445,7 +445,7 @@ const TagsFilter = ({
 					theme={SelectButtonTheme.SelectField}
 					onClick={togglePanel}
 					aria-expanded={open}
-					aria-label="Filter by tag"
+					aria-label="按标签筛选"
 				>
 					<span className="truncate">{summary}</span>
 					<Icon
@@ -461,19 +461,19 @@ const TagsFilter = ({
 						borderless
 						value={search}
 						onChange={setSearch}
-						placeholder="Search tags…"
-						aria-label="Search tags"
+						placeholder="搜索标签…"
+						aria-label="搜索标签"
 						className="mb-1.5 w-full"
 					/>
 					<MenuAllRow
-						label="All Tags"
+						label="所有标签"
 						active={allSelected}
 						onClick={() => onChange(null)}
 					/>
 					<div className="max-h-56 overflow-y-auto [scrollbar-gutter:stable]">
 						{untaggedMatches && (
 							<TagOption
-								label="(Blanks)"
+								label="(空白)"
 								checked={effective.includes(UNTAGGED_TAG_FILTER)}
 								onToggle={() => toggle(UNTAGGED_TAG_FILTER)}
 							/>
@@ -498,27 +498,27 @@ const TagsFilter = ({
 };
 
 const MODIFIED_OPTIONS = [
-	{ value: null, label: 'Anytime' },
-	{ value: 'never', label: 'Never' },
-	{ value: 'today', label: 'Today' },
-	{ value: 'week', label: 'This Week' },
-	{ value: 'month', label: 'This Month' },
-	{ value: 'year', label: 'This Year' },
+	{ value: null, label: '任意时间' },
+	{ value: 'never', label: '从未' },
+	{ value: 'today', label: '今天' },
+	{ value: 'week', label: '本周' },
+	{ value: 'month', label: '本月' },
+	{ value: 'year', label: '今年' },
 ] as const;
 
 const DOCUMENTATION_OPTIONS = [
-	{ value: null, label: 'All' },
-	{ value: 'documented', label: 'Documented Only' },
-	{ value: 'undocumented', label: 'Not Documented' },
+	{ value: null, label: '全部' },
+	{ value: 'documented', label: '仅有文档' },
+	{ value: 'undocumented', label: '无文档' },
 ] as const;
 
 const DATA_TYPE_OPTIONS: MultiOption[] = [
-	{ value: 'text', label: 'Text' },
-	{ value: 'integer', label: 'Integer' },
-	{ value: 'decimal', label: 'Decimal' },
-	{ value: 'datetime', label: 'Date & Time' },
-	{ value: 'boolean', label: 'Boolean' },
-	{ value: 'unrecognized', label: 'Unrecognized' },
+	{ value: 'text', label: '文本' },
+	{ value: 'integer', label: '整数' },
+	{ value: 'decimal', label: '小数' },
+	{ value: 'datetime', label: '日期和时间' },
+	{ value: 'boolean', label: '布尔' },
+	{ value: 'unrecognized', label: '未识别' },
 ];
 
 // "Partially certified" is a Term's middle state; "Error" is an attribute
@@ -536,10 +536,10 @@ const certificationOption = (value: CertificationIconFile, label: string): Multi
 });
 
 const CERTIFICATION_OPTIONS: MultiOption[] = [
-	certificationOption('certified', 'Certified'),
-	certificationOption('partial', 'Partially Certified'),
-	certificationOption('pending', 'Pending Approval'),
-	certificationOption('error', 'Error'),
+	certificationOption('certified', '已认证'),
+	certificationOption('partial', '部分认证'),
+	certificationOption('pending', '待审批'),
+	certificationOption('error', '错误'),
 ];
 
 const queryStatus = (pending: boolean, failed: boolean): 'ready' | 'loading' | 'error' =>
@@ -562,7 +562,7 @@ const OwnersFilter = ({
 		// most often answers is which objects nobody owns yet.
 		{
 			value: UNASSIGNED_OWNER_FILTER,
-			label: 'Unassigned',
+			label: '未分配',
 			content: <OwnerLabel owner={null} inheritColor />,
 		},
 		...owners.map((owner) => ({
@@ -573,14 +573,14 @@ const OwnersFilter = ({
 	];
 	return (
 		<MultiSelectFilter
-			label="Owners"
+			label="负责人"
 			selected={selected}
 			onChange={onChange}
 			options={options}
 			status={queryStatus(isPending, error !== null)}
-			emptyText="No owners exist yet"
-			searchPlaceholder="Search owners…"
-			allLabel="All Owners"
+			emptyText="暂无负责人"
+			searchPlaceholder="搜索负责人…"
+			allLabel="所有负责人"
 			panelClassName="w-[241px] overflow-hidden !border-0 !shadow-menu pb-1.5"
 		/>
 	);
@@ -613,7 +613,7 @@ export const DiscoveryFiltersPanel = ({
 			    defaults and searches at once, as it always has. */}
 			<div className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-divider px-4">
 				<span className="flex items-center gap-1.5">
-					<span className="text-base font-semibold text-heading">Filters</span>
+					<span className="text-base font-semibold text-heading">筛选</span>
 					<Icon name={IconName.Filter} className="h-6 w-6 text-body" />
 				</span>
 				{changedCount > 0 && (
@@ -622,16 +622,16 @@ export const DiscoveryFiltersPanel = ({
 						onClick={onReset}
 						className="cursor-pointer truncate text-xs text-link transition-colors hover:text-link-hover focus-visible:text-link-hover focus-visible:outline-none"
 					>
-						Reset All ({changedCount} {changedCount === 1 ? 'filter' : 'filters'})
+						重置全部（{changedCount} 个筛选条件）
 					</button>
 				)}
 			</div>
 			{/* One grid for every section, so the controls of all of them share a column. */}
 			<div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] content-start overflow-y-auto">
-				<FilterSection title="General">
+				<FilterSection title="通用">
 					<FilterRow
 						icon={IconName.Exploration}
-						title="Objects"
+						title="对象"
 						changed={filters.objects !== null}
 					>
 						<ObjectsFilter
@@ -640,7 +640,7 @@ export const DiscoveryFiltersPanel = ({
 							types={types}
 						/>
 					</FilterRow>
-					<FilterRow icon={IconName.Tag} title="Tags" changed={filters.tags !== null}>
+					<FilterRow icon={IconName.Tag} title="标签" changed={filters.tags !== null}>
 						<TagsFilter
 							selected={filters.tags}
 							onChange={(tags) => onChange({ ...filters, tags })}
@@ -648,7 +648,7 @@ export const DiscoveryFiltersPanel = ({
 					</FilterRow>
 					<FilterRow
 						icon={IconName.UserRole}
-						title="Owners"
+						title="负责人"
 						changed={filters.owners !== null}
 					>
 						<OwnersFilter
@@ -658,11 +658,11 @@ export const DiscoveryFiltersPanel = ({
 					</FilterRow>
 					<FilterRow
 						icon={IconName.Date}
-						title="Last Modified"
+						title="最后修改时间"
 						changed={filters.modified !== null}
 					>
 						<SingleSelectFilter
-							label="Last modified"
+							label="最后修改时间"
 							value={filters.modified}
 							onChange={(modified) => onChange({ ...filters, modified })}
 							options={MODIFIED_OPTIONS}
@@ -670,11 +670,11 @@ export const DiscoveryFiltersPanel = ({
 					</FilterRow>
 					<FilterRow
 						icon={IconName.Description}
-						title="Documentation"
+						title="文档"
 						changed={filters.documentation !== null}
 					>
 						<SingleSelectFilter
-							label="Documentation"
+							label="文档"
 							value={filters.documentation}
 							onChange={(documentation) => onChange({ ...filters, documentation })}
 							options={DOCUMENTATION_OPTIONS}
@@ -682,29 +682,29 @@ export const DiscoveryFiltersPanel = ({
 					</FilterRow>
 					<FilterRow
 						icon={IconName.Tag}
-						title="Search In Tags"
+						title="在标签中搜索"
 						changed={filters.tagNames !== DEFAULT_DISCOVERY_FILTERS.tagNames}
 					>
 						<Checkbox
 							checked={filters.tagNames}
 							onChange={(tagNames) => onChange({ ...filters, tagNames })}
-							aria-label="Search in tags"
+							aria-label="在标签中搜索"
 						/>
 					</FilterRow>
 					<FilterRow
 						icon={IconName.Pencil}
-						title="Search In Description"
+						title="在描述中搜索"
 						changed={filters.description !== DEFAULT_DISCOVERY_FILTERS.description}
 					>
 						<Checkbox
 							checked={filters.description}
 							onChange={(description) => onChange({ ...filters, description })}
-							aria-label="Search in description"
+							aria-label="在描述中搜索"
 						/>
 					</FilterRow>
 				</FilterSection>
-				<FilterSection title="Data">
-					<FilterRow icon={IconName.Table} title="Data" changed={filters.data !== null}>
+				<FilterSection title="数据">
+					<FilterRow icon={IconName.Table} title="数据" changed={filters.data !== null}>
 						<DataFilter
 							selected={filters.data}
 							onChange={(data) => onChange({ ...filters, data })}
@@ -712,53 +712,53 @@ export const DiscoveryFiltersPanel = ({
 					</FilterRow>
 					<FilterRow
 						icon={IconName.DataObjects}
-						title="Data Types"
+						title="数据类型"
 						changed={filters.dataTypes !== null}
 					>
 						<MultiSelectFilter
-							label="Data types"
+							label="数据类型"
 							selected={filters.dataTypes}
 							onChange={(dataTypes) => onChange({ ...filters, dataTypes })}
 							options={DATA_TYPE_OPTIONS}
-							emptyText="No data types"
+							emptyText="暂无数据类型"
 							panelClassName="w-[185px] py-1.5"
 						/>
 					</FilterRow>
 					<FilterRow
 						icon={IconName.Column}
-						title="Columns Count"
+						title="列数"
 						changed={filters.columnsCount !== null}
 					>
 						<CountFilterField
-							label="Columns count"
+							label="列数"
 							value={filters.columnsCount}
 							onChange={(columnsCount) => onChange({ ...filters, columnsCount })}
 						/>
 					</FilterRow>
 				</FilterSection>
-				<FilterSection title="Semantic">
+				<FilterSection title="语义">
 					<FilterRow
 						icon={IconName.Certification}
-						title="Certification"
+						title="认证"
 						changed={filters.certification !== null}
 					>
 						<MultiSelectFilter
-							label="Certification"
+							label="认证"
 							selected={filters.certification}
 							onChange={(certification) => onChange({ ...filters, certification })}
 							options={CERTIFICATION_OPTIONS}
-							allLabel="All Status"
-							emptyText="No statuses"
+							allLabel="所有状态"
+							emptyText="暂无状态"
 							panelClassName="w-[197px] overflow-hidden !border-0 !shadow-menu py-1.5"
 						/>
 					</FilterRow>
 					<FilterRow
 						icon={IconName.Attributes}
-						title="Attributes Count"
+						title="属性数"
 						changed={filters.attributesCount !== null}
 					>
 						<CountFilterField
-							label="Attributes count"
+							label="属性数"
 							value={filters.attributesCount}
 							onChange={(attributesCount) =>
 								onChange({ ...filters, attributesCount })
@@ -776,7 +776,7 @@ export const DiscoveryFiltersPanel = ({
 					onClick={onApply}
 					disabled={!dirty}
 				>
-					Apply Filters
+					应用筛选
 				</Button>
 			</div>
 		</div>

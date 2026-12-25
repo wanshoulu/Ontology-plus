@@ -158,7 +158,7 @@ export function DataWorkspaceView() {
 		try {
 			const res = await datasources.getDBs();
 			if (res.error) {
-				setLoadError(res.message ?? 'Failed to load databases');
+				setLoadError(res.message ?? '加载数据库失败');
 				return;
 			}
 			const next = res.data ?? [];
@@ -358,7 +358,7 @@ export function DataWorkspaceView() {
 	const handleSave = useCallback(
 		async (edits: Record<string, ComposerEditValue>) => {
 			if (focusedEntityId == null) {
-				return { error: true, message: 'No catalog node is selected' };
+				return { error: true, message: '未选择目录节点' };
 			}
 			const { [TAGS_SECTION_ID]: tagEdit, ...nodeEdits } = edits;
 
@@ -395,7 +395,7 @@ export function DataWorkspaceView() {
 				if (nodePatch.owner_id === '') nodePatch.owner_id = null;
 				const res = await datasources.updateNode(focusedEntityId, nodePatch);
 				if (res.error) {
-					return { error: true, message: res.message ?? 'Failed to save changes' };
+					return { error: true, message: res.message ?? '保存更改失败' };
 				}
 				applyNodePatch(focusedEntityId, nodePatch as CatalogNodePatch);
 			}
@@ -426,7 +426,7 @@ export function DataWorkspaceView() {
 			if (Object.keys(nodePatch).length > 0) {
 				const res = await datasources.updateNode(schemaId, nodePatch);
 				if (res.error) {
-					return { error: true, message: res.message ?? 'Failed to save changes', tags };
+					return { error: true, message: res.message ?? '保存更改失败', tags };
 				}
 				applyNodePatch(schemaId, nodePatch as CatalogNodePatch);
 			}
@@ -438,7 +438,7 @@ export function DataWorkspaceView() {
 	const handleSaveDatabase = useCallback(
 		async (databaseId: string, patch: ConnectorEdit) => {
 			const res = await datasources.updateNode(databaseId, patch);
-			if (res.error) return { error: true, message: res.message ?? 'Failed to save changes' };
+			if (res.error) return { error: true, message: res.message ?? '保存更改失败' };
 			applyNodePatch(databaseId, patch);
 			return { error: false };
 		},
@@ -470,7 +470,7 @@ export function DataWorkspaceView() {
 			if (Object.keys(patch).length > 0) {
 				const res = await datasources.updateNode(table.id, patch);
 				if (res.error) {
-					return { error: true, message: res.message ?? 'Failed to save changes', tags };
+					return { error: true, message: res.message ?? '保存更改失败', tags };
 				}
 				applyNodePatch(table.id, patch as CatalogNodePatch);
 			}
@@ -490,7 +490,7 @@ export function DataWorkspaceView() {
 				description_certified: certified,
 			});
 			if (res.error) {
-				setCertError(res.message ?? 'Failed to update certification');
+				setCertError(res.message ?? '更新认证失败');
 				return;
 			}
 			setCertError(null);
@@ -507,7 +507,7 @@ export function DataWorkspaceView() {
 				description_certified: certified,
 			});
 			if (res.error) {
-				setCertError(res.message ?? 'Failed to update certification');
+				setCertError(res.message ?? '更新认证失败');
 				return false;
 			}
 			setCertError(null);
@@ -575,7 +575,7 @@ export function DataWorkspaceView() {
 						<Icon name={IconName.StatusError} className="h-10 w-10" />
 					</div>
 					<h2 className="text-xl font-semibold text-error-text">
-						Couldn&apos;t load databases
+						无法加载数据库
 					</h2>
 					<pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-error-bg bg-error-bg p-3 text-left text-xs text-error-text dark:border-error-bg dark:bg-error-bg">
 						{loadError}
@@ -594,16 +594,16 @@ export function DataWorkspaceView() {
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
 				icon={IconName.Database}
-				title="No Databases Found"
+				title="未找到数据库"
 			/>
 		);
 	}
 
 	return (
 		<SidePanelLayout
-			panelAriaLabel="Datasource tree"
-			expandAriaLabel="Expand explorer"
-			collapseAriaLabel="Collapse explorer"
+			panelAriaLabel="数据源树"
+			expandAriaLabel="展开浏览器面板"
+			collapseAriaLabel="收起浏览器面板"
 			expandedWidthClass="w-[248px]"
 			resizable
 			panel={

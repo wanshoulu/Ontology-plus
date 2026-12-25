@@ -110,13 +110,13 @@ export const DescriptionCard = ({
 	text: string | null | undefined;
 	loading?: boolean;
 }) => (
-	<Card icon={IconName.Description} title="Description">
+	<Card icon={IconName.Description} title="描述">
 		{loading ? (
 			<CardSkeleton shape="text" />
 		) : text ? (
 			<p className="wrap-anywhere">{text}</p>
 		) : (
-			<p className="text-secondary">No description</p>
+			<p className="text-secondary">暂无描述</p>
 		)}
 	</Card>
 );
@@ -153,7 +153,7 @@ export const ChipsCard = ({
 					)}
 				</div>
 			) : (
-				<p className="text-secondary">None</p>
+				<p className="text-secondary">无</p>
 			)}
 		</Card>
 	);
@@ -163,7 +163,7 @@ export const ChipsCard = ({
 export const TagsCard = ({ tags, loading = false }: { tags: TagChip[]; loading?: boolean }) => {
 	const router = useRouter();
 	return (
-		<Card icon={IconName.Tag} title="Tags">
+		<Card icon={IconName.Tag} title="标签">
 			{loading ? (
 				<CardSkeleton shape="chips" />
 			) : tags.length > 0 ? (
@@ -178,7 +178,7 @@ export const TagsCard = ({ tags, loading = false }: { tags: TagChip[]; loading?:
 					))}
 				</div>
 			) : (
-				<p className="text-secondary">No tags</p>
+				<p className="text-secondary">暂无标签</p>
 			)}
 		</Card>
 	);
@@ -404,7 +404,7 @@ export const FieldsCard = ({
 	title,
 	rows,
 	showTags,
-	typeHeader = 'Type',
+	typeHeader = '类型',
 	loading = false,
 }: {
 	title: string;
@@ -430,14 +430,14 @@ export const FieldsCard = ({
 				))}
 			</div>
 		) : rows.length === 0 ? (
-			<p className="px-3 py-2 text-sm text-secondary">None</p>
+			<p className="px-3 py-2 text-sm text-secondary">无</p>
 		) : (
 			<table className="w-full table-fixed text-left text-sm text-body">
 				<thead className="bg-surface-header text-sm font-semibold text-body">
 					<tr>
 						<th className="w-[34%] px-3 py-1.5">{typeHeader}</th>
-						<th className="px-3 py-1.5">Name</th>
-						{showTags && <th className="w-[26%] px-3 py-1.5">Tags</th>}
+						<th className="px-3 py-1.5">名称</th>
+						{showTags && <th className="w-[26%] px-3 py-1.5">标签</th>}
 					</tr>
 				</thead>
 				<tbody>

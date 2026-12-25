@@ -134,7 +134,7 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 	// count here is of databases and schemas mixed, stored at whichever level
 	// describes the selection, so "Selected (2)" could mean two schemas or two
 	// whole databases.
-	const summary = selected === null ? 'All' : selected.length === 0 ? 'None' : 'Filtered';
+	const summary = selected === null ? '全部' : selected.length === 0 ? '无' : '已筛选';
 
 	// The tree shows the databases whose own name matches, or that hold a
 	// schema (already loaded) whose name does. Selection is held on the full
@@ -155,13 +155,13 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 	);
 
 	const emptyMessage = failed
-		? 'Could not load databases'
+		? '无法加载数据库'
 		: loading
-			? 'Loading databases…'
+			? '正在加载数据库…'
 			: databases.length === 0
-				? 'No databases are connected'
+				? '没有已连接的数据库'
 				: shownDatabases.length === 0
-					? 'Nothing matches this search'
+					? '没有与此搜索匹配的内容'
 					: null;
 
 	return (
@@ -177,7 +177,7 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 					theme={SelectButtonTheme.SelectField}
 					onClick={togglePanel}
 					aria-expanded={open}
-					aria-label="Filter by database or schema"
+					aria-label="按数据库或模式筛选"
 				>
 					<span className="truncate">{summary}</span>
 					<Icon
@@ -195,12 +195,12 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 						borderless
 						value={search}
 						onChange={setSearch}
-						placeholder="Search"
-						aria-label="Search databases and schemas"
+						placeholder="搜索"
+						aria-label="搜索数据库和模式"
 						className="mb-1.5 w-full"
 					/>
 					<MenuAllRow
-						label="All Data"
+						label="所有数据"
 						active={selected === null}
 						onClick={() => onChange(null)}
 					/>

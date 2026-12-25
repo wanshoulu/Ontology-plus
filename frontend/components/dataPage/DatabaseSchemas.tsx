@@ -51,23 +51,23 @@ import {
 
 /** The design's date format for a schema's Added. */
 const SCHEMA_SORT_OPTIONS: SortMenuOption<'name' | 'tables' | 'created'>[] = [
-	{ key: 'name', label: 'Name' },
-	{ key: 'tables', label: 'Tables' },
-	{ key: 'created', label: 'Created' },
+	{ key: 'name', label: '名称' },
+	{ key: 'tables', label: '表数' },
+	{ key: 'created', label: '创建时间' },
 ];
 
 const addedOrNa = (value: string | null | undefined): string =>
-	value ? formatDate(value, 'DD/MM/YYYY') : 'NA';
+	value ? formatDate(value, 'DD/MM/YYYY') : '暂无';
 
 const schemaPath = (databaseId: string, schema: Schema): string =>
 	catalogPathFromFocusId(`${databaseId}|${schema.id}`);
 
 const SchemaStats = ({ schema }: { schema: Schema }) => (
 	<div className="grid grid-cols-2 gap-3">
-		<StatBox icon={IconName.Table} label="Tables">
+		<StatBox icon={IconName.Table} label="表数">
 			{schema.tables_count ?? 0}
 		</StatBox>
-		<StatBox icon={IconName.Date} label="Added">
+		<StatBox icon={IconName.Date} label="添加时间">
 			{addedOrNa(schema.created)}
 		</StatBox>
 	</div>
@@ -110,9 +110,9 @@ const SchemaTagsEditor = ({
 		onCreating?.(true);
 		try {
 			const response = await tagsApi.create({ name });
-			if (response.error) return { error: response.message ?? 'Failed to create the tag.' };
+			if (response.error) return { error: response.message ?? '创建标签失败。' };
 			const tag = response.data;
-			if (tag == null) return { error: 'Failed to create the tag.' };
+			if (tag == null) return { error: '创建标签失败。' };
 			const chip = { id: tag.id, name: tag.name, created: tag.created };
 			await addTagToVocabulary(queryClient, chip);
 			if (getSession() === session) onCreated(chip);
@@ -234,8 +234,8 @@ const SchemaEditCard = ({
 					readOnly={disabled}
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
-					placeholder="Add a description"
-					aria-label={`Description of ${schema.schema_name}`}
+					placeholder="添加描述"
+					aria-label={`${schema.schema_name} 的描述`}
 				/>
 			</div>
 			<SchemaStats schema={schema} />
@@ -248,19 +248,19 @@ const SchemaList = ({ databaseId, schemas, owners, edit }: SchemaListProps) => {
 	const columns: TableColumn<Schema>[] = [
 		{
 			key: 'type',
-			header: 'Type',
+			header: '类型',
 			width: 'w-px',
 			nowrap: true,
 			cell: () => (
 				<>
 					<Icon name={IconName.Schema} className="h-6 w-6" aria-hidden />
-					<span className="sr-only">Schema</span>
+					<span className="sr-only">模式</span>
 				</>
 			),
 		},
 		{
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			cell: (schema) =>
 				edit != null ? (
 					<span className="block truncate">{schema.schema_name}</span>
@@ -273,14 +273,14 @@ const SchemaList = ({ databaseId, schemas, owners, edit }: SchemaListProps) => {
 		{
 			// Tags take what the other columns leave, and give way with "…".
 			key: 'tags',
-			header: 'Tags',
+			header: '标签',
 			width: 'w-full',
 			className: 'max-w-0 whitespace-nowrap',
 			cell: (schema) => <TagOverflow tags={(schema.tags ?? []).map((tag) => tag.name)} />,
 		},
 		{
 			key: 'owner',
-			header: 'Owner',
+			header: '负责人',
 			width: 'w-px',
 			nowrap: true,
 			cell: (schema) =>
@@ -304,14 +304,14 @@ const SchemaList = ({ databaseId, schemas, owners, edit }: SchemaListProps) => {
 		},
 		{
 			key: 'tables',
-			header: 'Tables',
+			header: '表数',
 			width: 'w-px',
 			nowrap: true,
 			cell: (schema) => schema.tables_count ?? 0,
 		},
 		{
 			key: 'added',
-			header: 'Added',
+			header: '添加时间',
 			width: 'w-px',
 			nowrap: true,
 			cell: (schema) => addedOrNa(schema.created),
@@ -428,7 +428,7 @@ export const DatabaseSchemas = ({
 			const confirmedTags = result.tags == null ? {} : { tags: result.tags };
 			if (result.error) {
 				applied[id] = confirmedTags;
-				failure = result.message ?? 'Failed to save changes';
+				failure = result.message ?? '保存更改失败';
 				break;
 			}
 			const { owner_id, description } = draft;
@@ -464,12 +464,12 @@ export const DatabaseSchemas = ({
 				title={{
 					icon: connectorIcon(database),
 					label: database.name,
-					back: { href: '/data', label: 'All Data' },
+					back: { href: '/data', label: '所有数据' },
 				}}
 				query={query}
 				onQueryChange={setQuery}
-				searchPlaceholder="Search Schemas…"
-				searchLabel={`Search schemas in ${database.name}`}
+				searchPlaceholder="搜索模式…"
+				searchLabel={`在 ${database.name} 中搜索模式`}
 				view={view}
 				onViewChange={setView}
 				sortControl={sortControl}
@@ -496,7 +496,7 @@ export const DatabaseSchemas = ({
 				</p>
 			) : null}
 			{loading ? (
-				<div role="status" aria-label="Loading schemas">
+				<div role="status" aria-label="正在加载模式">
 					<CatalogCardsSkeleton count={4} />
 				</div>
 			) : failed ? (
@@ -504,9 +504,9 @@ export const DatabaseSchemas = ({
 					role="alert"
 					className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-body"
 				>
-					<p>Couldn&apos;t load schemas.</p>
+					<p>无法加载模式。</p>
 					<Button theme={ButtonTheme.Outline} onClick={retry}>
-						Retry
+						重试
 					</Button>
 				</div>
 			) : visible.length === 0 ? (

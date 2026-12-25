@@ -44,9 +44,9 @@ const QueryResultsSection = ({
 }: QueryResultsSectionProps) => (
 	<div className={className}>
 		<div className="mb-1 flex items-center justify-between">
-			<span className="text-xs font-semibold text-secondary">Query results</span>
+			<span className="text-xs font-semibold text-secondary">查询结果</span>
 			{parsedTable && (
-				<Hint text="Download the Query Results as CSV">
+				<Hint text="将查询结果下载为 CSV">
 					<Button
 						theme={ButtonTheme.Secondary}
 						size={Size.SMALL}
@@ -59,7 +59,7 @@ const QueryResultsSection = ({
 				</Hint>
 			)}
 		</div>
-		{!sqlResponse && <p className="text-xs italic text-secondary">null</p>}
+		{!sqlResponse && <p className="text-xs italic text-secondary">暂无数据</p>}
 		{sqlResponse && singleCell && (
 			<div className="rounded-lg border border-divider bg-surface-default px-3 py-2">
 				<span className="text-xs text-secondary">{singleCell.column}: </span>
@@ -71,7 +71,7 @@ const QueryResultsSection = ({
 			<div className="group relative overflow-hidden rounded-lg bg-surface-code">
 				<div className="flex items-center justify-between border-b border-divider px-3 py-1.5">
 					{/* Dark in both themes, so the light-theme text tokens do not apply here. */}
-					<span className="text-xs font-semibold text-disabled">Raw</span>
+					<span className="text-xs font-semibold text-disabled">原始响应</span>
 					<CopyButton className="text-disabled!" text={sqlResponse} />
 				</div>
 				<pre className="overflow-x-auto p-3 text-xs text-light">

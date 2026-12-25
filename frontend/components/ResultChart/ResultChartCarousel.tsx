@@ -28,8 +28,8 @@ export const ResultChartCarousel: FC<{ spec: ChartCarouselSpec }> = ({ spec }) =
 					<button
 						type="button"
 						className="result-chart-carousel-button"
-						aria-label="Previous Chart"
-						title="Previous Chart"
+						aria-label="上一张图表"
+						title="上一张图表"
 						onClick={previous}
 					>
 						<Icon name={IconName.ChevronLeft} className="h-6 w-6" />
@@ -40,8 +40,8 @@ export const ResultChartCarousel: FC<{ spec: ChartCarouselSpec }> = ({ spec }) =
 					<button
 						type="button"
 						className="result-chart-carousel-button"
-						aria-label="Next Chart"
-						title="Next Chart"
+						aria-label="下一张图表"
+						title="下一张图表"
 						onClick={next}
 					>
 						<Icon name={IconName.ChevronRight} className="h-6 w-6" />

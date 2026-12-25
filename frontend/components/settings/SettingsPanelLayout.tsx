@@ -14,9 +14,9 @@ type SettingsPanelLayoutProps = {
 
 export const SettingsPanelLayout = ({ children }: SettingsPanelLayoutProps) => (
 	<SidePanelLayout
-		panelAriaLabel="Settings sections"
-		expandAriaLabel="Expand settings menu"
-		collapseAriaLabel="Collapse settings menu"
+		panelAriaLabel="设置分区"
+		expandAriaLabel="展开设置菜单"
+		collapseAriaLabel="收起设置菜单"
 		panel={<SettingsNav />}
 		collapsedPanel={<SettingsNav collapsed />}
 		expandedWidthClass="w-[200px]"

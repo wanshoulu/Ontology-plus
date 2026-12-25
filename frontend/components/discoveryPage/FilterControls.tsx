@@ -21,9 +21,9 @@ import { FilterMenuHeader } from './FilterMenuHeader';
 
 /** What the closed select field says about a list selection. */
 export const selectionSummary = (selected: string[] | null): string => {
-	if (selected === null) return 'All';
-	if (selected.length === 0) return 'None';
-	return `Selected (${selected.length})`;
+	if (selected === null) return '全部';
+	if (selected.length === 0) return '无';
+	return `已选 (${selected.length})`;
 };
 
 /** The select field every filter shows: its summary, and the chevron. */
@@ -120,13 +120,13 @@ export const MultiSelectFilter = ({
 
 	const emptyMessage =
 		status === 'error'
-			? `Could not load ${label.toLowerCase()}`
+			? `无法加载${label.toLowerCase()}`
 			: status === 'loading'
-				? `Loading ${label.toLowerCase()}…`
+				? `正在加载${label.toLowerCase()}…`
 				: options.length === 0
 					? emptyText
 					: matches.length === 0
-						? 'Nothing matches this search'
+						? '没有与此搜索匹配的内容'
 						: null;
 
 	return (
@@ -139,7 +139,7 @@ export const MultiSelectFilter = ({
 					summary={selectionSummary(selected)}
 					open={open}
 					onClick={togglePanel}
-					label={`Filter by ${label.toLowerCase()}`}
+					label={`按${label.toLowerCase()}筛选`}
 				/>
 			)}
 		>
@@ -250,7 +250,7 @@ export const SingleSelectFilter = <T extends string>({
 				summary={options.find((option) => option.value === value)?.label ?? ''}
 				open={open}
 				onClick={toggle}
-				label={`Filter by ${label.toLowerCase()}`}
+				label={`按${label.toLowerCase()}筛选`}
 			/>
 		)}
 	>
@@ -284,17 +284,17 @@ export const SingleSelectFilter = <T extends string>({
 );
 
 const COUNT_OPTIONS: { op: CountFilterOp; label: string; symbol: string }[] = [
-	{ op: 'gt', label: 'Greater than', symbol: '>' },
-	{ op: 'gte', label: 'Greater than or equal to', symbol: '≥' },
-	{ op: 'lt', label: 'Less than', symbol: '<' },
-	{ op: 'lte', label: 'Less than or equal to', symbol: '≤' },
-	{ op: 'eq', label: 'Is equal to', symbol: '=' },
-	{ op: 'between', label: 'Is between', symbol: '' },
+	{ op: 'gt', label: '大于', symbol: '>' },
+	{ op: 'gte', label: '大于或等于', symbol: '≥' },
+	{ op: 'lt', label: '小于', symbol: '<' },
+	{ op: 'lte', label: '小于或等于', symbol: '≤' },
+	{ op: 'eq', label: '等于', symbol: '=' },
+	{ op: 'between', label: '介于', symbol: '' },
 ];
 
 /** What the closed field says about a comparison. */
 export const countSummary = (value: CountFilter | null): string => {
-	if (value === null) return 'All';
+	if (value === null) return '全部';
 	if (value.op === 'between') return `${value.value} – ${value.value_to}`;
 	const symbol = COUNT_OPTIONS.find((option) => option.op === value.op)?.symbol ?? '';
 	return `${symbol} ${value.value}`;
@@ -360,18 +360,18 @@ const CountMenu = ({
 
 	return (
 		<div className="flex flex-col">
-			{radio(null, 'All')}
+			{radio(null, '全部')}
 			{divider}
 			{COUNT_OPTIONS.map((option) => (
 				<div key={option.op}>{radio(option.op, option.label)}</div>
 			))}
 			{divider}
-			<p className="py-1.5 pl-4 text-sm leading-5 text-secondary">Enter Values</p>
+			<p className="py-1.5 pl-4 text-sm leading-5 text-secondary">输入数值</p>
 			<div className="flex items-center gap-2 px-4 pb-1.5">
 				<TextInput
 					inputMode="numeric"
-					placeholder="Value"
-					aria-label={needsTo ? 'From value' : 'Value'}
+					placeholder="数值"
+					aria-label={needsTo ? '起始值' : '数值'}
 					value={from}
 					disabled={op === null}
 					error={from !== '' && fromNumber === null}
@@ -383,8 +383,8 @@ const CountMenu = ({
 						<span className="text-base text-secondary">-</span>
 						<TextInput
 							inputMode="numeric"
-							placeholder="Value"
-							aria-label="To value"
+							placeholder="数值"
+							aria-label="结束值"
 							value={to}
 							error={to !== '' && toNumber === null}
 							onChange={(e) => setTo(e.target.value)}
@@ -396,7 +396,7 @@ const CountMenu = ({
 			{divider}
 			<div className="flex items-center justify-end gap-[5px] px-4 py-2">
 				<Button theme={ButtonTheme.Outline} size={Size.SMALL} onClick={close}>
-					Cancel
+					取消
 				</Button>
 				<Button
 					theme={ButtonTheme.Primary}
@@ -404,7 +404,7 @@ const CountMenu = ({
 					onClick={apply}
 					disabled={!valid}
 				>
-					Apply
+					应用
 				</Button>
 			</div>
 		</div>
@@ -433,7 +433,7 @@ export const CountFilterField = ({
 				summary={countSummary(value)}
 				open={open}
 				onClick={toggle}
-				label={`Filter by ${label.toLowerCase()}`}
+				label={`按${label.toLowerCase()}筛选`}
 			/>
 		)}
 	>

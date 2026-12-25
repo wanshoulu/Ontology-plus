@@ -24,12 +24,12 @@ export const AnalysisActionsMenu = ({
 		className="flex shrink-0 items-center"
 		items={[
 			{
-				label: 'Edit',
+				label: '编辑',
 				icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 				onClick: onEdit,
 			},
 			{
-				label: 'Delete',
+				label: '删除',
 				icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 				onClick: onDelete,
 				danger: true,
@@ -42,7 +42,7 @@ export const AnalysisActionsMenu = ({
 				iconOnly
 				type="button"
 				onClick={toggle}
-				aria-label={`Actions for ${name}`}
+				aria-label={`${name} 的操作`}
 			>
 				<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 			</Button>

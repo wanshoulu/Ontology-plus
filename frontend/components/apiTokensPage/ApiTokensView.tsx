@@ -26,10 +26,10 @@ import type { TableColumn } from '@/types/table';
 
 // `undefined` days = never expires, which is what an unattended script wants.
 const EXPIRY_OPTIONS: { label: string; days?: number }[] = [
-	{ label: 'Never' },
-	{ label: '30 Days', days: 30 },
-	{ label: '90 Days', days: 90 },
-	{ label: '1 Year', days: 365 },
+	{ label: '永不' },
+	{ label: '30 天', days: 30 },
+	{ label: '90 天', days: 90 },
+	{ label: '1 年', days: 365 },
 ];
 
 const isExpired = (token: ApiToken): boolean =>
@@ -58,7 +58,7 @@ export const ApiTokensView = () => {
 
 	const applyList = useCallback((res: ResponseWithError<ApiToken[]>) => {
 		if (res.error) {
-			setError(res.message ?? 'Failed to load API tokens.');
+			setError(res.message ?? '加载 API 令牌失败。');
 			return;
 		}
 		setError(null);
@@ -89,7 +89,7 @@ export const ApiTokensView = () => {
 	const handleCreate = async () => {
 		const trimmed = name.trim();
 		if (!trimmed) {
-			setCreateError('Give the token a name so you can recognise it later.');
+			setCreateError('请为令牌命名，便于日后识别。');
 			return;
 		}
 
@@ -99,7 +99,7 @@ export const ApiTokensView = () => {
 		setCreating(false);
 
 		if (res.error) {
-			setCreateError(res.message ?? 'Failed to create the token.');
+			setCreateError(res.message ?? '创建令牌失败。');
 			return;
 		}
 
@@ -116,7 +116,7 @@ export const ApiTokensView = () => {
 		setRevokeBusy(false);
 
 		if (res.error) {
-			setRevokeError(res.message ?? 'Failed to revoke the token.');
+			setRevokeError(res.message ?? '吊销令牌失败。');
 			return;
 		}
 
@@ -127,21 +127,21 @@ export const ApiTokensView = () => {
 	const columns: TableColumn<ApiToken>[] = [
 		{
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			truncate: true,
 			cell: (token) => (
-				<span className="font-semibold text-heading">{token.name ?? 'Unnamed'}</span>
+				<span className="font-semibold text-heading">{token.name ?? '未命名'}</span>
 			),
 		},
 		{
 			key: 'start',
-			header: 'Token',
+			header: '令牌',
 			width: 'w-44',
 			nowrap: true,
 			// The key is only shown once, when it is created; the list keeps just its first characters.
 			cell: (token) =>
 				token.start ? (
-					<Hint text={`${token.start}… The full key is shown only when it is created.`}>
+					<Hint text={`${token.start}… 完整密钥仅在创建时显示一次。`}>
 						<code className="text-xs text-secondary">{token.start}…</code>
 					</Hint>
 				) : (
@@ -150,25 +150,25 @@ export const ApiTokensView = () => {
 		},
 		{
 			key: 'created_at',
-			header: 'Created',
+			header: '创建时间',
 			width: 'w-32',
 			nowrap: true,
 			cell: (token) => formatDate(token.created_at),
 		},
 		{
 			key: 'last_request',
-			header: 'Last Used',
+			header: '最近使用',
 			width: 'w-32',
 			nowrap: true,
-			cell: (token) => (token.last_request ? formatDate(token.last_request) : 'Never'),
+			cell: (token) => (token.last_request ? formatDate(token.last_request) : '从未使用'),
 		},
 		{
 			key: 'expires_at',
-			header: 'Expires',
+			header: '到期时间',
 			width: 'w-32',
 			nowrap: true,
 			cell: (token) => {
-				if (!token.expires_at) return 'Never';
+				if (!token.expires_at) return '永不到期';
 				return (
 					<span className={isExpired(token) ? 'text-error-text' : undefined}>
 						{formatDate(token.expires_at)}
@@ -178,7 +178,7 @@ export const ApiTokensView = () => {
 		},
 		{
 			key: 'actions',
-			header: <span className="sr-only">Actions</span>,
+			header: <span className="sr-only">操作</span>,
 			width: 'w-px',
 			nowrap: true,
 			// Hugs its button: tighter side padding than the other columns.
@@ -190,7 +190,7 @@ export const ApiTokensView = () => {
 					<PopoverMenu
 						items={[
 							{
-								label: 'Revoke Token',
+								label: '吊销令牌',
 								icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 								onClick: () => {
 									setRevokeError(null);
@@ -206,7 +206,7 @@ export const ApiTokensView = () => {
 								iconOnly
 								type="button"
 								onClick={toggle}
-								aria-label={`Actions for ${token.name ?? 'token'}`}
+								aria-label={`${token.name ?? '令牌'} 的操作`}
 							>
 								<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 							</Button>
@@ -223,13 +223,13 @@ export const ApiTokensView = () => {
 				<div className="flex items-center gap-3">
 					<Icon name={IconName.Key} className="h-6 w-6 shrink-0 text-body" />
 					<Text as="h1" variant={TextVariant.PageTitle}>
-						API Tokens
+						API 令牌
 					</Text>
 				</div>
 
 				<SettingsSection
-					title="API Tokens"
-					hint="Call the Auto Ontology API from scripts without signing in. A token acts as you: it can do exactly what your account can, and nothing more."
+					title="API 令牌"
+					hint="在脚本中调用 Auto Ontology API 而无需登录。令牌代表你本人：它能做的事与你的账号完全一致，不多也不少。"
 					bodyClassName="flex flex-col gap-5"
 					action={
 						<Button
@@ -240,7 +240,7 @@ export const ApiTokensView = () => {
 							onClick={openCreate}
 						>
 							<Icon name={IconName.Key} className="h-6 w-6" />
-							New Token
+							新建令牌
 						</Button>
 					}
 				>
@@ -249,12 +249,12 @@ export const ApiTokensView = () => {
 							<div className="flex items-start justify-between gap-3">
 								<div className="min-w-0">
 									<h2 className="text-sm font-semibold text-heading">
-										Copy your token now
+										请立即复制你的令牌
 									</h2>
 									<p className="mt-1 text-xs text-body dark:text-secondary">
-										Auto Ontology stores only a hash of it, so this is the one
-										and only time it can be shown. Send it as the{' '}
-										<code>x-api-key</code> header.
+										Auto Ontology 只保存它的哈希值，因此这是它唯一
+										一次可以被显示。请将其作为{' '}
+										<code>x-api-key</code> 请求头发送。
 									</p>
 								</div>
 								<Button
@@ -262,7 +262,7 @@ export const ApiTokensView = () => {
 									size={Size.REGULAR}
 									onClick={() => setFreshToken(null)}
 								>
-									Done
+									完成
 								</Button>
 							</div>
 							<div className="group mt-3 flex items-center gap-2 rounded-md bg-surface-code px-3 py-2">
@@ -274,14 +274,14 @@ export const ApiTokensView = () => {
 						</div>
 					) : null}
 
-					{loading ? <p className="text-sm text-secondary">Loading…</p> : null}
+					{loading ? <p className="text-sm text-secondary">加载中…</p> : null}
 
 					{!loading ? (
 						<Table
 							columns={columns}
 							rows={tokens}
 							rowKey={(token) => token.id}
-							emptyMessage="No API Tokens Yet"
+							emptyMessage="暂无 API 令牌"
 							emptyIcon={IconName.Key}
 						/>
 					) : null}
@@ -293,24 +293,24 @@ export const ApiTokensView = () => {
 				onClose={() => setCreateOpen(false)}
 				error={createError}
 				icon={IconName.Key}
-				title="New API Token"
-				submitLabel={creating ? 'Creating…' : 'Create Token'}
+				title="新建 API 令牌"
+				submitLabel={creating ? '创建中…' : '创建令牌'}
 				canSubmit={!creating}
 				submitting={creating}
 				onSubmit={handleCreate}
 			>
 				<label className="block space-y-1">
-					<span className="block text-sm font-semibold text-body">Name</span>
+					<span className="block text-sm font-semibold text-body">名称</span>
 					<TextInput
 						value={name}
 						maxLength={64}
-						placeholder="nightly-report script"
+						placeholder="每日报表脚本"
 						onChange={(event) => setName(event.target.value)}
 					/>
 				</label>
 
 				<label className="block space-y-1">
-					<span className="block text-sm font-semibold text-body">Expires</span>
+					<span className="block text-sm font-semibold text-body">到期时间</span>
 					<Dropdown
 						value={expiryIndex}
 						options={EXPIRY_OPTIONS.map((option, index) => ({
@@ -324,14 +324,14 @@ export const ApiTokensView = () => {
 
 			<ConfirmModal
 				open={revoking !== null}
-				title="Revoke Token"
+				title="吊销令牌"
 				message={
 					<>
-						Any script using <strong>{revoking?.name ?? 'this token'}</strong> will stop
-						working immediately. This cannot be undone.
+						任何使用 <strong>{revoking?.name ?? '此令牌'}</strong> 的脚本都将立即
+						停止工作。此操作无法撤销。
 					</>
 				}
-				confirmLabel="Revoke"
+				confirmLabel="吊销"
 				confirming={revokeBusy}
 				error={revokeError}
 				onConfirm={handleRevoke}

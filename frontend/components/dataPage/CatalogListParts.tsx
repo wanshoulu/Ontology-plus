@@ -44,11 +44,11 @@ export const TagsRow = ({ tags, editor }: { tags: TagChip[]; editor?: ReactNode 
 	<div className="flex items-center gap-2">
 		<div className="flex items-center gap-1">
 			<Icon name={IconName.Tag} className="h-6 w-6 text-secondary" />
-			<span className="text-sm font-semibold text-secondary">Tags</span>
+			<span className="text-sm font-semibold text-secondary">标签</span>
 		</div>
 		<div className="flex items-start gap-1">
 			{tags.length === 0 ? (
-				<span className="inline-flex h-6 items-center text-sm text-disabled">None</span>
+				<span className="inline-flex h-6 items-center text-sm text-disabled">无</span>
 			) : null}
 			{tags.map((tag) => (
 				<TagPill key={tag.id} tag={tag} />
@@ -82,13 +82,13 @@ const SaveButton = ({ editing }: { editing: NonNullable<CatalogToolbarProps['edi
 			disabled={editing.saving || !editing.canSave}
 			iconPosition="left"
 		>
-			{editing.saving ? <Spinner aria-label="Saving" className="h-6 w-6" /> : null}
+			{editing.saving ? <Spinner aria-label="正在保存" className="h-6 w-6" /> : null}
 			{editing.saving ? (
-				'Saving…'
+				'正在保存…'
 			) : (
 				<>
 					<Icon name={IconName.Save} className="h-6 w-6" aria-hidden />
-					Save
+					保存
 				</>
 			)}
 		</Button>
@@ -109,14 +109,14 @@ export const EditActions = ({
 					onClick={editing.onDiscard}
 					disabled={editing.saving}
 				>
-					Discard
+					放弃
 				</Button>
 				<SaveButton editing={editing} />
 			</>
 		) : onEdit ? (
 			<Button theme={ButtonTheme.Primary} iconPosition="left" onClick={onEdit}>
 				<Icon name={IconName.Edit} className="h-6 w-6" />
-				Edit
+				编辑
 			</Button>
 		) : null}
 	</>
@@ -167,8 +167,8 @@ export const CatalogToolbar = ({
 						icon={view === ConnectorView.Card ? IconName.ViewList : IconName.ViewCard}
 						label={
 							view === ConnectorView.Card
-								? 'Switch to list view'
-								: 'Switch to card view'
+								? '切换到列表视图'
+								: '切换到卡片视图'
 						}
 						onClick={() =>
 							onViewChange(
@@ -188,8 +188,8 @@ export const CatalogToolbar = ({
 /** "AO-IL Pagination": the range text, pinned to the bottom of the page. */
 export const RangeFooter = ({ count }: { count: number }) => (
 	<p className="text-sm text-body" data-testid="range-footer">
-		<span className="font-semibold">1-{count}</span> out of{' '}
-		<span className="font-semibold">{count}</span>
+		<span className="font-semibold">1-{count}</span>，共{' '}
+		<span className="font-semibold">{count}</span> 项
 	</p>
 );
 
@@ -324,7 +324,7 @@ export const CatalogCardsSkeleton = ({ count = 3 }: { count?: number }) => (
 
 /** The whole Data page while it loads: the tree beside the toolbar and the cards. */
 export const DataWorkspaceSkeleton = () => (
-	<div className="flex h-full flex-1" role="status" aria-label="Loading data workspace">
+	<div className="flex h-full flex-1" role="status" aria-label="正在加载数据工作区">
 		<aside className="w-[248px] shrink-0 border-r border-divider bg-surface-default px-5 pt-12">
 			<SkeletonBlock className="mb-5 h-6 w-24" />
 			<div aria-hidden className="space-y-3">

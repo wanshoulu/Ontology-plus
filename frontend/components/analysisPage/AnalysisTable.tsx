@@ -33,16 +33,16 @@ export const AnalysisTable = ({
 	const columns: TableColumn<AnalysisItem>[] = [
 		{
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			width: 'w-64',
 			truncate: true,
 			cell: (item) => item.name,
 		},
 		{
 			key: 'description',
-			header: 'Description',
+			header: '描述',
 			truncate: true,
-			cell: (item) => (item.description.trim() !== '' ? item.description : 'None'),
+			cell: (item) => (item.description.trim() !== '' ? item.description : '无'),
 			title: (item) => item.description,
 		},
 		{
@@ -55,7 +55,7 @@ export const AnalysisTable = ({
 		},
 		{
 			key: 'createdBy',
-			header: 'Created By',
+			header: '创建者',
 			width: 'w-px',
 			nowrap: true,
 			cell: (item) => <OwnerLabel owner={findOwner(owners, item.createdBy)} inheritColor />,

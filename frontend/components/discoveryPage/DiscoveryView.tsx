@@ -71,9 +71,9 @@ import {
 } from './DiscoveryFiltersPanel';
 
 const SORT_OPTIONS: { key: DiscoverySortKey; label: string }[] = [
-	{ key: 'type', label: 'Type' },
-	{ key: 'name', label: 'Name' },
-	{ key: 'modified', label: 'Last Modified' },
+	{ key: 'type', label: '类型' },
+	{ key: 'name', label: '名称' },
+	{ key: 'modified', label: '最后修改时间' },
 ];
 
 /**
@@ -181,9 +181,9 @@ const DiscoveryResults = ({
 		return (
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
-				title="Search Is Unavailable"
+				title="搜索不可用"
 				description={error}
-				action={{ label: 'Try Again', onClick: onRetry }}
+				action={{ label: '重试', onClick: onRetry }}
 			/>
 		);
 	}
@@ -213,9 +213,9 @@ const DiscoveryResults = ({
 			message={
 				searched
 					? query.trim() === ''
-						? 'We’re sorry, we couldn’t find results matching these filters'
-						: `We’re sorry, we couldn’t find results for your search “${query}”`
-					: 'Search data objects, semantic objects, tags, your items, # and more...'
+						? '抱歉，未找到符合这些筛选条件的结果'
+						: `抱歉，未找到与您的搜索“${query}”相关的结果`
+					: '搜索数据对象、语义对象、标签、您的项目、# 等更多内容...'
 			}
 		/>
 	);
@@ -369,7 +369,7 @@ export const DiscoveryView = ({
 			.globalSearch(discoveryRequest(applied, selectedTab), abort)
 			.then((response) => {
 				if (abort.signal.aborted) return;
-				setListError(response.error ? (response.message ?? 'Request failed') : null);
+				setListError(response.error ? (response.message ?? '请求失败') : null);
 				setItems(globalSearchItemsFromResponse(response));
 				setAnsweredKey(searchKey);
 			});
@@ -520,10 +520,10 @@ export const DiscoveryView = ({
 	 * changed since without being applied.
 	 */
 	const handleCreateRule = async (draft: RuleTagDraft): Promise<string | null> => {
-		if (applied === null) return 'Run a search before saving a rule.';
-		if (applied.term === '') return 'Enter a search term to save a rule.';
+		if (applied === null) return '请先执行搜索，再保存规则。';
+		if (applied.term === '') return '请输入搜索词以保存规则。';
 		if (applied.filters.tags?.includes(UNTAGGED_TAG_FILTER) === true) {
-			return 'A search for untagged objects cannot be saved as a rule.';
+			return '对未打标对象的搜索无法保存为规则。';
 		}
 
 		const response = await rulesApi.create({
@@ -531,7 +531,7 @@ export const DiscoveryView = ({
 			name: draft.name,
 			tags: draft.tags,
 		});
-		if (response.error) return response.message ?? 'Failed to save the rule.';
+		if (response.error) return response.message ?? '保存规则失败。';
 		notifyRulesChanged();
 		setRuleCreated(true);
 		return null;
@@ -577,7 +577,7 @@ export const DiscoveryView = ({
 			<div className="flex min-h-0 min-w-0 flex-1">
 				<main className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface-system">
 					<div className="flex shrink-0 items-center justify-between gap-3 px-10 pt-10 pb-5">
-						<PageTitle icon={IconName.Discovery}>Discovery</PageTitle>
+						<PageTitle icon={IconName.Discovery}>发现</PageTitle>
 						{/* A rule tags whatever the current search matched, so it can
 							    only be offered once the search has matched something — and
 							    once the list in hand is the answer to the tab selected: during
@@ -591,11 +591,11 @@ export const DiscoveryView = ({
 								onSubmit={handleCreateRule}
 								disabledReason={
 									untaggedSearch
-										? 'A search for untagged objects cannot be saved as a rule'
+										? '对未打标对象的搜索无法保存为规则'
 										: applied?.term === ''
-											? 'Enter a search term to save a rule'
+											? '请输入搜索词以保存规则'
 											: taggableCount === 0
-												? 'These results cannot carry tags, so a rule cannot be saved from them'
+												? '这些结果无法携带标签，因此无法据此保存规则'
 												: undefined
 								}
 							/>
@@ -614,8 +614,8 @@ export const DiscoveryView = ({
 						<InputsSearch
 							value={query}
 							onChange={handleQueryChange}
-							placeholder="Search…"
-							aria-label="Search Auto Ontology"
+							placeholder="搜索…"
+							aria-label="搜索 Auto Ontology"
 							autoFocus
 							className="min-w-0 flex-1"
 						/>
@@ -649,7 +649,7 @@ export const DiscoveryView = ({
 									onClick={toggle}
 									aria-haspopup="dialog"
 									aria-expanded={open}
-									aria-label="Advanced Filters"
+									aria-label="高级筛选"
 									className="flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-divider bg-surface-default pr-[15px] pl-[7px] text-sm text-body transition-colors hover:border-action-selected hover:bg-action-light-hover hover:text-action-text"
 								>
 									<Icon
@@ -661,7 +661,7 @@ export const DiscoveryView = ({
 										className="h-6 w-6 shrink-0"
 										aria-hidden
 									/>
-									Advanced Filters
+									高级筛选
 								</button>
 							)}
 						>
@@ -693,7 +693,7 @@ export const DiscoveryView = ({
 									/>
 								) : countsFailed && !countsLoading ? (
 									<div className="flex items-center gap-2 px-2 pb-2 text-sm text-secondary">
-										<span>Result counts are unavailable.</span>
+										<span>结果计数不可用。</span>
 										<Button
 											theme={ButtonTheme.Minimal}
 											size={Size.SMALL}
@@ -703,7 +703,7 @@ export const DiscoveryView = ({
 												setCountsAttempt((value) => value + 1);
 											}}
 										>
-											Try Again
+											重试
 										</Button>
 									</div>
 								) : (
@@ -750,9 +750,9 @@ export const DiscoveryView = ({
 			</div>
 			<Toast
 				open={ruleCreated}
-				message="Rule successfully created!"
+				message="规则创建成功！"
 				variant={ToastVariant.Success}
-				action={{ label: 'View Rule', href: '/settings/rules' }}
+				action={{ label: '查看规则', href: '/settings/rules' }}
 				onClose={() => setRuleCreated(false)}
 			/>
 		</div>

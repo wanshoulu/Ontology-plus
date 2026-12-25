@@ -50,12 +50,12 @@ export const connectorIcon = (database: Database): IconName =>
 
 /** The connector's type as text, for assistive technology. */
 const connectorTypeLabel = (database: Database): string =>
-	database.dialect === ConnectionType.SNOWFLAKE ? 'Snowflake' : 'Database';
+	database.dialect === ConnectionType.SNOWFLAKE ? 'Snowflake' : '数据库';
 
 const CONNECTOR_SORT_OPTIONS: SortMenuOption<'name' | 'created' | 'pulled'>[] = [
-	{ key: 'name', label: 'Name' },
-	{ key: 'created', label: 'Created' },
-	{ key: 'pulled', label: 'Last Pulled' },
+	{ key: 'name', label: '名称' },
+	{ key: 'created', label: '创建时间' },
+	{ key: 'pulled', label: '上次拉取时间' },
 ];
 
 /** One connector: its icon and name, then owner, created and last-pulled. */
@@ -79,11 +79,11 @@ const ConnectorCard = ({ database, owners, disabled = false }: ConnectorCardProp
 				</div>
 			</div>
 			<div className="flex flex-col px-5 pb-5">
-				<CardRow label="Owner">
+				<CardRow label="负责人">
 					<OwnerLabel owner={findOwner(owners, database.owner_id)} inheritColor />
 				</CardRow>
-				<CardRow label="Created">{dateOrDash(database.created)}</CardRow>
-				<CardRow label="Last Pulled">{dateOrDash(database.pulled)}</CardRow>
+				<CardRow label="创建时间">{dateOrDash(database.created)}</CardRow>
+				<CardRow label="上次拉取时间">{dateOrDash(database.pulled)}</CardRow>
 			</div>
 		</Link>
 	);
@@ -115,7 +115,7 @@ const ConnectorEditCard = ({
 			<div className="flex flex-col px-5 pb-5">
 				<div className="flex items-center justify-between gap-3 py-0.5 text-sm">
 					<span className="min-w-[70px] shrink-0 whitespace-nowrap text-secondary">
-						Owner
+						负责人
 					</span>
 					<div className="w-56 min-w-0">
 						<OwnersSelect
@@ -130,8 +130,8 @@ const ConnectorEditCard = ({
 						/>
 					</div>
 				</div>
-				<CardRow label="Created">{dateOrDash(database.created)}</CardRow>
-				<CardRow label="Last Pulled">{dateOrDash(database.pulled)}</CardRow>
+				<CardRow label="创建时间">{dateOrDash(database.created)}</CardRow>
+				<CardRow label="上次拉取时间">{dateOrDash(database.pulled)}</CardRow>
 			</div>
 		</div>
 	);
@@ -142,7 +142,7 @@ const ConnectorList = ({ databases, owners, edit }: ConnectorListProps) => {
 	const columns: TableColumn<Database>[] = [
 		{
 			key: 'type',
-			header: 'Type',
+			header: '类型',
 			width: 'w-px',
 			nowrap: true,
 			cell: (database) => (
@@ -154,7 +154,7 @@ const ConnectorList = ({ databases, owners, edit }: ConnectorListProps) => {
 		},
 		{
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			cell: (database) =>
 				// While editing, navigating would unmount the cards and drop the drafts.
 				edit != null ? (
@@ -167,7 +167,7 @@ const ConnectorList = ({ databases, owners, edit }: ConnectorListProps) => {
 		},
 		{
 			key: 'owner',
-			header: 'Owner',
+			header: '负责人',
 			width: 'w-px',
 			nowrap: true,
 			cell: (database) =>
@@ -190,14 +190,14 @@ const ConnectorList = ({ databases, owners, edit }: ConnectorListProps) => {
 		},
 		{
 			key: 'created',
-			header: 'Created At',
+			header: '创建时间',
 			width: 'w-px',
 			nowrap: true,
 			cell: (database) => dateOrDash(database.created),
 		},
 		{
 			key: 'pulled',
-			header: 'Last Pulled',
+			header: '上次拉取时间',
 			width: 'w-px',
 			nowrap: true,
 			cell: (database) => dateOrDash(database.pulled),
@@ -256,7 +256,7 @@ export const DataConnectorCards = ({
 		for (const id of dirtyIds) {
 			const result = await onSaveDatabase(id, drafts[id]);
 			if (result.error) {
-				failure = result.message ?? 'Failed to save changes';
+				failure = result.message ?? '保存更改失败';
 				break;
 			}
 			done.push(id);
@@ -283,11 +283,11 @@ export const DataConnectorCards = ({
 	return (
 		<div className="flex min-h-full shrink-0 flex-col gap-5 bg-surface-system px-10 pt-8 pb-10">
 			<CatalogToolbar
-				title={{ icon: IconName.DataObjects, label: 'All Data' }}
+				title={{ icon: IconName.DataObjects, label: '所有数据' }}
 				query={query}
 				onQueryChange={setQuery}
-				searchPlaceholder="Search Data Models…"
-				searchLabel="Search data connectors"
+				searchPlaceholder="搜索数据模型…"
+				searchLabel="搜索数据连接器"
 				view={view}
 				onViewChange={setView}
 				sortControl={sortControl}

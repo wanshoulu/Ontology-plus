@@ -28,7 +28,7 @@ export const ChartKpiCard: FC<{ kpis: ChartKpi[]; title?: string; subtitle?: str
 	title,
 	subtitle,
 }) => (
-	<figure className="result-chart result-chart--kpi-only" aria-label={title ?? 'Result'}>
+	<figure className="result-chart result-chart--kpi-only" aria-label={title ?? '结果'}>
 		<KpiTiles kpis={kpis} />
 		{title && (
 			<figcaption className="result-chart-head">

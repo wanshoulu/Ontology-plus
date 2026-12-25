@@ -98,9 +98,9 @@ const TableTagsEditor = ({ tableId, tags, onChange, disabled }: TableTagsEditorP
 		// by then (a search can hide its table), which does not end the session.
 		const started = session();
 		const response = await tagsApi.create({ name });
-		if (response.error) return { error: response.message ?? 'Failed to create the tag.' };
+		if (response.error) return { error: response.message ?? '创建标签失败。' };
 		const tag = response.data;
-		if (tag == null) return { error: 'Failed to create the tag.' };
+		if (tag == null) return { error: '创建标签失败。' };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
 		await addTagToVocabulary(queryClient, chip);
 		// The tag exists either way; it is only put on the table in a session still open.
@@ -136,9 +136,9 @@ const TableTagsEditor = ({ tableId, tags, onChange, disabled }: TableTagsEditorP
 };
 
 const TABLE_SORT_OPTIONS: SortMenuOption<'name' | 'columns' | 'terms'>[] = [
-	{ key: 'name', label: 'Name' },
-	{ key: 'columns', label: 'Columns' },
-	{ key: 'terms', label: 'Terms' },
+	{ key: 'name', label: '名称' },
+	{ key: 'columns', label: '列数' },
+	{ key: 'terms', label: '术语数' },
 ];
 
 /** One table as a card: name, certification, tags and owner, then its columns and terms. */
@@ -158,7 +158,7 @@ const TableCard = ({ href, table, owners, blockNavigation = false }: TableCardPr
 				</span>
 				<CertificationBadge status={certificationOf(table)} iconOnly focusable={false} />
 				<span className="sr-only">
-					{table.description_certified === true ? 'Certified' : 'Not certified'}
+					{table.description_certified === true ? '已认证' : '未认证'}
 				</span>
 			</div>
 			<div className="flex flex-wrap items-center gap-3">
@@ -174,10 +174,10 @@ const TableCard = ({ href, table, owners, blockNavigation = false }: TableCardPr
 			</p>
 		) : null}
 		<div className="flex items-center gap-2">
-			<StatBox icon={IconName.Column} label="Columns">
+			<StatBox icon={IconName.Column} label="列数">
 				{table.columns_count ?? 0}
 			</StatBox>
-			<StatBox icon={IconName.Terms} label="Terms">
+			<StatBox icon={IconName.Terms} label="术语数">
 				{table.terms_count ?? 0}
 			</StatBox>
 		</div>
@@ -202,7 +202,7 @@ const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCa
 					</span>
 					<CertificationBadge status={certificationOf(table)} iconOnly decorative />
 					<span className="sr-only">
-						{table.description_certified === true ? 'Certified' : 'Not certified'}
+						{table.description_certified === true ? '已认证' : '未认证'}
 					</span>
 				</div>
 				<div className="flex flex-wrap items-center gap-3">
@@ -236,15 +236,15 @@ const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCa
 					readOnly={disabled}
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
-					placeholder="Add a description"
-					aria-label={`Description of ${table.name}`}
+					placeholder="添加描述"
+					aria-label={`${table.name} 的描述`}
 				/>
 			</div>
 			<div className="flex items-center gap-2">
-				<StatBox icon={IconName.Column} label="Columns">
+				<StatBox icon={IconName.Column} label="列数">
 					{table.columns_count ?? 0}
 				</StatBox>
-				<StatBox icon={IconName.Terms} label="Terms">
+				<StatBox icon={IconName.Terms} label="术语数">
 					{table.terms_count ?? 0}
 				</StatBox>
 			</div>
@@ -257,19 +257,19 @@ const TableList = ({ databaseId, schemaId, tables, owners, edit }: TableListProp
 	const columns: TableColumn<Table>[] = [
 		{
 			key: 'type',
-			header: 'Type',
+			header: '类型',
 			width: 'w-px',
 			cell: () => (
 				<>
 					<Icon name={IconName.Table} className="h-6 w-6" aria-hidden />
-					<span className="sr-only">Table</span>
+					<span className="sr-only">表</span>
 				</>
 			),
 		},
 		{
 			// The name is always shown in full.
 			key: 'name',
-			header: 'Name',
+			header: '名称',
 			width: 'w-px',
 			nowrap: true,
 			cell: (table) =>
@@ -282,14 +282,14 @@ const TableList = ({ databaseId, schemaId, tables, owners, edit }: TableListProp
 		{
 			// Tags take what the other columns leave, and give way with "…".
 			key: 'tags',
-			header: 'Tags',
+			header: '标签',
 			width: 'w-full',
 			className: 'max-w-0 whitespace-nowrap',
 			cell: (table) => <TagOverflow tags={(table.tags ?? []).map((tag) => tag.name)} />,
 		},
 		{
 			key: 'owner',
-			header: 'Owner',
+			header: '负责人',
 			width: 'w-px',
 			nowrap: true,
 			cell: (table) =>
@@ -313,20 +313,20 @@ const TableList = ({ databaseId, schemaId, tables, owners, edit }: TableListProp
 		},
 		{
 			key: 'certification',
-			header: 'Certification',
+			header: '认证',
 			width: 'w-px',
 			cell: (table) => (
 				<>
 					<CertificationBadge status={certificationOf(table)} iconOnly decorative />
 					<span className="sr-only">
-						{table.description_certified === true ? 'Certified' : 'Not certified'}
+						{table.description_certified === true ? '已认证' : '未认证'}
 					</span>
 				</>
 			),
 		},
 		{
 			key: 'columns',
-			header: 'Columns',
+			header: '列数',
 			width: 'w-px',
 			cell: (table) => table.columns_count ?? 0,
 		},
@@ -525,7 +525,7 @@ export const SchemaTables = ({
 		if (schemaTagsDraft != null && onSaveSchemaTags != null) {
 			const result = await onSaveSchemaTags(schema, schemaTagsDraft);
 			if (result.error) {
-				failure = result.message ?? 'Failed to save changes';
+				failure = result.message ?? '保存更改失败';
 			} else {
 				setSchemaTagsDraft(null);
 			}
@@ -535,7 +535,7 @@ export const SchemaTables = ({
 			if (table == null || onSaveTable == null) continue;
 			const result = await onSaveTable(table, drafts[id]);
 			if (result.error) {
-				failure = result.message ?? 'Failed to save changes';
+				failure = result.message ?? '保存更改失败';
 				const left = partialTableEdit(result);
 				if (left != null) partial[id] = left;
 				break;
@@ -568,8 +568,8 @@ export const SchemaTables = ({
 					}}
 					query={query}
 					onQueryChange={setQuery}
-					searchPlaceholder="Search Tables…"
-					searchLabel={`Search tables in ${schema.schema_name}`}
+					searchPlaceholder="搜索表…"
+					searchLabel={`在 ${schema.schema_name} 中搜索表`}
 					view={view}
 					onViewChange={setView}
 					sortControl={sortControl}
@@ -609,7 +609,7 @@ export const SchemaTables = ({
 					/>
 				) : null}
 				{loading ? (
-					<div role="status" aria-label="Loading tables">
+					<div role="status" aria-label="正在加载表">
 						<CatalogCardsSkeleton count={4} />
 					</div>
 				) : failed ? (
@@ -617,9 +617,9 @@ export const SchemaTables = ({
 						role="alert"
 						className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-body"
 					>
-						<p>Couldn&apos;t load tables.</p>
+						<p>无法加载表。</p>
 						<Button theme={ButtonTheme.Outline} onClick={retry}>
-							Retry
+							重试
 						</Button>
 					</div>
 				) : visible.length === 0 ? (

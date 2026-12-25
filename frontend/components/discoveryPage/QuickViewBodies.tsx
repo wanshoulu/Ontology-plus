@@ -48,7 +48,7 @@ const crumbOf = (item: GlobalSearchItem, type: string) =>
  * offers Retry) instead of passing for an empty result; a read that succeeds with nothing is null.
  */
 const failIfError = (res: { error?: unknown; message?: string }): void => {
-	if (res.error) throw new Error(res.message ?? 'Failed to read the catalog.');
+	if (res.error) throw new Error(res.message ?? '读取目录失败。');
 };
 const unwrap = <T,>(res: { error?: unknown; message?: string; data?: T }): T | null => {
 	failIfError(res);
@@ -75,12 +75,12 @@ const TAG_TYPE_ICON: Record<TagItemType, IconName> = {
 };
 
 const TAG_TYPE_LABEL: Record<TagItemType, string> = {
-	[TagItemType.Term]: 'Term',
-	[TagItemType.Schema]: 'Schema',
-	[TagItemType.Table]: 'Table',
-	[TagItemType.Column]: 'Column',
-	[TagItemType.ColumnAttribute]: 'Column Attribute',
-	[TagItemType.SqlAttribute]: 'SQL Attribute',
+	[TagItemType.Term]: '术语',
+	[TagItemType.Schema]: '模式',
+	[TagItemType.Table]: '表',
+	[TagItemType.Column]: '列',
+	[TagItemType.ColumnAttribute]: '列属性',
+	[TagItemType.SqlAttribute]: 'SQL 属性',
 };
 
 /** A Term's own page of data: owner, tags, entities, related terms, who made it and who changed it. */
@@ -103,12 +103,12 @@ export const TermBody = ({ item }: { item: GlobalSearchItem }) => {
 			{synonyms.length > 0 && (
 				<ChipsCard
 					icon={IconName.Alias}
-					title="Synonyms"
+					title="同义词"
 					chips={synonyms.map((synonym) => ({ id: synonym, name: synonym }))}
 				/>
 			)}
 			<OwnerCard
-				title="Term Owner"
+				title="术语负责人"
 				ownerId={detail?.owner_id}
 				owners={owners.data}
 				loading={loading || owners.isLoading}
@@ -117,7 +117,7 @@ export const TermBody = ({ item }: { item: GlobalSearchItem }) => {
 			<ChipsCard
 				loading={loading}
 				icon={IconName.BiElements}
-				title="Entities"
+				title="实体"
 				chips={(detail?.tables ?? []).map((table) => ({
 					id: table.id,
 					name: table.name,
@@ -129,7 +129,7 @@ export const TermBody = ({ item }: { item: GlobalSearchItem }) => {
 			<ChipsCard
 				loading={loading}
 				icon={IconName.Connection}
-				title="Related Terms"
+				title="相关术语"
 				chips={(detail?.related_terms ?? []).map((related) => ({
 					id: related.id,
 					name: related.name,
@@ -138,14 +138,14 @@ export const TermBody = ({ item }: { item: GlobalSearchItem }) => {
 			/>
 			<Activity
 				icon={IconName.User}
-				title="Created by"
+				title="创建者"
 				author={detail?.created_by_user}
 				date={detail?.created}
 				loading={loading}
 			/>
 			<Activity
 				icon={IconName.LastUsed}
-				title="Last Modified"
+				title="最后修改时间"
 				author={detail?.modified_by_user}
 				date={detail?.modified}
 				loading={loading}
@@ -187,7 +187,7 @@ export const AttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 				text={attribute?.description ?? item.description}
 				loading={loading && !item.description}
 			/>
-			<Card icon={IconName.SampleValues} title="Sample Values">
+			<Card icon={IconName.SampleValues} title="示例值">
 				{loading ? (
 					<CardSkeleton shape="chips" />
 				) : samples.length > 0 ? (
@@ -197,11 +197,11 @@ export const AttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 						))}
 					</div>
 				) : (
-					<p className="text-secondary">None</p>
+					<p className="text-secondary">无</p>
 				)}
 			</Card>
 			<OwnerCard
-				title="Term Owner"
+				title="术语负责人"
 				ownerId={parent.data?.owner_id}
 				owners={owners.data}
 				loading={parent.isLoading || owners.isLoading}
@@ -210,18 +210,18 @@ export const AttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 			<ChipsCard
 				loading={loading}
 				icon={IconName.BiElements}
-				title="Primary Column"
+				title="主列"
 				chips={attribute?.primary_column ? [columnChip(attribute.primary_column)] : []}
 			/>
 			<ChipsCard
 				loading={loading}
 				icon={IconName.BiElements}
-				title="Referenced Columns"
+				title="引用的列"
 				chips={(attribute?.referenced_columns ?? []).map(columnChip)}
 			/>
 			<Activity
 				icon={IconName.User}
-				title="Created by"
+				title="创建者"
 				author={attribute?.created_by_user}
 				date={attribute?.created}
 				loading={loading}
@@ -229,7 +229,7 @@ export const AttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 			/>
 			<Activity
 				icon={IconName.LastUsed}
-				title="Last Modified"
+				title="最后修改时间"
 				author={attribute?.modified_by_user}
 				date={attribute?.modified}
 				loading={loading}
@@ -260,7 +260,7 @@ export const SqlAttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 				loading={attribute.isLoading}
 			/>
 			<OwnerCard
-				title="Term Owner"
+				title="术语负责人"
 				ownerId={item.owner_id}
 				owners={owners.data}
 				loading={owners.isLoading}
@@ -270,7 +270,7 @@ export const SqlAttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 				<ChipsCard
 					loading={attribute.isLoading}
 					icon={IconName.Terms}
-					title="Related Terms"
+					title="相关术语"
 					chips={
 						detail == null
 							? []
@@ -286,14 +286,14 @@ export const SqlAttributeBody = ({ item }: { item: GlobalSearchItem }) => {
 			)}
 			<Activity
 				icon={IconName.User}
-				title="Created by"
+				title="创建者"
 				author={detail?.created_by_user}
 				date={detail?.created}
 				loading={attribute.isLoading}
 			/>
 			<Activity
 				icon={IconName.LastUsed}
-				title="Last Modified"
+				title="最后修改时间"
 				author={detail?.modified_by_user}
 				date={detail?.modified}
 				loading={attribute.isLoading}
@@ -357,19 +357,19 @@ export const AnalysisBody = ({ item }: { item: GlobalSearchItem }) => {
 		<>
 			<DescriptionCard text={item.description} />
 			<CodeCard
-				title={isPql ? 'PQL Code' : 'SQL Code'}
+				title={isPql ? 'PQL 代码' : 'SQL 代码'}
 				code={analysis.data?.code}
 				loading={analysis.isLoading}
 			/>
 			<OwnerCard
-				title="Analysis Owner"
+				title="分析负责人"
 				ownerId={analysis.data?.owner_id}
 				owners={owners.data}
 				loading={analysis.isLoading || owners.isLoading}
 			/>
 			<Activity
 				icon={IconName.User}
-				title="Created by"
+				title="创建者"
 				author={creator}
 				date={analysis.data?.created}
 				loading={analysis.isLoading || owners.isLoading}
@@ -425,8 +425,8 @@ export const TableBody = ({ item }: { item: GlobalSearchItem }) => {
 				loading={table.isLoading || owners.isLoading}
 				title={
 					item.table_type != null && item.table_type !== 'base table'
-						? 'View Owner'
-						: 'Table Owner'
+						? '视图负责人'
+						: '表负责人'
 				}
 				ownerId={detail?.owner_id}
 				owners={owners.data}
@@ -435,22 +435,22 @@ export const TableBody = ({ item }: { item: GlobalSearchItem }) => {
 			<InfoCard
 				loading={table.isLoading}
 				icon={IconName.Info}
-				title="Information"
+				title="信息"
 				rows={[
-					{ icon: tableInfo.icon, label: 'Type', value: tableInfo.title },
+					{ icon: tableInfo.icon, label: '类型', value: tableInfo.title },
 					{
 						icon: IconName.Schema,
-						label: 'Schema',
+						label: '模式',
 						value: detail?.schema_name ?? crumbOf(item, 'Schema')?.name ?? '—',
 					},
 					{
 						icon: IconName.Database,
-						label: 'Database',
+						label: '数据库',
 						value: detail?.database_name ?? databaseName ?? '—',
 					},
 					{
 						icon: IconName.Column,
-						label: 'Columns',
+						label: '列数',
 						value: detail?.columns_count ?? fields.length,
 					},
 				]}
@@ -458,16 +458,16 @@ export const TableBody = ({ item }: { item: GlobalSearchItem }) => {
 			<InfoCard
 				loading={table.isLoading || links.isLoading}
 				icon={IconName.Info}
-				title="Statistics"
+				title="统计"
 				rows={[
 					{
 						icon: IconName.Terms,
-						label: 'Terms',
+						label: '术语',
 						value: detail?.terms_count ?? links.data?.terms_total ?? terms.length,
 					},
 					{
 						icon: IconName.CodeBracket,
-						label: 'Queries',
+						label: '查询',
 						value: links.data?.queries.length ?? detail?.sql_count ?? 0,
 					},
 				]}
@@ -475,7 +475,7 @@ export const TableBody = ({ item }: { item: GlobalSearchItem }) => {
 			<ChipsCard
 				loading={links.isLoading}
 				icon={IconName.Terms}
-				title="Related Terms"
+				title="相关术语"
 				chips={terms.map((term) => ({
 					id: term.id,
 					name: term.name,
@@ -485,8 +485,8 @@ export const TableBody = ({ item }: { item: GlobalSearchItem }) => {
 			<FieldsCard
 				title={
 					columns.isLoading
-						? 'Fields'
-						: `Fields (${detail?.columns_count ?? fields.length})`
+						? '字段'
+						: `字段 (${detail?.columns_count ?? fields.length})`
 				}
 				loading={columns.isLoading}
 				rows={fields}
@@ -547,14 +547,14 @@ export const ColumnBody = ({ item }: { item: GlobalSearchItem }) => {
 			<ChipsCard
 				loading={column.isLoading}
 				icon={IconName.SampleValues}
-				title="Sample Values"
+				title="示例值"
 				chips={(detail?.sample_values ?? []).map((value) => ({
 					id: value,
 					name: value,
 				}))}
 			/>
 			<OwnerCard
-				title="Table Owner"
+				title="表负责人"
 				ownerId={table.data?.owner_id}
 				owners={owners.data}
 				loading={table.isLoading || owners.isLoading}
@@ -563,26 +563,26 @@ export const ColumnBody = ({ item }: { item: GlobalSearchItem }) => {
 			<InfoCard
 				loading={column.isLoading}
 				icon={IconName.Info}
-				title="Information"
+				title="信息"
 				rows={[
 					{
 						icon: IconName.Column,
-						label: 'Column',
+						label: '列',
 						value: detail?.column_name ?? item.name ?? '—',
 					},
 					{
 						icon: IconName.Info,
-						label: 'Data Type',
+						label: '数据类型',
 						value: detail?.data_type?.trim() ? detail.data_type : '—',
 					},
 					{
 						icon: IconName.Table,
-						label: 'Table',
+						label: '表',
 						value: detail?.table_name ?? crumbOf(item, 'Table')?.name ?? '—',
 					},
 					{
 						icon: IconName.Description,
-						label: 'Position',
+						label: '位置',
 						value: detail?.ordinal_position ?? '—',
 					},
 				]}
@@ -590,16 +590,16 @@ export const ColumnBody = ({ item }: { item: GlobalSearchItem }) => {
 			<InfoCard
 				loading={links.isLoading}
 				icon={IconName.CodeBracket}
-				title="Popularity"
+				title="热度"
 				rows={[
 					{
 						icon: IconName.CodeBracket,
-						label: 'Queries',
+						label: '查询',
 						value: links.data?.sql_queries.length ?? 0,
 					},
 					{
 						icon: IconName.Link,
-						label: 'Referenced By',
+						label: '被引用次数',
 						value: links.data?.referencing_columns.length ?? 0,
 					},
 				]}
@@ -608,7 +608,7 @@ export const ColumnBody = ({ item }: { item: GlobalSearchItem }) => {
 				<ChipsCard
 					loading={links.isLoading}
 					icon={IconName.Attributes}
-					title="Related Attributes"
+					title="相关属性"
 					chips={
 						attribute == null
 							? []
@@ -649,14 +649,14 @@ export const TagBody = ({ item }: { item: GlobalSearchItem }) => {
 		<>
 			<Activity
 				icon={IconName.User}
-				title="Created by"
+				title="创建者"
 				author={detail?.created_by_user}
 				date={detail?.created}
 				loading={tag.isLoading}
 			/>
 			<Activity
 				icon={IconName.LastUsed}
-				title="Last Modified"
+				title="最后修改时间"
 				author={detail?.modified_by_user}
 				date={detail?.modified === detail?.created ? undefined : detail?.modified}
 				loading={tag.isLoading}
@@ -664,10 +664,10 @@ export const TagBody = ({ item }: { item: GlobalSearchItem }) => {
 			<FieldsCard
 				title={
 					targets.isLoading
-						? 'Fields'
+						? '字段'
 						: targetTotal > fields.length
-							? `Fields (${fields.length} of ${targetTotal})`
-							: `Fields (${fields.length})`
+							? `字段 (${fields.length} / ${targetTotal})`
+							: `字段 (${fields.length})`
 				}
 				rows={fields}
 				showTags={false}
@@ -697,26 +697,26 @@ export const DatabaseBody = ({ item }: { item: GlobalSearchItem }) => {
 				loading={database.isLoading && !item.description}
 			/>
 			<OwnerCard
-				title="Database Owner"
+				title="数据库负责人"
 				ownerId={detail?.owner_id}
 				owners={owners.data}
 				loading={database.isLoading || owners.isLoading}
 			/>
 			<ValueCard
 				icon={IconName.Schema}
-				title="Schemas"
+				title="模式数"
 				value={detail?.num_of_schemas}
 				loading={database.isLoading}
 			/>
 			<DateCard
 				icon={IconName.Date}
-				title="Created At"
+				title="创建时间"
 				date={detail?.created}
 				loading={database.isLoading}
 			/>
 			<DateCard
 				icon={IconName.Refresh}
-				title="Last Pulled"
+				title="上次拉取时间"
 				date={detail?.pulled}
 				loading={database.isLoading}
 			/>
@@ -747,7 +747,7 @@ export const SchemaBody = ({ item }: { item: GlobalSearchItem }) => {
 				loading={schema.isLoading && !item.description}
 			/>
 			<OwnerCard
-				title="Schema Owner"
+				title="模式负责人"
 				ownerId={detail?.owner_id}
 				owners={owners.data}
 				loading={schema.isLoading || owners.isLoading}
@@ -756,14 +756,14 @@ export const SchemaBody = ({ item }: { item: GlobalSearchItem }) => {
 			{(schema.isLoading || detail != null) && (
 				<ValueCard
 					icon={IconName.Table}
-					title="Tables"
+					title="表数"
 					value={detail?.tables_count}
 					loading={schema.isLoading}
 				/>
 			)}
 			<DateCard
 				icon={IconName.Date}
-				title="Added"
+				title="添加时间"
 				date={detail?.created}
 				loading={schema.isLoading}
 			/>

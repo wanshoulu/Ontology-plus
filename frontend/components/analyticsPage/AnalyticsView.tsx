@@ -30,7 +30,7 @@ import type { ConversationAnalytics } from '@/types/analytics';
 import type { SortDirection, SortMenuOption } from '@/types/sortMenu';
 import type { TableColumn } from '@/types/table';
 
-const CSV_HEADERS = ['Timestamp', 'User', 'Source', 'Question', 'Reasoning', 'SQL'];
+const CSV_HEADERS = ['时间戳', '用户', '来源', '问题', '推理', 'SQL'];
 
 const downloadRows = (analytics: ConversationAnalytics[]) => {
 	const csv = toCsv(
@@ -54,7 +54,7 @@ const downloadRows = (analytics: ConversationAnalytics[]) => {
 const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	{
 		key: 'question_timestamp',
-		header: 'Timestamp',
+		header: '时间戳',
 		width: 'w-44',
 		nowrap: true,
 		className: 'text-body',
@@ -62,7 +62,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'user',
-		header: 'User',
+		header: '用户',
 		width: 'w-56',
 		nowrap: true,
 		truncate: true,
@@ -80,7 +80,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'source',
-		header: 'Source',
+		header: '来源',
 		width: 'w-40',
 		nowrap: true,
 		truncate: true,
@@ -90,7 +90,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'question',
-		header: 'Question',
+		header: '问题',
 		truncate: true,
 		className: 'text-body',
 		cell: (row) => row.question,
@@ -98,7 +98,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'response',
-		header: 'Reasoning',
+		header: '推理',
 		truncate: true,
 		className: 'text-body',
 		cell: (row) => row.response,
@@ -116,10 +116,10 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 type SortKey = 'timestamp' | 'user' | 'source' | 'question';
 
 const SORT_OPTIONS: SortMenuOption<SortKey>[] = [
-	{ key: 'timestamp', label: 'Timestamp' },
-	{ key: 'user', label: 'User' },
-	{ key: 'source', label: 'Source' },
-	{ key: 'question', label: 'Question' },
+	{ key: 'timestamp', label: '时间戳' },
+	{ key: 'user', label: '用户' },
+	{ key: 'source', label: '来源' },
+	{ key: 'question', label: '问题' },
 ];
 
 const userLabel = (row: ConversationAnalytics): string => row.user.name || row.user.email;
@@ -164,7 +164,7 @@ export const AnalyticsView = () => {
 			const res = await analyticsApi.list();
 			if (cancelled) return;
 			if (res.error) {
-				setError(res.message ?? 'Failed to load analytics');
+				setError(res.message ?? '加载统计数据失败');
 			} else {
 				setError(null);
 				setRows(res.data ?? []);
@@ -223,10 +223,10 @@ export const AnalyticsView = () => {
 				.sort((left, right) => left.localeCompare(right))
 				.map((value) => ({ value, label: value }));
 		return [
-			{ key: 'users', label: 'User', options: userOptions },
+			{ key: 'users', label: '用户', options: userOptions },
 			{
 				key: 'sources',
-				label: 'Source',
+				label: '来源',
 				options: unique(rows.map((row) => row.source ?? '')),
 			},
 		];
@@ -247,14 +247,14 @@ export const AnalyticsView = () => {
 					className={`sticky top-0 z-10 shrink-0 border-b bg-surface-system px-10 pt-10 ${scrolled ? 'border-divider' : 'border-transparent'}`}
 				>
 					<PageTitle icon={IconName.ChartLine} className="mb-5">
-						Analytics
+						统计
 					</PageTitle>
 					<div className="mb-5 flex items-center gap-2">
 						<InputsSearch
 							value={searchQuery}
 							onChange={setSearchQuery}
-							placeholder="Search Analytics…"
-							aria-label="Search analytics"
+							placeholder="搜索统计…"
+							aria-label="搜索统计"
 							className="min-w-0 flex-1"
 						/>
 						<div className="flex shrink-0 items-center gap-2">
@@ -280,7 +280,7 @@ export const AnalyticsView = () => {
 								type="button"
 								onClick={() => setCardView((current) => !current)}
 								aria-label={
-									cardView ? 'Switch to table view' : 'Switch to card view'
+									cardView ? '切换到表格视图' : '切换到卡片视图'
 								}
 								className={`inline-flex items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
 							>
@@ -297,7 +297,7 @@ export const AnalyticsView = () => {
 								onClick={() => downloadRows(visibleRows)}
 							>
 								<Icon name={IconName.Download} className="h-6 w-6" />
-								Download
+								下载
 							</Button>
 						</div>
 					</div>
@@ -311,7 +311,7 @@ export const AnalyticsView = () => {
 				{loading && (
 					// The toolbar above only appears once there are rows, so the title, search row and
 					// table are all drawn here, in the places they will land.
-					<div role="status" aria-label="Loading analytics" className="pt-10">
+					<div role="status" aria-label="正在加载统计" className="pt-10">
 						<div aria-hidden className="mb-5 flex h-9 items-center gap-3">
 							<SkeletonBlock
 								onPage
@@ -344,8 +344,8 @@ export const AnalyticsView = () => {
 				{!loading && error == null && total === 0 && (
 					<EmptyState
 						icon={IconName.ChartLine}
-						title="No Analytics Recorded Yet"
-						description="Analytics are captured automatically when you send messages in a conversation."
+						title="暂无统计记录"
+						description="在会话中发送消息时，系统会自动记录统计数据。"
 					/>
 				)}
 
@@ -353,7 +353,7 @@ export const AnalyticsView = () => {
 					error == null &&
 					total > 0 &&
 					visibleRows.length === 0 &&
-					filtering && <NoResults message="No Analytics Match The Search Or Filters" />}
+					filtering && <NoResults message="没有符合搜索或筛选条件的统计" />}
 
 				{!loading && error == null && pageRows.length > 0 && cardView && (
 					<ul className="flex flex-col gap-4 pt-1">
@@ -376,7 +376,7 @@ export const AnalyticsView = () => {
 			<Toast
 				open={error !== null}
 				message={error ?? ''}
-				title="Couldn't load analytics"
+				title="无法加载统计"
 				variant={ToastVariant.Error}
 				onClose={() => setError(null)}
 			/>

@@ -18,7 +18,7 @@ export const SemanticNotReady = () => (
 				<Icon name={IconName.NvidiaLogo} className="h-6 w-6 text-action-text" />
 			</div>
 		}
-		title="Semantic Layer Not Ready"
-		description="The semantic layer hasn't been created yet, so I can't answer questions."
+		title="语义层尚未就绪"
+		description="语义层尚未创建，因此我无法回答问题。"
 	/>
 );

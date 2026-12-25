@@ -52,8 +52,8 @@ type AnalysisMode = 'sql' | 'pql';
 type AnalysisSortKey = 'name' | 'created_by';
 
 const SORT_OPTIONS: { key: AnalysisSortKey; label: string }[] = [
-	{ key: 'name', label: 'Name' },
-	{ key: 'created_by', label: 'Created By' },
+	{ key: 'name', label: '名称' },
+	{ key: 'created_by', label: '创建者' },
 ];
 
 type AuditFields = {
@@ -71,9 +71,9 @@ const auditOf = (a: AuditFields) => ({
 // The server words a duplicate for a log; the footer says it plainly.
 const friendlyFailure = (message: string | null, mode: AnalysisMode): string | null => {
 	if (message == null) return null;
-	if (/already uses name/i.test(message)) return 'Name Already Exists';
+	if (/already uses name/i.test(message)) return '名称已存在';
 	if (/already used by/i.test(message))
-		return `${MODE_LABEL[mode]} code is already saved as analysis`;
+		return `${MODE_LABEL[mode]} 代码已保存为分析`;
 	return message;
 };
 
@@ -156,7 +156,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			};
 			if (isPql) {
 				const res = await pqlAnalyses.list(params);
-				if (res.error) return { error: res.message ?? 'Failed to load PQL analyses' };
+				if (res.error) return { error: res.message ?? '加载 PQL 分析失败' };
 				return {
 					items: (res.data ?? []).map((a) => ({
 						id: a.id,
@@ -169,7 +169,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				};
 			}
 			const res = await analyses.list(params);
-			if (res.error) return { error: res.message ?? 'Failed to load custom analyses' };
+			if (res.error) return { error: res.message ?? '加载自定义分析失败' };
 			return {
 				items: (res.data ?? []).map((a) => ({
 					id: a.id,
@@ -267,7 +267,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			: await analyses.delete(deletingItem.id);
 		setDeleting(false);
 		if (res.error) {
-			setDeleteError(res.message ?? `Failed to delete ${MODE_LABEL[mode]} analysis`);
+			setDeleteError(res.message ?? `删除 ${MODE_LABEL[mode]} 分析失败`);
 			return;
 		}
 		// Not a client-side filter: the next page is read from the count of
@@ -304,7 +304,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			setSqlValidation({
 				code,
 				valid: false,
-				message: { label: 'SQL Invalid:', text: res.message || undefined },
+				message: { label: 'SQL 无效：', text: res.message || undefined },
 			});
 			return;
 		}
@@ -312,7 +312,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 		setSqlValidation({
 			code,
 			valid,
-			message: valid ? 'SQL Is Valid' : { label: 'SQL Invalid' },
+			message: valid ? 'SQL 有效' : { label: 'SQL 无效' },
 		});
 	};
 
@@ -374,8 +374,8 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			setSubmitError(
 				failure ??
 					(editingId !== null
-						? `Failed to update ${MODE_LABEL[mode]} analysis`
-						: `Failed to create ${MODE_LABEL[mode]} analysis`),
+						? `更新 ${MODE_LABEL[mode]} 分析失败`
+						: `创建 ${MODE_LABEL[mode]} 分析失败`),
 			);
 			return;
 		}
@@ -392,7 +392,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			setItems((prev) => prev.map((a) => (a.id === editingId ? saved : a)));
 		}
 		if (editingId === null)
-			setCreatedToast(`${MODE_LABEL[mode]} analysis created successfully`);
+			setCreatedToast(`${MODE_LABEL[mode]} 分析创建成功`);
 		setModalOpen(false);
 	};
 
@@ -406,20 +406,20 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				error={items.length > 0 ? error : null}
 			>
 				<PageTitle icon={IconName.Analyses} className="mb-5">
-					Analyses
+					分析
 				</PageTitle>
 				<div className="mb-5 flex items-center gap-2">
 					<InputsSearch
 						value={searchQuery}
 						onChange={setSearchQuery}
-						placeholder={`Search ${MODE_LABEL[mode]} Analyses…`}
-						aria-label={`Search ${MODE_LABEL[mode]} analyses`}
+						placeholder={`搜索 ${MODE_LABEL[mode]} 分析…`}
+						aria-label={`搜索 ${MODE_LABEL[mode]} 分析`}
 						className="min-w-0 flex-1"
 					/>
 					<div className="flex shrink-0 items-center gap-2">
 						<FilterMenu
 							groups={[
-								{ key: 'creatorIds', label: 'Created By', options: creatorOptions },
+								{ key: 'creatorIds', label: '创建者', options: creatorOptions },
 							]}
 							selected={{ creatorIds: creatorFilter }}
 							onChange={(_, values) => setCreatorFilter(values)}
@@ -439,7 +439,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 							type="button"
 							onClick={() => setViewMode(viewMode === 'card' ? 'table' : 'card')}
 							aria-label={
-								viewMode === 'card' ? 'Switch to table view' : 'Switch to card view'
+								viewMode === 'card' ? '切换到表格视图' : '切换到卡片视图'
 							}
 							className={`inline-flex items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
 						>
@@ -458,7 +458,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 								shadow
 							>
 								<Icon name={IconName.Analyses} className="h-6 w-6" />
-								Create New SQL Analysis
+								新建 SQL 分析
 							</Button>
 						)}
 					</div>
@@ -467,7 +467,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				{customAnalysisEnabled && pqlAnalysisEnabled && (
 					<Tabs
 						className="mb-6 border-b-4 border-divider [&_[role=tab]]:-mb-1"
-						aria-label="Analysis type"
+						aria-label="分析类型"
 						selected={mode}
 						onSelect={setMode}
 						tabs={[
@@ -488,14 +488,14 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				{loading && (
 					<AnalysisLoadingSkeleton
 						view={viewMode}
-						label={`Loading ${MODE_LABEL[mode]} analyses`}
+						label={`正在加载 ${MODE_LABEL[mode]} 分析`}
 					/>
 				)}
 
 				{!loading && error != null && items.length === 0 && (
 					<div className="mx-auto max-w-lg rounded-2xl border border-error-bg bg-surface-default/90 px-8 py-10 text-center shadow-xl shadow-error-bg dark:border-error-bg dark:shadow-none">
 						<h2 className="text-xl font-semibold text-error-text">
-							Couldn&apos;t load {MODE_LABEL[mode]} analyses
+							无法加载 {MODE_LABEL[mode]} 分析
 						</h2>
 						<pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-error-bg bg-error-bg p-3 text-left text-xs text-error-text dark:border-error-bg dark:bg-error-bg">
 							{error}
@@ -510,7 +510,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 								type="button"
 								onClick={reload}
 							>
-								Retry
+								重试
 							</Button>
 						</div>
 					</div>
@@ -523,25 +523,25 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 								className="flex-1"
 								message={
 									debouncedSearchQuery
-										? `'${debouncedSearchQuery}' Analysis Not Found`
-										: 'No Analyses Match The Filters'
+										? `未找到与'${debouncedSearchQuery}'相关的分析`
+										: '没有符合筛选条件的分析'
 								}
 							/>
 						) : (
 							<AnalysisEmptyState
 								title={
 									isPql
-										? 'No PQL Analyses Added Yet'
-										: 'No SQL Analyses Created Yet'
+										? '尚未添加 PQL 分析'
+										: '尚未创建 SQL 分析'
 								}
 								// PQL analyses are not made from here, so its tab offers neither text nor button.
 								description={
 									isPql
 										? undefined
-										: 'Save a verified SQL query to reuse when answering questions about your data.'
+										: '保存已验证的 SQL 查询，便于在回答数据相关问题时复用。'
 								}
 								onCreate={isPql ? undefined : openCreateModal}
-								createLabel="Create New SQL Analysis"
+								createLabel="新建 SQL 分析"
 							/>
 						)}
 					</div>
@@ -587,7 +587,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 										<div className="flex shrink-0 items-center gap-3">
 											<span className="flex items-center gap-2">
 												<span className="text-sm text-secondary">
-													Created by
+													创建者
 												</span>
 												<OwnerLabel owner={creator} />
 											</span>
@@ -608,7 +608,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 											/>
 										) : (
 											<p className="text-sm text-secondary">
-												No Description Added
+												暂无描述
 											</p>
 										)}
 									</div>
@@ -616,7 +616,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 										<SqlCodeCard
 											code={a.code}
 											displayCode={isPql ? a.code : formatSql(a.code)}
-											title={`${MODE_LABEL[mode]} Code`}
+											title={`${MODE_LABEL[mode]} 代码`}
 											className="mt-4"
 										/>
 									)}
@@ -632,10 +632,10 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				onClose={handleClose}
 				title={
 					isEditing
-						? `Edit ${MODE_LABEL[mode]} Analysis`
-						: `Create New ${MODE_LABEL[mode]} Analysis`
+						? `编辑 ${MODE_LABEL[mode]} 分析`
+						: `新建 ${MODE_LABEL[mode]} 分析`
 				}
-				submitLabel={submitting ? 'Saving…' : 'Save'}
+				submitLabel={submitting ? '保存中…' : '保存'}
 				onSubmit={handleSubmit}
 				canSubmit={canSubmit}
 				error={submitError ?? (sqlValidated ? null : currentValidation?.message)}
@@ -644,7 +644,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					isPql
 						? undefined
 						: {
-								label: validating ? 'Validating…' : 'Validate SQL',
+								label: validating ? '验证中…' : '验证 SQL',
 								onClick: handleValidateSql,
 								disabled: trimmedCode.length === 0 || validating || submitting,
 							}
@@ -652,7 +652,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			>
 				<div>
 					<label className={FIELD_LABEL_CLASSNAME}>
-						Name
+						名称
 						<span aria-hidden className="ml-0.5 text-error-text">
 							*
 						</span>
@@ -661,13 +661,13 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 						type="text"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder={`${MODE_LABEL[mode]} Analysis Name`}
+						placeholder={`${MODE_LABEL[mode]} 分析名称`}
 					/>
 				</div>
 
 				<div>
 					<label className={FIELD_LABEL_CLASSNAME}>
-						Description
+						描述
 						{isPql && (
 							<span aria-hidden className="ml-0.5 text-error-text">
 								*
@@ -677,7 +677,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					<Textarea
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
-						placeholder="Add Short Description"
+						placeholder="添加简短描述"
 						rows={3}
 					/>
 				</div>
@@ -686,7 +686,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					<SqlCodeEditor
 						value={code}
 						onChange={handleCodeChange}
-						title={`${MODE_LABEL[mode]} Code`}
+						title={`${MODE_LABEL[mode]} 代码`}
 						placeholder={isPql ? 'PREDICT ...' : 'SELECT ...'}
 					/>
 				</div>
@@ -703,12 +703,11 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				open={deletingItem !== null}
 				onCancel={handleDeleteClose}
 				onConfirm={handleDeleteConfirm}
-				title={`Delete ${MODE_LABEL[mode]} Analysis`}
+				title={`删除 ${MODE_LABEL[mode]} 分析`}
 				message={
 					<>
-						Are you sure you want to delete{' '}
-						<strong>&apos;{deletingItem?.name}&apos;</strong>? This action cannot be
-						undone.
+						确定要删除{' '}
+						<strong>&apos;{deletingItem?.name}&apos;</strong> 吗？此操作无法撤销。
 					</>
 				}
 				confirming={deleting}

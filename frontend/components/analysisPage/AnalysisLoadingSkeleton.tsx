@@ -100,7 +100,7 @@ export const AnalysisLoadingSkeleton = ({
 export const AnalysisPageSkeleton = () => (
 	<div
 		role="status"
-		aria-label="Loading analyses"
+		aria-label="正在加载分析"
 		className="flex h-full w-full flex-col bg-surface-system px-10 pt-10 pb-6"
 	>
 		<div aria-hidden className="mb-5 flex h-9 items-center gap-3">
@@ -124,6 +124,6 @@ export const AnalysisPageSkeleton = () => (
 				className="h-9 w-[104px] shrink-0"
 			/>
 		</div>
-		<AnalysisLoadingSkeleton view="card" label="Loading analyses" />
+		<AnalysisLoadingSkeleton view="card" label="正在加载分析" />
 	</div>
 );
