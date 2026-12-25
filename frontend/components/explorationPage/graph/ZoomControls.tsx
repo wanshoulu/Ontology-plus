@@ -65,20 +65,20 @@ export const ZoomControls = ({ controller }: ZoomControlsProps) => {
 	return (
 		<div className="flex items-center gap-2">
 			<div className={`${panelClass} gap-1 px-2`}>
-				<button type="button" onClick={zoomOut} aria-label="Zoom out" className={stepClass}>
+				<button type="button" onClick={zoomOut} aria-label="缩小" className={stepClass}>
 					<span className="h-px w-[13px] rounded-[1px] bg-current" aria-hidden />
 				</button>
 				<span className="w-8 text-center text-xs">{Math.round(zoom * 100)}%</span>
-				<button type="button" onClick={zoomIn} aria-label="Zoom in" className={stepClass}>
+				<button type="button" onClick={zoomIn} aria-label="放大" className={stepClass}>
 					<span className="h-px w-[13px] rounded-[1px] bg-current" aria-hidden />
 					<span className="absolute h-[13px] w-px rounded-[1px] bg-current" aria-hidden />
 				</button>
 			</div>
-			<Hint text="Reset View to Initial Position">
+			<Hint text="重置视图到初始位置">
 				<button
 					type="button"
 					onClick={resetView}
-					aria-label="Reset View to Initial Position"
+					aria-label="重置视图到初始位置"
 					className={`${panelClass} w-10 border border-transparent transition-colors hover:border-action-selected hover:bg-action-light-hover hover:text-action-text`}
 				>
 					{/* Zoomed out there is more to take in, so the icon says "maximize"; zoomed in, "minimize". */}

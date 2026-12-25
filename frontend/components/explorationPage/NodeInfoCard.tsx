@@ -45,12 +45,12 @@ const StatBox = ({ icon, label, value, onOpen }: NodeInfoStat) => (
 	<div className="flex min-w-0 flex-1 items-center justify-between rounded-lg border border-divider p-2 text-xs text-body">
 		<span className="flex min-w-0 items-center gap-0.5">
 			<Icon name={icon} className="h-6 w-6 shrink-0" aria-hidden />
-			<span className="truncate">{label}:</span>
+			<span className="truncate">{label}：</span>
 			<span className="ml-0.5 truncate">{value}</span>
 		</span>
 		{onOpen == null ? null : typeof value === 'string' || value > 0 ? (
 			<Tooltip
-				slotContent={`View ${label}`}
+				slotContent={`查看${label}`}
 				side="bottom"
 				align="end"
 				className={TOOLTIP_CLASS}
@@ -61,7 +61,7 @@ const StatBox = ({ icon, label, value, onOpen }: NodeInfoStat) => (
 					iconOnly
 					type="button"
 					onClick={onOpen}
-					aria-label={`View ${label}`}
+					aria-label={`查看${label}`}
 				>
 					<Icon name={IconName.GoToLink} className="h-6 w-6" aria-hidden />
 				</Button>
@@ -74,7 +74,7 @@ const StatBox = ({ icon, label, value, onOpen }: NodeInfoStat) => (
 				iconOnly
 				type="button"
 				disabled
-				aria-label={`View ${label}`}
+				aria-label={`查看${label}`}
 			>
 				<Icon name={IconName.GoToLink} className="h-6 w-6" aria-hidden />
 			</Button>
@@ -102,14 +102,14 @@ export const NodeInfoCard = ({
 	return (
 		<section className="absolute bottom-4 left-4 z-20 flex w-[720px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-lg bg-surface-default dark:bg-surface-system shadow-menu">
 			<header className="flex items-center justify-between bg-surface-header py-1 pl-3 pr-2">
-				<p className="text-xs font-semibold text-body">Showing info on this {heading}</p>
+				<p className="text-xs font-semibold text-body">显示此{heading}的信息</p>
 				<Button
 					theme={ButtonTheme.IconNeutral}
 					size={Size.SMALL}
 					iconOnly
 					type="button"
 					onClick={() => setCollapsed((value) => !value)}
-					aria-label={collapsed ? 'Expand details' : 'Collapse details'}
+					aria-label={collapsed ? '展开详情' : '收起详情'}
 					aria-expanded={!collapsed}
 				>
 					<Icon
@@ -142,7 +142,7 @@ export const NodeInfoCard = ({
 							</div>
 							<div className="pl-1 text-xs text-body">
 								<Text as="p" text={description ?? ''}>
-									{description || 'No description'}
+									{description || '暂无描述'}
 								</Text>
 							</div>
 							{extra != null && (

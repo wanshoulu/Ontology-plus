@@ -101,9 +101,9 @@ const Row = ({
 };
 
 const SEMANTIC_KIND_ROWS: { kind: NodeType; icon: IconName; label: string }[] = [
-	{ kind: 'term', icon: IconName.Terms, label: 'Terms' },
-	{ kind: 'columnAttribute', icon: IconName.Attributes, label: 'Column Attributes' },
-	{ kind: 'sqlAttribute', icon: IconName.SystemMetric, label: 'SQL Attributes' },
+	{ kind: 'term', icon: IconName.Terms, label: '术语' },
+	{ kind: 'columnAttribute', icon: IconName.Attributes, label: '列属性' },
+	{ kind: 'sqlAttribute', icon: IconName.SystemMetric, label: 'SQL 属性' },
 ];
 
 /** A filter row: label on the left, the app's "All / Filtered" pill on the right, its options in a dropdown below. */
@@ -171,10 +171,10 @@ const SettingSelect = ({
 };
 
 const DATA_KIND_ROWS: { kind: NodeType; icon: IconName; label: string }[] = [
-	{ kind: 'table', icon: IconName.Table, label: 'Tables' },
-	{ kind: 'view', icon: IconName.View, label: 'Views' },
-	{ kind: 'materializedView', icon: IconName.MaterializedView, label: 'Materialized Views' },
-	{ kind: 'column', icon: IconName.Column, label: 'Columns' },
+	{ kind: 'table', icon: IconName.Table, label: '表' },
+	{ kind: 'view', icon: IconName.View, label: '视图' },
+	{ kind: 'materializedView', icon: IconName.MaterializedView, label: '物化视图' },
+	{ kind: 'column', icon: IconName.Column, label: '列' },
 ];
 
 /**
@@ -250,7 +250,7 @@ export const ExplorationSettings = ({
 			onClick={onReset}
 			className="cursor-pointer text-link hover:text-[var(--color-link-hover)]"
 		>
-			Reset
+			重置
 		</button>
 	);
 
@@ -267,16 +267,16 @@ export const ExplorationSettings = ({
 					className="flex h-10 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-surface-default pl-[7px] pr-[15px] text-sm text-body shadow-menu transition-colors hover:border-action-selected hover:bg-action-light-hover hover:text-action-text"
 				>
 					<Icon name={IconName.Settings} className="h-6 w-6 shrink-0" aria-hidden />
-					Settings
+					设置
 				</button>
 			)}
 		>
 			{() => (
 				<div className="flex flex-col">
-					<SectionLabel action={resetButton}>Filter by</SectionLabel>
+					<SectionLabel action={resetButton}>筛选条件</SectionLabel>
 					<SettingSelect
 						icon={IconName.Database}
-						label={isDataLayer ? 'Databases' : 'Data'}
+						label={isDataLayer ? '数据库' : '数据'}
 						isOpen={expanded === 'database'}
 						onToggle={() => setExpanded(expanded === 'database' ? null : 'database')}
 						options={databases.map((db) => ({
@@ -292,14 +292,14 @@ export const ExplorationSettings = ({
 						<>
 							<SettingSelect
 								icon={IconName.Certification}
-								label="Certification"
+								label="认证"
 								isOpen={expanded === 'certification'}
 								onToggle={() =>
 									setExpanded(
 										expanded === 'certification' ? null : 'certification',
 									)
 								}
-								allLabel="All Status"
+								allLabel="全部状态"
 								options={Object.values(CertificationStatus).map((status) => ({
 									value: status,
 									label: CERTIFICATION_LABEL[status],
@@ -314,7 +314,7 @@ export const ExplorationSettings = ({
 						<>
 							<SettingSelect
 								icon={IconName.Schema}
-								label="Schemas"
+								label="模式"
 								isOpen={expanded === 'schema'}
 								onToggle={() =>
 									setExpanded(expanded === 'schema' ? null : 'schema')
@@ -349,7 +349,7 @@ export const ExplorationSettings = ({
 					)}
 					<SettingSelect
 						icon={IconName.Tag}
-						label="Tags"
+						label="标签"
 						isOpen={expanded === 'tag'}
 						onToggle={() => setExpanded(expanded === 'tag' ? null : 'tag')}
 						options={tagList.map((tag) => ({ value: tag.id, label: tag.name }))}
@@ -359,7 +359,7 @@ export const ExplorationSettings = ({
 					/>
 
 					<Divider />
-					<SectionLabel>Data to View</SectionLabel>
+					<SectionLabel>要查看的数据</SectionLabel>
 					{(isDataLayer ? DATA_KIND_ROWS : SEMANTIC_KIND_ROWS).map((row) => {
 						const { kind } = row;
 						const isTermAttribute = isTermAttributeKind(kind);
@@ -378,10 +378,10 @@ export const ExplorationSettings = ({
 								title={
 									unavailable
 										? row.kind === 'materializedView'
-											? 'There are no materialized views'
-											: 'There are no analyses'
+											? '没有物化视图'
+											: '没有分析'
 										: isTermAttribute
-											? 'Automatically show attributes for every visible term'
+											? '自动显示每个可见术语的属性'
 											: undefined
 								}
 							>
@@ -398,30 +398,30 @@ export const ExplorationSettings = ({
 					{isDataLayer && (
 						<>
 							<Divider />
-							<SectionLabel>Informations to View</SectionLabel>
-							<Row icon={IconName.Description} label="Details">
+							<SectionLabel>要查看的信息</SectionLabel>
+							<Row icon={IconName.Description} label="详情">
 								<Toggle
 									checked={showDetails}
 									onChange={onShowDetailsChange}
-									aria-label="Details"
+									aria-label="详情"
 								/>
 							</Row>
 						</>
 					)}
 					<Divider />
-					<SectionLabel>Environment</SectionLabel>
-					<Row icon={IconName.GridDots} label="Grid Dots">
+					<SectionLabel>环境</SectionLabel>
+					<Row icon={IconName.GridDots} label="网格点">
 						<Toggle
 							checked={showGrid}
 							onChange={onShowGridChange}
-							aria-label="Grid Dots"
+							aria-label="网格点"
 						/>
 					</Row>
-					<Row icon={IconName.RelationshipView} label="Relationship View">
+					<Row icon={IconName.RelationshipView} label="关系视图">
 						<Toggle
 							checked={showEdges}
 							onChange={onShowEdgesChange}
-							aria-label="Relationship View"
+							aria-label="关系视图"
 						/>
 					</Row>
 				</div>

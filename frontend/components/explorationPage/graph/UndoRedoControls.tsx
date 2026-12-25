@@ -19,10 +19,10 @@ const BUTTON_CLASS =
 
 export const UndoRedoControls = ({ canUndo, canRedo, onUndo, onRedo }: UndoRedoControlsProps) => (
 	<div className="flex h-10 items-center gap-1 rounded-lg bg-surface-default px-2 shadow-menu">
-		<Hint text="Undo">
+		<Hint text="撤销">
 			<button
 				type="button"
-				aria-label="Undo"
+				aria-label="撤销"
 				disabled={!canUndo}
 				onClick={onUndo}
 				className={BUTTON_CLASS}
@@ -31,10 +31,10 @@ export const UndoRedoControls = ({ canUndo, canRedo, onUndo, onRedo }: UndoRedoC
 			</button>
 		</Hint>
 		<div className="h-5 w-px bg-divider" />
-		<Hint text="Redo">
+		<Hint text="重做">
 			<button
 				type="button"
-				aria-label="Redo"
+				aria-label="重做"
 				disabled={!canRedo}
 				onClick={onRedo}
 				className={BUTTON_CLASS}

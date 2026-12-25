@@ -32,10 +32,10 @@ const NODE_ICON: Record<string, IconName> = {
 };
 
 const NODE_LABEL: Record<string, string> = {
-	term: 'Term',
-	table: 'Table',
-	column: 'Column',
-	columnAttribute: 'Column Attribute',
+	term: '术语',
+	table: '表',
+	column: '列',
+	columnAttribute: '列属性',
 };
 
 /** The page a hop's node lives on; a column attribute opens on its Term's page. */
@@ -92,17 +92,17 @@ const NodeCell = ({
 				<Text text={name} fill />
 			</div>
 			{href == null ? (
-				<Hint text={`${name} has no page to go to`}>
+				<Hint text={`${name} 没有可跳转的页面`}>
 					<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-disabled">
 						<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 					</span>
 				</Hint>
 			) : (
-				<Hint text={`Go to ${name}`}>
+				<Hint text={`前往${name}`}>
 					<NextLink
 						href={href}
 						className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-secondary transition-colors hover:bg-action-light-hover hover:text-action-fill dark:hover:bg-action-selected dark:hover:text-action-fill-hover"
-						aria-label={`Go to ${name}`}
+						aria-label={`前往${name}`}
 					>
 						<Icon name={IconName.ExternalLink} className="h-6 w-6" />
 					</NextLink>
@@ -117,13 +117,13 @@ const columnsFor = (
 ): TableColumn<ExplorationLinkPathHopDto>[] => [
 	{
 		key: 'source',
-		header: 'From',
+		header: '来源',
 		cell: (hop) => <NodeCell node={hop.source} hops={hops} />,
 		className: 'max-w-0',
 	},
 	{
 		key: 'relationship',
-		header: 'Relationship',
+		header: '关系',
 		width: 'w-56',
 		cell: (hop) => (
 			<span className="inline-flex h-6 items-center rounded-lg bg-surface-header px-2 text-sm text-body">
@@ -133,7 +133,7 @@ const columnsFor = (
 	},
 	{
 		key: 'target',
-		header: 'To',
+		header: '目标',
 		cell: (hop) => <NodeCell node={hop.target} hops={hops} />,
 		className: 'max-w-0',
 	},
@@ -198,11 +198,11 @@ const DiagramNode = ({
 			</div>
 		</Hint>
 	) : (
-		<Hint text={`Go to ${name}`}>
+		<Hint text={`前往${name}`}>
 			<NextLink
 				href={href}
 				className={`${className} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-fill`}
-				aria-label={`Go to ${name}`}
+				aria-label={`前往${name}`}
 			>
 				{content}
 			</NextLink>
@@ -215,7 +215,7 @@ export const RelationshipDiagram = ({ hops }: { hops: ExplorationLinkPathHopDto[
 	const nodes = [hops[0].source, ...hops.map((hop) => hop.target)];
 	return (
 		<section
-			aria-label="Relationship path"
+			aria-label="关系路径"
 			className="overflow-x-auto rounded-lg border border-divider bg-surface-default p-4"
 		>
 			<ol className="mx-auto flex w-max min-w-full items-start justify-center">
@@ -264,14 +264,14 @@ export const RelationshipModal = ({
 			open={entity != null}
 			onClose={onClose}
 			dismissible
-			ariaLabel="Relationship"
+			ariaLabel="关系"
 			className="w-full max-w-[1100px] overflow-hidden rounded-lg! outline-none! shadow-[0_6px_12px_var(--color-shadow-key),0_8px_24px_var(--color-shadow-ambient)]!"
 		>
 			<header className="flex items-center justify-between border-b border-[var(--color-menu-divider)] bg-surface-default px-4 py-3">
 				<div className="flex min-w-0 items-center gap-2">
 					<Icon name={IconName.Connection} className="h-6 w-6 shrink-0 text-body" />
 					<h2 className="truncate text-sm font-semibold text-heading">
-						Relationship - {entity?.connectionSource?.name} ↔{' '}
+						关系 - {entity?.connectionSource?.name} ↔{' '}
 						{entity?.connectionTarget?.name}
 					</h2>
 				</div>
@@ -281,7 +281,7 @@ export const RelationshipModal = ({
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Close relationship"
+					aria-label="关闭关系"
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>
@@ -290,7 +290,7 @@ export const RelationshipModal = ({
 				{hops != null && hops.length > 0 && <RelationshipDiagram hops={hops} />}
 				{types.length > 0 && (
 					<section className="flex flex-wrap items-center gap-2 rounded-lg border border-divider bg-surface-default p-3">
-						<h3 className="text-sm font-semibold text-heading">Relationship Types</h3>
+						<h3 className="text-sm font-semibold text-heading">关系类型</h3>
 						{types.map((type) => (
 							<span
 								key={type}
@@ -303,7 +303,7 @@ export const RelationshipModal = ({
 				)}
 				{failed ? (
 					<div role="alert" className="flex items-center gap-3 text-sm text-error-text">
-						<span>Could not load the relationship.</span>
+						<span>无法加载关系。</span>
 						{onRetry != null && (
 							<Button
 								theme={ButtonTheme.Secondary}
@@ -311,20 +311,20 @@ export const RelationshipModal = ({
 								type="button"
 								onClick={onRetry}
 							>
-								Retry
+								重试
 							</Button>
 						)}
 					</div>
 				) : hops == null ? (
 					<p role="status" className="text-sm text-secondary">
-						Loading relationship…
+						正在加载关系…
 					</p>
 				) : hops.length === 0 ? (
 					<EmptyState
 						variant={EmptyStateVariant.Inline}
 						icon={IconName.Link}
-						title="No Relationship Found"
-						description="These terms no longer share a common table."
+						title="未找到关系"
+						description="这些术语不再共享同一张表。"
 					/>
 				) : (
 					<Table

@@ -36,15 +36,15 @@ const TYPE_ICON: Record<ExpansionEntityKind, IconName> = {
 };
 
 const TYPE_LABEL: Record<ExpansionEntityKind, string> = {
-	schema: 'Schema',
-	column: 'Column',
-	term: 'Term',
-	table: 'Table',
-	columnAttribute: 'Column Attribute',
-	sqlAttribute: 'SQL Attribute',
-	sql: 'SQL Query',
-	customAnalysis: 'Custom Analysis',
-	connection: 'Connection',
+	schema: '模式',
+	column: '列',
+	term: '术语',
+	table: '表',
+	columnAttribute: '列属性',
+	sqlAttribute: 'SQL 属性',
+	sql: 'SQL 查询',
+	customAnalysis: '自定义分析',
+	connection: '连接',
 };
 
 const TYPE_ICON_COLOR: Record<ExpansionEntityKind, string> = {
@@ -85,14 +85,14 @@ const displayId = (node: ExpansionEntity): string => {
 // below, which skips rendering it entirely for that kind instead of
 // reading this map.
 const TYPE_VIEW_LABEL: Record<Exclude<ExpansionEntityKind, 'connection'>, string> = {
-	schema: 'View in Data',
-	column: 'View in Data',
-	term: 'View Term',
-	table: 'View in Data',
-	columnAttribute: 'View in Data',
-	sqlAttribute: 'View Term',
-	sql: 'View Term',
-	customAnalysis: 'View in Analysis',
+	schema: '在数据中查看',
+	column: '在数据中查看',
+	term: '查看术语',
+	table: '在数据中查看',
+	columnAttribute: '在数据中查看',
+	sqlAttribute: '查看术语',
+	sql: '查看术语',
+	customAnalysis: '在分析中查看',
 };
 
 // Matches `ExplorationLinkPathNodeDto.type`/this file's own `TYPE_ICON`/
@@ -152,21 +152,21 @@ const PathChain = ({ hops }: { hops: ExplorationLinkPathHopDto[] }) => {
  */
 const ConnectionDetails = ({ hops }: { hops: ExplorationLinkPathHopDto[] | null | undefined }) => {
 	if (hops == null) {
-		return <p className="text-sm text-secondary">Loading connection…</p>;
+		return <p className="text-sm text-secondary">正在加载连接…</p>;
 	}
 	if (hops.length === 0) {
 		return (
 			<EmptyState
 				variant={EmptyStateVariant.Inline}
 				icon={IconName.Link}
-				title="No Connection Found"
-				description="These terms no longer share a common table."
+				title="未找到连接"
+				description="这些术语不再共享同一张表。"
 			/>
 		);
 	}
 	return (
 		<div className="flex flex-col gap-1.5">
-			<p className="text-sm text-secondary">Details</p>
+			<p className="text-sm text-secondary">详情</p>
 			<PathChain hops={hops} />
 		</div>
 	);
@@ -176,14 +176,14 @@ const ConnectionDetails = ({ hops }: { hops: ExplorationLinkPathHopDto[] | null 
 const attributeExtra = (node: ExpansionEntity): string | undefined => {
 	const record = node.attributeRecord;
 	if (record == null) return undefined;
-	const parts = [`Term: ${record.term_name}`];
-	if ('datatype' in record && record.datatype != null) parts.push(`Type: ${record.datatype}`);
+	const parts = [`术语：${record.term_name}`];
+	if ('datatype' in record && record.datatype != null) parts.push(`类型：${record.datatype}`);
 	if (
 		'sample_values' in record &&
 		record.sample_values != null &&
 		record.sample_values.length > 0
 	) {
-		parts.push(`Samples: ${record.sample_values.slice(0, 3).join(', ')}`);
+		parts.push(`示例值：${record.sample_values.slice(0, 3).join(', ')}`);
 	}
 	return parts.join(' · ');
 };
@@ -197,12 +197,12 @@ const attributeStats = (node: ExpansionEntity, onOpen: (href: string) => void): 
 		return [
 			{
 				icon: IconName.Terms,
-				label: 'Term',
+				label: '术语',
 				value: record.term_name,
 				onOpen: () => onOpen(`/terms?focus=${encodeURIComponent(record.term_id)}`),
 			},
 			...(record.source != null
-				? [{ icon: IconName.CodeBracket, label: 'Source', value: record.source }]
+				? [{ icon: IconName.CodeBracket, label: '来源', value: record.source }]
 				: []),
 		];
 	}
@@ -210,7 +210,7 @@ const attributeStats = (node: ExpansionEntity, onOpen: (href: string) => void): 
 	return [
 		{
 			icon: IconName.Column,
-			label: 'Source Column',
+			label: '来源列',
 			value:
 				column != null
 					? `${column.table_name}.${column.column_name}`
@@ -227,12 +227,12 @@ const attributeStats = (node: ExpansionEntity, onOpen: (href: string) => void): 
 		},
 		{
 			icon: IconName.Connection,
-			label: 'Referenced By',
+			label: '被引用次数',
 			value: record.referenced_columns.length,
 		},
 		{
 			icon: IconName.Terms,
-			label: 'Term',
+			label: '术语',
 			value: record.term_name,
 			onOpen: () => onOpen(termHref),
 		},
@@ -318,7 +318,7 @@ export const ActiveExpansionCard = ({ node, onClose, onView, onOpen }: ActiveExp
 					onClick={onView}
 				>
 					{node.viewHref.startsWith('/terms')
-						? 'View Attribute'
+						? '查看属性'
 						: TYPE_VIEW_LABEL[node.kind]}
 					<Icon name={IconName.GoToLink} className="h-6 w-6" aria-hidden />
 				</Button>
@@ -328,7 +328,7 @@ export const ActiveExpansionCard = ({ node, onClose, onView, onOpen }: ActiveExp
 		<section className="absolute right-4 top-20 bottom-28 z-20 flex w-[380px] flex-col overflow-hidden rounded-lg border border-divider bg-surface-default dark:bg-surface-system shadow-xl">
 			<header className="flex shrink-0 items-center justify-between border-b border-divider px-4 py-2.5">
 				<p className="text-sm font-semibold text-body">
-					Showing info on this {TYPE_LABEL[node.kind]}
+					显示此{TYPE_LABEL[node.kind]}的信息
 				</p>
 				<Button
 					theme={ButtonTheme.IconNeutral}
@@ -336,7 +336,7 @@ export const ActiveExpansionCard = ({ node, onClose, onView, onOpen }: ActiveExp
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label={`Close ${TYPE_LABEL[node.kind].toLowerCase()} details`}
+					aria-label={`关闭${TYPE_LABEL[node.kind]}详情`}
 				>
 					<Icon name={IconName.Close} className="h-6 w-6" />
 				</Button>
@@ -365,9 +365,9 @@ export const ActiveExpansionCard = ({ node, onClose, onView, onOpen }: ActiveExp
 					</div>
 				)}
 				<div className="flex flex-col gap-2">
-					<PropertyRow label="Name" value={node.name} />
+					<PropertyRow label="名称" value={node.name} />
 					{node.kind === 'column' && node.dataType != null && (
-						<PropertyRow label="Data Type" value={node.dataType} monospace />
+						<PropertyRow label="数据类型" value={node.dataType} monospace />
 					)}
 					{node.kind === 'sql' ? (
 						<SqlBlock sql={node.sqlText ?? ''} />
@@ -375,11 +375,11 @@ export const ActiveExpansionCard = ({ node, onClose, onView, onOpen }: ActiveExp
 						<ConnectionDetails hops={node.connectionHops} />
 					) : (
 						<PropertyRow
-							label="Description"
+							label="描述"
 							value={
 								node.description ??
 								(node.kind === 'column'
-									? 'No description on record for this column.'
+									? '此列暂无描述记录。'
 									: '')
 							}
 						/>
@@ -387,12 +387,12 @@ export const ActiveExpansionCard = ({ node, onClose, onView, onOpen }: ActiveExp
 					{node.kind === 'connection' ? (
 						<>
 							<PropertyRow
-								label={node.connectionSource?.name ?? 'Term 1'}
+								label={node.connectionSource?.name ?? '术语 1'}
 								value={node.connectionSource?.id ?? node.id}
 								monospace
 							/>
 							<PropertyRow
-								label={node.connectionTarget?.name ?? 'Term 2'}
+								label={node.connectionTarget?.name ?? '术语 2'}
 								value={node.connectionTarget?.id ?? node.id}
 								monospace
 							/>

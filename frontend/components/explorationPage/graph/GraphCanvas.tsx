@@ -1990,5 +1990,5 @@ export const GraphCanvas = ({
 		onSelectNode,
 	]);
 
-	return <div ref={containerRef} className="h-full w-full" aria-label="Exploration graph" />;
+	return <div ref={containerRef} className="h-full w-full" aria-label="探索图谱" />;
 };

@@ -16,7 +16,7 @@ export const ExplorationLoader = ({ overlay = false }: ExplorationLoaderProps) =
 			overlay ? ' absolute inset-0 z-10' : ''
 		}`}
 		role="status"
-		aria-label="Loading exploration"
+		aria-label="正在加载探索"
 	>
 		<Image
 			src="/exploration-loader.svg"

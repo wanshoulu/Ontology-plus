@@ -42,29 +42,29 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 		? [
 				{
 					icon: IconName.Connection,
-					label: 'Related terms',
+					label: '相关术语',
 					value: node.relationshipCount,
 				},
 				{
 					icon: IconName.Attributes,
-					label: 'Column attributes',
+					label: '列属性',
 					value: node.columnAttributesCount,
 				},
 				{
 					icon: IconName.SystemMetric,
-					label: 'SQL attributes',
+					label: 'SQL 属性',
 					value: node.sqlAttributesCount,
 				},
 			]
 		: [
 				{
 					icon: IconName.Connection,
-					label: 'Related tables',
+					label: '相关表',
 					value: node.relationshipCount,
 				},
-				{ icon: IconName.Column, label: 'Columns', value: node.columnsCount },
-				{ icon: IconName.CodeBracket, label: 'SQL queries', value: node.sqlCount },
-				{ icon: IconName.Terms, label: 'Terms', value: node.termsCount },
+				{ icon: IconName.Column, label: '列', value: node.columnsCount },
+				{ icon: IconName.CodeBracket, label: 'SQL 查询', value: node.sqlCount },
+				{ icon: IconName.Terms, label: '术语', value: node.termsCount },
 			];
 
 	const zones = node.zones.filter((zone) => zone.enabled);
@@ -100,7 +100,7 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 					)}
 				</div>
 				<p className="line-clamp-2 pl-1 text-xs text-secondary">
-					{node.description || 'No description'}
+					{node.description || '暂无描述'}
 				</p>
 			</div>
 

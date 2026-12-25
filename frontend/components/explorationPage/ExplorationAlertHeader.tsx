@@ -34,7 +34,7 @@ export const ExplorationAlertHeader = ({
 			iconOnly
 			type="button"
 			onClick={onDismiss}
-			aria-label="Dismiss"
+			aria-label="关闭"
 		>
 			<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 		</Button>

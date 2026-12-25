@@ -27,7 +27,7 @@ export const ViewToggle = ({ layer, onToggle }: ViewToggleProps) => {
 			shadow
 		>
 			<Icon name={IconName.ArrowsSwitch} className="h-6 w-6" />
-			Switch to {isSemantic ? 'Data Objects' : 'Semantic Objects'}
+			切换到{isSemantic ? '数据对象' : '语义对象'}
 		</Button>
 	);
 };

@@ -62,27 +62,27 @@ export const ActiveTermCard = ({
 	onShowTags,
 }: ActiveTermCardProps) => (
 	<NodeInfoCard
-		heading="Semantic Object"
+		heading="语义对象"
 		icon={IconName.Terms}
 		name={node.name}
 		description={node.description ?? null}
-		extra={node.synonyms.length > 0 ? `Synonyms: ${node.synonyms.join(', ')}` : undefined}
+		extra={node.synonyms.length > 0 ? `同义词：${node.synonyms.join(', ')}` : undefined}
 		stats={[
 			{
 				icon: IconName.Connection,
-				label: 'Related Terms',
+				label: '相关术语',
 				value: node.relationshipCount,
 				onOpen: onShowRelationships,
 			},
 			{
 				icon: IconName.Attributes,
-				label: 'Attribute Columns',
+				label: '属性列',
 				value: node.columnAttributesCount,
 				onOpen: onShowColumnAttributes,
 			},
 			{
 				icon: IconName.CodeBracket,
-				label: 'SQL Attributes',
+				label: 'SQL 属性',
 				value: node.sqlAttributesCount,
 				onOpen: onShowSqlAttributes,
 			},
@@ -110,7 +110,7 @@ export const ActiveTermCard = ({
 				iconPosition="right"
 				onClick={onView}
 			>
-				View Term
+				查看术语
 				<Icon name={IconName.GoToLink} className="h-6 w-6" aria-hidden />
 			</Button>
 		}

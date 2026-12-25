@@ -88,7 +88,7 @@ export const ActiveDataCard = ({
 	onShowTags,
 }: ActiveDataCardProps) => (
 	<NodeInfoCard
-		heading="Data Object"
+		heading="数据对象"
 		icon={catalogNodeInfo[node.nodeType].icon}
 		name={node.name}
 		subtitle={`${node.databaseName} • ${node.schemaName}`}
@@ -96,25 +96,25 @@ export const ActiveDataCard = ({
 		stats={[
 			{
 				icon: IconName.Connection,
-				label: 'Related Tables',
+				label: '相关表',
 				value: node.relationshipCount,
 				onOpen: onShowRelationships,
 			},
 			{
 				icon: IconName.Column,
-				label: 'Columns',
+				label: '列',
 				value: node.columnsCount,
 				onOpen: onShowColumns,
 			},
 			{
 				icon: IconName.CodeBracket,
-				label: 'SQL Queries',
+				label: 'SQL 查询',
 				value: node.sqlCount,
 				onOpen: onShowQueries,
 			},
 			{
 				icon: IconName.Terms,
-				label: 'Terms',
+				label: '术语',
 				value: node.termsCount,
 				onOpen: onShowTerms,
 			},
@@ -130,7 +130,7 @@ export const ActiveDataCard = ({
 				iconPosition="right"
 				onClick={onView}
 			>
-				View in Data
+				在数据中查看
 				<Icon name={IconName.GoToLink} className="h-6 w-6" aria-hidden />
 			</Button>
 		}

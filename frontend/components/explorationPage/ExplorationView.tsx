@@ -148,7 +148,7 @@ const LegendItem = ({
 		'--tag-text-dark': NODE_TYPE_TAG_TEXT_COLOR_DARK[kind],
 	} as CSSProperties;
 	return (
-		<Hint text={`${hidden ? 'Show' : 'Hide'} ${label}`}>
+		<Hint text={`${hidden ? '显示' : '隐藏'}${label}`}>
 			<button
 				type="button"
 				onClick={onToggle}
@@ -247,15 +247,15 @@ const defaultHiddenKinds = (layer: ExplorationLayer): ReadonlySet<NodeType> =>
 	layer === ExplorationLayer.Data ? DATA_DEFAULT_HIDDEN_KINDS : SEMANTIC_DEFAULT_HIDDEN_KINDS;
 
 const legendKinds: { kind: NodeType; icon: IconName; label: string }[] = [
-	{ kind: 'term', icon: IconName.Terms, label: 'Terms' },
-	{ kind: 'columnAttribute', icon: IconName.Attributes, label: 'Column Attribute' },
-	{ kind: 'sqlAttribute', icon: IconName.SystemMetric, label: 'SQL Attribute' },
-	{ kind: 'table', icon: IconName.Table, label: 'Table' },
-	{ kind: 'view', icon: IconName.View, label: 'View' },
-	{ kind: 'schema', icon: IconName.Schema, label: 'Schema' },
-	{ kind: 'column', icon: IconName.Column, label: 'Column' },
+	{ kind: 'term', icon: IconName.Terms, label: '术语' },
+	{ kind: 'columnAttribute', icon: IconName.Attributes, label: '列属性' },
+	{ kind: 'sqlAttribute', icon: IconName.SystemMetric, label: 'SQL 属性' },
+	{ kind: 'table', icon: IconName.Table, label: '表' },
+	{ kind: 'view', icon: IconName.View, label: '视图' },
+	{ kind: 'schema', icon: IconName.Schema, label: '模式' },
+	{ kind: 'column', icon: IconName.Column, label: '列' },
 	{ kind: 'sql', icon: IconName.CodeBracket, label: 'SQL' },
-	{ kind: 'customAnalysis', icon: IconName.Analyses, label: 'Custom Analysis' },
+	{ kind: 'customAnalysis', icon: IconName.Analyses, label: '自定义分析' },
 ];
 
 // Sigma.js touches WebGL globals at module scope, so it can only be
@@ -372,7 +372,7 @@ export const ExplorationView = () => {
 			.then((response) => {
 				if (cancelled) return;
 				if (response.error) {
-					setTermFilterError(response.message ?? 'Failed to filter the terms.');
+					setTermFilterError(response.message ?? '筛选术语失败。');
 					setSelectedCertifications(appliedTermFilterRef.current.certifications);
 					setSelectedTagIds(appliedTermFilterRef.current.tagIds);
 					return;
@@ -527,7 +527,7 @@ export const ExplorationView = () => {
 			if (cancelled) return;
 
 			if (response.error) {
-				setSemanticError(response.message ?? 'Failed to load terms');
+				setSemanticError(response.message ?? '加载术语失败');
 				setSemanticLoading(false);
 				return;
 			}
@@ -566,7 +566,7 @@ export const ExplorationView = () => {
 				);
 				if (cancelled) return;
 				if (response.error) {
-					throw new Error(response.message ?? 'Failed to load data objects');
+					throw new Error(response.message ?? '加载数据对象失败');
 				}
 				const nextGraph = buildDataGraph(response.data ?? { nodes: [], links: [] });
 				if (cancelled) return;
@@ -575,7 +575,7 @@ export const ExplorationView = () => {
 			} catch (loadError) {
 				if (cancelled) return;
 				setDataError(
-					loadError instanceof Error ? loadError.message : 'Failed to load data objects',
+					loadError instanceof Error ? loadError.message : '加载数据对象失败',
 				);
 			} finally {
 				if (!cancelled) {
@@ -1466,7 +1466,7 @@ export const ExplorationView = () => {
 	// Filtering the canvas does not bring back objects omitted from the server response.
 	const graphLimitNotice =
 		!loading && error == null && !graphLimitNoticeDismissed && graph.hasMoreNodes;
-	const graphObjectLabel = layer === ExplorationLayer.Semantic ? 'terms' : 'data objects';
+	const graphObjectLabel = layer === ExplorationLayer.Semantic ? '术语' : '数据对象';
 	const attributeLimitNotice =
 		!limitNoticeDismissed &&
 		(layer === ExplorationLayer.Semantic
@@ -1483,18 +1483,18 @@ export const ExplorationView = () => {
 		<main className={`relative h-full min-h-0 w-full overflow-hidden ${graphBackground}`}>
 			{graphLimitNotice ? (
 				<ExplorationAlertHeader
-					label="Graph limit:"
-					text={`Only the first ${graph.nodes.length} ${graphObjectLabel} are loaded. Filters apply to those results. Select a database to load its full graph.`}
+					label="图谱上限："
+					text={`仅加载了前 ${graph.nodes.length} 个${graphObjectLabel}。筛选仅作用于这些结果。选择数据库以加载其完整图谱。`}
 					onDismiss={() => setGraphLimitNoticeDismissed(true)}
 				/>
 			) : (
 				attributeLimitNotice && (
 					<ExplorationAlertHeader
-						label="Limit:"
+						label="上限："
 						text={
 							layer === ExplorationLayer.Semantic
-								? `Attributes are shown up to ${TERM_COLUMN_ATTRIBUTE_EXPAND_LIMIT} per term, so a term with more shows only the first ones. Open a term to see them all.`
-								: `Columns are shown up to ${COLUMN_EXPAND_LIMIT} per table, so a table with more shows only the first ones. Open a table to see them all.`
+								? `每个术语最多显示 ${TERM_COLUMN_ATTRIBUTE_EXPAND_LIMIT} 个属性，属性更多的术语只显示前一部分。打开术语可查看全部。`
+								: `每张表最多显示 ${COLUMN_EXPAND_LIMIT} 个列，列更多的表只显示前一部分。打开表可查看全部。`
 						}
 						onDismiss={() => setLimitNoticeDismissed(true)}
 					/>
@@ -1522,13 +1522,13 @@ export const ExplorationView = () => {
 							}}
 							placeholder={
 								layer === ExplorationLayer.Semantic
-									? 'Search terms…'
-									: 'Search data objects…'
+									? '搜索术语…'
+									: '搜索数据对象…'
 							}
 							aria-label={
 								layer === ExplorationLayer.Semantic
-									? 'Search terms in exploration'
-									: 'Search data objects in exploration'
+									? '在探索中搜索术语'
+									: '在探索中搜索数据对象'
 							}
 						/>
 						{filteredNodes.length > 0 && (
@@ -1604,7 +1604,7 @@ export const ExplorationView = () => {
 			{!loading && error != null && (
 				<div className="flex h-full items-center justify-center px-6 text-center">
 					<div className="rounded-xl border border-error-bg bg-surface-default px-8 py-6 text-sm text-error-text shadow-lg dark:border-error-bg">
-						Couldn&apos;t load exploration: {error}
+						无法加载探索：{error}
 					</div>
 				</div>
 			)}
@@ -1616,11 +1616,11 @@ export const ExplorationView = () => {
 					title={
 						layer === ExplorationLayer.Semantic
 							? selectedDatabaseId !== null
-								? 'No Terms Match This Filter'
-								: 'No Terms Created Yet'
+								? '没有符合此筛选条件的术语'
+								: '尚未创建术语'
 							: selectedDatabaseId !== null
-								? 'No Data Objects Match This Filter'
-								: 'No Data Objects Found'
+								? '没有符合此筛选条件的数据对象'
+								: '未找到数据对象'
 					}
 				/>
 			)}
@@ -1653,7 +1653,7 @@ export const ExplorationView = () => {
 					style={{ left: hoveredEdgePosition.x, top: hoveredEdgePosition.y }}
 					className="pointer-events-none absolute z-30 rounded-lg border border-divider bg-surface-default dark:bg-surface-system px-2 py-1 text-xs whitespace-nowrap text-body shadow-menu"
 				>
-					View Connection
+					查看连接
 				</div>
 			)}
 
@@ -1721,7 +1721,7 @@ export const ExplorationView = () => {
 
 			{!loading && (
 				<div className="absolute bottom-4 right-4 z-20 flex max-w-[calc(100%-2rem)] flex-wrap items-center justify-end gap-2 rounded-lg border border-divider bg-surface-default px-3 py-2 shadow-menu">
-					<span className="text-sm text-secondary">Viewing:</span>
+					<span className="text-sm text-secondary">正在查看：</span>
 					{layer === ExplorationLayer.Semantic ? (
 						<>
 							{legendKinds.map((item) => {
@@ -1742,9 +1742,9 @@ export const ExplorationView = () => {
 					) : (
 						<>
 							{[
-								{ type: TableType.BASE_TABLE, label: 'Tables' },
-								{ type: TableType.VIEW, label: 'Views' },
-								{ type: TableType.MATERIALIZED_VIEW, label: 'Materialized' },
+								{ type: TableType.BASE_TABLE, label: '表' },
+								{ type: TableType.VIEW, label: '视图' },
+								{ type: TableType.MATERIALIZED_VIEW, label: '物化视图' },
 							].map((item) =>
 								(dataLayerTableTypeCounts?.[item.type] ?? 0) > 0 ? (
 									<LegendItem
