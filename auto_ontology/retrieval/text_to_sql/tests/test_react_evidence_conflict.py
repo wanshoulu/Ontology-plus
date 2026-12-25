@@ -566,12 +566,12 @@ def test_the_answer_names_the_conflict_it_follows(
     result = agent_module.ReactSQLAgent().execute(state)
 
     generation = result["path_state"]["sql_generation_result"]
-    assert "Note: the supplied evidence conflicts with the question" in (
+    assert "注意：所提供的依据与问题存在冲突" in (
         generation.response
     )
     assert "the number of budget rows for the event" in generation.response
-    assert "This answer follows the evidence" in generation.response
-    assert "Note: the supplied evidence conflicts" in generation.thought
+    assert "本回答遵循依据" in generation.response
+    assert "注意：所提供的依据与问题存在冲突" in generation.thought
 
 
 def _agent_state(
@@ -661,10 +661,10 @@ def test_an_insistent_answer_names_the_conflict_through_the_agent(
     generation = result["path_state"]["sql_generation_result"]
     assert generation.sql_code == SQL_EVIDENCE_DEN
     assert _agent_share(result) == pytest.approx(250.0)
-    assert "Note: the supplied evidence conflicts with the question" in (
+    assert "注意：所提供的依据与问题存在冲突" in (
         generation.response
     )
-    assert "This answer follows the evidence" in generation.response
+    assert "本回答遵循依据" in generation.response
 
 
 def test_a_mixed_answer_carries_a_neutral_note_through_the_agent(
@@ -689,8 +689,8 @@ def test_a_mixed_answer_carries_a_neutral_note_through_the_agent(
     generation = result["path_state"]["sql_generation_result"]
     assert generation.sql_code == SQL_MIXED_SUM_DEN
     assert _agent_share(result) == pytest.approx(250.0)
-    assert "Check which basis this answer uses" in generation.response
-    assert "This answer follows the evidence" not in generation.response
+    assert "请确认本回答采用的口径" in generation.response
+    assert "本回答遵循依据" not in generation.response
 
 
 def test_a_stub_draft_falls_back_to_answer_prose_before_the_mixed_note(
@@ -716,9 +716,9 @@ def test_a_stub_draft_falls_back_to_answer_prose_before_the_mixed_note(
 
     assert result["decision"] == "valid_sql"
     generation = result["path_state"]["sql_generation_result"]
-    assert generation.response.startswith("Here is the result of the query.")
-    assert "Check which basis this answer uses" in generation.response
-    assert "This answer follows the evidence" not in generation.response
+    assert generation.response.startswith("以下是查询结果。")
+    assert "请确认本回答采用的口径" in generation.response
+    assert "本回答遵循依据" not in generation.response
 
 
 def test_a_stub_draft_falls_back_to_answer_prose_with_synthesis_on(
@@ -752,9 +752,9 @@ def test_a_stub_draft_falls_back_to_answer_prose_with_synthesis_on(
 
     assert result["decision"] == "valid_sql"
     generation = result["path_state"]["sql_generation_result"]
-    assert generation.response.startswith("Only part of the result is available.")
-    assert "Check which basis this answer uses" in generation.response
-    assert "This answer follows the evidence" not in generation.response
+    assert generation.response.startswith("仅有部分结果可用。")
+    assert "请确认本回答采用的口径" in generation.response
+    assert "本回答遵循依据" not in generation.response
 
 
 def test_evidence_passed_as_an_argument_reaches_the_conflict_check(
@@ -1117,7 +1117,7 @@ def test_a_filtered_count_denominator_is_held_back_and_noted(
         for m in model.seen[-1]
         if isinstance(m, ToolMessage)
     )
-    assert "This answer follows the evidence" in (
+    assert "本回答遵循依据" in (
         result["path_state"]["sql_generation_result"].response
     )
 
@@ -1347,7 +1347,7 @@ def test_a_star_forwarded_denominator_keeps_its_basis_through_the_agent(
         is warns
     )
     assert (
-        "This answer follows the evidence"
+        "本回答遵循依据"
         in result["path_state"]["sql_generation_result"].response
     ) is warns
 
@@ -1562,15 +1562,15 @@ def test_the_answer_notes_a_population_conflict_without_taking_a_side(
     result = agent_module.ReactSQLAgent().execute(state)
 
     generation = result["path_state"]["sql_generation_result"]
-    assert "Note: the supplied evidence conflicts with the question" in (
+    assert "注意：所提供的依据与问题存在冲突" in (
         generation.response
     )
     assert "across all events" in generation.response
     assert "within the gala event only" in generation.response
-    assert "check which population this answer uses" in generation.response
+    assert "请确认本回答采用的总体" in generation.response
     # The note is neutral: no deterministic check can tell which
     # population the query used, so it never claims a side was followed.
-    assert "follows the evidence" not in generation.response
+    assert "本回答遵循依据" not in generation.response
 
 
 def test_a_ratio_inside_a_cte_body_is_held_back_once(

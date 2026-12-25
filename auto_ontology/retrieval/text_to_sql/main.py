@@ -309,7 +309,7 @@ def stream_agent_response(
         logger.exception("Error during agent stream")
         yield {
             "type": "error",
-            "message": f"Agent failed after {last_step or 'start'}: {exc}",
+            "message": f"智能体在 {last_step or 'start'} 步骤后失败：{exc}",
             "node": last_step,
             "error_type": type(exc).__name__,
             "partial_answer": _extract_partial_answer(final_state),
@@ -327,7 +327,7 @@ def get_agent_response(payload: AgentRequest) -> dict:
                 node=event.get("node"),
                 partial_answer=event.get("partial_answer"),
             )
-    return {"response": "SQL can't be constructed.", "sql_code": "", "result": None}
+    return {"response": "无法构造 SQL。", "sql_code": "", "result": None}
 
 
 def get_agent_response_with_state(payload: AgentRequest) -> dict:

@@ -192,7 +192,7 @@ def test_truncated_rows_are_disclosed_in_the_subtitle() -> None:
 
     assert spec is not None
     assert len(spec["data"]) == 60
-    assert spec["subtitle"] == "Top 60 of 70 rows"
+    assert spec["subtitle"] == "前 60 / 70 行"
 
 
 def test_bar_truncation_keeps_the_largest_rows_in_their_original_order() -> None:
@@ -231,7 +231,7 @@ def test_time_series_truncation_keeps_a_contiguous_recent_window() -> None:
 
     assert spec is not None
     assert [row["x"] for row in spec["data"]] == days[10:]
-    assert spec["subtitle"] == "Last 60 of 70 rows"
+    assert spec["subtitle"] == "最后 60 / 70 行"
 
 
 # --- kpi cards tile exactly one row -----------------------------------------

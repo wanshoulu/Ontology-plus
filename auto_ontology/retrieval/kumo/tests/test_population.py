@@ -97,7 +97,7 @@ def test_the_refusal_says_what_was_asked_and_what_to_ask_instead() -> None:
     assert "48,391" in message
     assert "10,000" in message
     assert "customers" in message
-    assert "narrower" in message
+    assert "缩小提问范围" in message
 
 
 def test_the_refusal_does_not_send_the_asker_to_an_environment_variable() -> None:
@@ -111,7 +111,7 @@ def test_the_refusal_does_not_send_the_asker_to_an_environment_variable() -> Non
 def test_an_uncountable_population_is_not_reported_as_a_number() -> None:
     message = _population_refusal(PQL, _UNCOUNTED_POPULATION, 10_000)
 
-    assert "unknown number" in message
+    assert "数量不确定" in message
     assert str(_UNCOUNTED_POPULATION) not in message
 
 
@@ -136,8 +136,8 @@ def test_a_truncated_answer_names_what_it_left_out() -> None:
 
     response = _format_result(Result())["response"]
 
-    assert "2,000 of 48,391" in response
-    assert "not the whole population" in response
+    assert "2,000 / 48,391" in response
+    assert "而非全部总体" in response
 
 
 def test_an_answer_over_everything_does_not_apologise_for_it() -> None:
@@ -156,8 +156,8 @@ def test_an_answer_over_everything_does_not_apologise_for_it() -> None:
 
     response = _format_result(Result())["response"]
 
-    assert "KumoRFM scored 40 entities." in response
-    assert "whole population" not in response
+    assert "KumoRFM 对 40 个实体完成了评分。" in response
+    assert "而非全部总体" not in response
 
 
 def test_a_failed_prediction_says_it_did_not_answer() -> None:
@@ -171,7 +171,7 @@ def test_a_failed_prediction_says_it_did_not_answer() -> None:
     final = _format_result(Result())
 
     assert final["answered"] is False
-    assert final["response"].startswith("Prediction could not be completed.")
+    assert final["response"].startswith("预测未能完成。")
 
 
 def test_predict_all_refuses_a_population_it_cannot_cover() -> None:

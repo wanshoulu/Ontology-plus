@@ -64,7 +64,7 @@ class SQLUnconstructableAgent(BaseAgent):
         response_text = (
             unconstructable
             if unconstructable
-            else "SQL can't be constructed from the data."
+            else "无法根据数据构造 SQL。"
         )
 
         # Same keys as a successful answer so consumers (persistence, the chart

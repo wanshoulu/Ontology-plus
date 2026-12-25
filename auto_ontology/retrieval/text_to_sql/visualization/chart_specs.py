@@ -126,12 +126,12 @@ def _build_kpi_spec(
         return None
     if context:
         return {
-            "title": plot.title or "Result",
+            "title": plot.title or "结果",
             "subtitle": context,
             "kpis": kpis,
         }
     return {
-        "title": plot.title or "Result",
+        "title": plot.title or "结果",
         "kpis": kpis,
     }
 
@@ -300,8 +300,8 @@ def build_chart_spec(
     if len(data) < len(rows):
         # Say which rows were dropped, otherwise the chart reads as the whole
         # result and any caption counting its points understates the total.
-        kept = "Last" if plot_type in ORDERED_TYPES else "Top"
-        notes.append(f"{kept} {len(data)} of {len(rows)} rows")
+        kept = "最后" if plot_type in ORDERED_TYPES else "前"
+        notes.append(f"{kept} {len(data)} / {len(rows)} 行")
 
     spec: dict[str, Any] = {
         "type": plot_type,

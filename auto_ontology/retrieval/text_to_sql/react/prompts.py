@@ -147,7 +147,11 @@ choose one.
 SELECT the requested outputs from left to right in the same order the question \
 and its clarifications name them. When a breakdown asks for counts and \
 percentages across several categories, put all the counts first and then all \
-the percentages, unless the question interleaves them."""
+the percentages, unless the question interleaves them.
+
+Always respond in Simplified Chinese (简体中文) unless the user explicitly asks \
+for another language. Keep SQL, table/column/schema identifiers, and code in \
+their original form."""
 
 _GREP_LINE = """\
 - grep: search all rows of a run_sql result too long to show (run_sql says \
@@ -197,7 +201,11 @@ You start with no schema. Find what you need with the tools:
 the question. If it is refused, retrieve what it says is missing and call it \
 again.
 
-Call predict once the entity and its history tables are in view."""
+Call predict once the entity and its history tables are in view.
+
+Always respond in Simplified Chinese (简体中文) unless the user explicitly asks \
+for another language. Keep table/column/schema identifiers and code in their \
+original form."""
 
 _PREDICT_WHEN = """
 
@@ -623,13 +631,17 @@ SUBMIT_TOOL = {
                 "response": {
                     "type": "string",
                     "description": (
-                        "Two to four plain-English sentences for the user: what is "
-                        "calculated, from which data, with which filters."
+                        "Two to four sentences in Simplified Chinese (简体中文) for the "
+                        "user: what is calculated, from which data, with which "
+                        "filters. Keep table/column/schema identifiers unchanged."
                     ),
                 },
                 "assumptions": {
                     "type": "string",
-                    "description": "Any choice the question left open, and why.",
+                    "description": (
+                        "Any choice the question left open, and why, in Simplified "
+                        "Chinese (简体中文)."
+                    ),
                 },
             },
             "required": ["sql", "response"],
@@ -899,10 +911,10 @@ def _submit_with_optional_sql_tool() -> dict:
     properties["response"] = {
         "type": "string",
         "description": (
-            "With sql: two to four plain-English sentences for the user: what "
-            "is calculated, from which data, with which filters. With sql "
-            "empty: the answer itself, not a description of it. The user sees "
-            "only this field."
+            "With sql: two to four sentences in Simplified Chinese (简体中文) for "
+            "the user: what is calculated, from which data, with which filters. "
+            "With sql empty: the answer itself in Simplified Chinese (简体中文), "
+            "not a description of it. The user sees only this field."
         ),
     }
     properties["sql"] = {

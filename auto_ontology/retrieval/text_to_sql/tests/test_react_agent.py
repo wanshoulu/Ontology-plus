@@ -65,7 +65,7 @@ def test_an_answer_is_handed_to_formatting(monkeypatch: pytest.MonkeyPatch) -> N
     assert synthesis_calls[0][1]["draft"] == "Revenue of active customers."
     assert path_state["sql_response_from_db"] == ['[{"total": 160.0}]']
     assert path_state["thoughts_log"] == [
-        {"node": "react_sql_agent", "text": "Searching for: revenue"}
+        {"node": "react_sql_agent", "text": "正在搜索：revenue"}
     ]
     assert pipeline.route_react(result) == "format_and_respond"
 
@@ -116,8 +116,8 @@ def test_a_snapshot_answer_says_it_does_not_recompute(
 
     path_state = result["path_state"]
     assert path_state["sql_is_snapshot"] is True
-    assert "does not recompute" in path_state["sql_generation_result"].response
-    assert "does not recompute" in path_state["sql_generation_result"].thought
+    assert "不会重新计算" in path_state["sql_generation_result"].response
+    assert "不会重新计算" in path_state["sql_generation_result"].thought
 
 
 def test_a_replayable_answer_clears_an_earlier_snapshot_flag(
@@ -134,7 +134,7 @@ def test_a_replayable_answer_clears_an_earlier_snapshot_flag(
     result = agent_module.ReactSQLAgent().execute(state)
 
     assert result["path_state"]["sql_is_snapshot"] is False
-    assert "does not recompute" not in (
+    assert "不会重新计算" not in (
         result["path_state"]["sql_generation_result"].response
     )
 
@@ -209,7 +209,7 @@ def test_an_unrun_submission_keeps_the_draft_instead_of_claiming_no_rows(
     ("draft", "expected"),
     [
         ("Revenue of active customers.", "Revenue of active customers."),
-        ("", "Here is the result of the query."),
+        ("", "以下是查询结果。"),
     ],
 )
 def test_without_the_flag_the_answer_is_the_draft_and_synthesis_never_runs(

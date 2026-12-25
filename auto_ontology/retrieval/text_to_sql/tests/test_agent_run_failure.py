@@ -51,7 +51,7 @@ def test_stream_error_preserves_partial_generated_sql(
 
     assert events[-1] == {
         "type": "error",
-        "message": "Agent failed after react_sql_agent: 'valid_sql'",
+        "message": "智能体在 react_sql_agent 步骤后失败：'valid_sql'",
         "node": "react_sql_agent",
         "error_type": "KeyError",
         "partial_answer": {
@@ -96,7 +96,7 @@ def test_error_inside_a_step_names_that_step(
 
     assert events[-1]["node"] == "react_sql_agent"
     assert events[-1]["error_type"] == "TimeoutError"
-    assert "after start" not in events[-1]["message"]
+    assert "start 步骤后" not in events[-1]["message"]
 
 
 def test_error_after_a_node_completes_names_the_running_node(

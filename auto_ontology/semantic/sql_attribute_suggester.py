@@ -565,7 +565,8 @@ def _judge_with_llm(
                 "(e.g. 'Active Customer Filter', 'Revenue Above Threshold', "
                 "'Last 90 Days Activity')\n"
                 "  • description — what business logic it captures, why it matters for "
-                "this term, and when a data consumer would apply it\n"
+                "this term, and when a data consumer would apply it, written in "
+                "Simplified Chinese (简体中文)\n"
                 "  • expression — the exact SQL expression copied verbatim\n\n"
                 "Return an empty list if none qualify."
             )

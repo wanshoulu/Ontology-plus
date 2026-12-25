@@ -204,7 +204,8 @@ def _generate_bridge_sql_attribute(
                 "joins only\n"
                 "  • name — user-friendly Title Case label (e.g. 'Order Products', "
                 "'Also Buy')\n"
-                "  • description — what relationship the junction represents\n"
+                "  • description — what relationship the junction represents, "
+                "written in Simplified Chinese (简体中文)\n"
             )
         ),
     ]

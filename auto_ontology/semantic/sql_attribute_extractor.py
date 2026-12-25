@@ -51,6 +51,8 @@ Use them to propose derived business metrics.
 PURPOSE: Metrics are stored in a semantic search index. When a business user asks \
 a natural-language question, the system retrieves matching metrics to help generate \
 SQL. For each metric you MUST provide a realistic example question a user would ask.
+Write each example question and each metric description in Simplified Chinese \
+(简体中文); keep SQL expressions, metric aliases and database identifiers in English.
 
 PRIMARY RULE: Only propose metrics that are recognised standard measures in global \
 business ontologies and industry KPI frameworks (e.g. schema.org, FIBO, GS1, \
@@ -87,11 +89,11 @@ to be specific.
 11. Return an empty list when no ontology-standard metric can be derived.
 
 Examples of GOOD metrics:
-  GOOD: question="What is the gross margin per order line?"
+  GOOD: question="每笔订单行的毛利率是多少？"
         SELECT (unitprice - unitcost) / NULLIF(unitprice, 0) AS "Gross Margin" FROM ...
-  GOOD: question="How many days until expected delivery?"
+  GOOD: question="距离预计交付还有多少天？"
         SELECT expecteddeliverydate - orderdate AS "Lead Time Days" FROM ...
-  GOOD: question="What is the inventory fill rate?"
+  GOOD: question="库存满足率是多少？"
         SELECT quantityshipped / NULLIF(quantityordered, 0) AS "Fill Rate" FROM ...
 
 Examples of BAD metrics (do NOT propose):

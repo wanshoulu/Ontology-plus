@@ -347,17 +347,16 @@ def _population_refusal(pql: str, population: int, cap: int) -> str:
     refuses instead of answering.
     """
     parsed = parse_entity(pql)
-    entity = f"{parsed[0]}" if parsed else "entities"
+    entity = f"{parsed[0]}" if parsed else "实体"
     covered = (
-        "an unknown number of"
+        "数量不确定的"
         if population >= _UNCOUNTED_POPULATION
-        else f"{population:,}"
+        else f"{population:,} 个"
     )
     return (
-        f"This question covers {covered} {entity}, and one prediction run scores at "
-        f"most {cap:,}. Answering it from part of them would report a total that "
-        f"reads like the whole. Ask about a narrower group, such as one segment, "
-        f"region or time period, and the answer will cover all of it."
+        f"该问题覆盖 {covered} {entity}，而单次预测运行最多对 {cap:,} 个实体评分。"
+        "若只基于其中一部分作答，给出的总量看起来会像是覆盖了全部。"
+        "请缩小提问范围，例如指定某个细分市场、区域或时间段，答案就能覆盖其全部数据。"
     )
 
 
@@ -474,8 +473,8 @@ def _prediction_value_column(df: Any, *, id_col: str) -> str:
         if c.lower().endswith("_pred") or c.upper() == "TARGET_PRED":
             return c
     raise PqlGroupByError(
-        "This prediction's output cannot be aggregated by a group (it is multi-class or link prediction, which "
-        "has no single value to sum/average). Group-by is supported for regression and binary predictions."
+        "该预测的输出无法按分组聚合（多分类或链接预测没有可求和/求均值的单一数值）。"
+        "分组聚合仅支持回归和二分类预测。"
     )
 
 
@@ -514,8 +513,8 @@ def aggregate_prediction_by(
         except Exception:  # noqa: BLE001 - best-effort column listing for the message
             valid = []
         raise PqlGroupByError(
-            f"Cannot group by '{group_by}': it is not a column of '{table}'."
-            + (f" Valid columns: {valid}." if valid else "")
+            f"无法按 '{group_by}' 分组：它不是表 '{table}' 的列。"
+            + (f" 有效的列：{valid}。" if valid else "")
         ) from exc
 
     left = prediction[[id_col, value_col]].copy()
@@ -634,19 +633,18 @@ def _is_empty_context_error(message: str) -> bool:
 def _friendly_empty_context_message() -> str:
     """A user-facing explanation for an empty-entity-set failure, with the concrete next step."""
     return (
-        "KumoRFM found no entity matching the prediction's filter, so it could not gather any context "
-        "examples. The WHERE clause likely references an id that does not exist (or a placeholder). Pass a "
-        "real entity id taken from a prediction ranking or an rfm__sql_query result, not a placeholder."
+        "KumoRFM 未找到符合预测过滤条件的实体，因此无法收集任何上下文示例。"
+        "WHERE 子句很可能引用了不存在的 id（或占位符）。"
+        "请传入取自预测排名或 rfm__sql_query 结果的真实实体 id，而不是占位符。"
     )
 
 
 def _friendly_backend_unavailable_message() -> str:
     """User-facing explanation for a KumoRFM backend failure on a query that is itself valid."""
     return (
-        "The KumoRFM prediction service returned an internal error, so the prediction could "
-        "not be computed. The query itself was accepted and validated — this is a backend "
-        "fault, not a problem with the question. Please retry; if it persists, the KumoRFM "
-        "deployment (KUMO_RFM_API_URL) needs attention."
+        "KumoRFM 预测服务返回内部错误，预测未能计算。"
+        "查询本身已通过校验——这是后端故障，而非问题本身的问题。"
+        "请重试；如果持续出现，需要检查 KumoRFM 部署（KUMO_RFM_API_URL）。"
     )
 
 
@@ -659,10 +657,9 @@ def _friendly_unsupported_message(pql: str, raw_error: str) -> str:
     """A user-facing explanation (no raw backend stack text) for a terminal unsupported-shape failure, with a
     concrete next step the agent can take."""
     return (
-        "KumoRFM could not compute this prediction shape for this dataset — the parent→child relationship "
-        "is not learnable as a generic existence/count prediction. Predict a specific outcome instead "
-        "(e.g. a late/slip status with a WHERE filter on the event table), or use rfm__sql_query for a "
-        "historical count."
+        "KumoRFM 无法为该数据集计算这种预测形态——父子关系无法作为通用的存在性/计数预测来学习。"
+        "请改为预测具体结果（例如对事件表加 WHERE 过滤的逾期/滑期状态），"
+        "或使用 rfm__sql_query 查询历史计数。"
     )
 
 
@@ -763,7 +760,7 @@ def _predict_with_retry(
             )
             if i == 0:
                 _emit_retry_note(
-                    "A prediction attempt failed (transient model or capacity error). Retrying."
+                    "一次预测尝试失败（瞬时的模型或容量错误）。正在重试。"
                 )
             time.sleep(backoff * (i + 1))
     raise last_exc  # pragma: no cover - loop always returns or raises
@@ -880,8 +877,7 @@ def _predict_resilient(
                     str(exc)[:160],
                 )
                 _emit_retry_note(
-                    "The prediction kept failing at full context. Retrying with a smaller context window to "
-                    "recover a result."
+                    "预测在完整上下文下持续失败。正在改用更小的上下文窗口重试以恢复结果。"
                 )
             else:
                 logger.info(
@@ -889,7 +885,7 @@ def _predict_resilient(
                     num_neighbors,
                 )
                 _emit_retry_note(
-                    f"Still over capacity at neighbourhood {num_neighbors}. Shrinking the context further and retrying."
+                    f"在邻域 {num_neighbors} 下仍超出容量。正在进一步缩小上下文并重试。"
                 )
     raise last_exc  # pragma: no cover - loop always returns or raises
 
@@ -1369,7 +1365,7 @@ def _anchor_options(
     if anchor_time is None:
         if context_anchor_time is not None:
             raise PqlOriginError(
-                "Specify a forecast origin alongside the context cutoff."
+                "请在指定上下文截止日期的同时指定预测起始点。"
             )
         default = _forecast_anchor(
             pql, connector, time_columns, table_names=table_names
@@ -1377,14 +1373,14 @@ def _anchor_options(
         return {"anchor_time": default} if default is not None else {}
     if not time_columns or not any(time_columns.values()):
         raise PqlOriginError(
-            "The requested forecast origin requires timestamped graph data."
+            "所请求的预测起始点需要带时间戳的图数据。"
         )
     options = {"anchor_time": anchor_time}
     if context_anchor_time is None:
         return options
     if context_anchor_time > anchor_time:
         raise PqlOriginError(
-            "The context cutoff cannot be later than the forecast origin."
+            "上下文截止日期不能晚于预测起始点。"
         )
     # The SDK only warns if context labels would use data past the prediction origin.
     # Use its parsed calendar offset, not the undated heuristic's approximate day count.
@@ -1394,8 +1390,8 @@ def _anchor_options(
         and context_anchor_time + window.end_date_offset > anchor_time
     ):
         raise PqlOriginError(
-            "The context cutoff plus the PQL target window ends after the forecast "
-            "origin. Choose an earlier context cutoff."
+            "上下文截止日期加上 PQL 目标窗口后超出了预测起始点。"
+            "请选择更早的上下文截止日期。"
         )
     options["context_anchor_time"] = context_anchor_time
     return options
@@ -1406,7 +1402,7 @@ def _verify_origin(prediction: Any, requested: pd.Timestamp | None) -> None:
         return
     if not isinstance(prediction, pd.DataFrame) or prediction.empty:
         raise PqlOriginError(
-            "Kumo returned no rows to verify the requested forecast origin."
+            "Kumo 未返回任何行，无法校验所请求的预测起始点。"
         )
     # The SDK correlates response rows with the anchor timestamps of the generated
     # prediction instances. This checks that lineage, not a separate server echo.
@@ -1427,7 +1423,7 @@ def _verify_origin(prediction: Any, requested: pd.Timestamp | None) -> None:
         .all()
     ):
         raise PqlOriginError(
-            "Kumo did not return the requested forecast origin on every row."
+            "Kumo 未能在每一行返回所请求的预测起始点。"
         )
 
 
@@ -1463,9 +1459,8 @@ def _stale_anchor_note(anchor: Any, *, now: Any = None) -> str | None:
     if behind <= _STALE_ANCHOR_DAYS:
         return None
     return (
-        f"This prediction is anchored at {anchored.date()}, {behind:,} days ago, "
-        f"because that is as far as the data reaches. It is a forecast from that "
-        f"date, not from today."
+        f"该预测锚定于 {anchored.date()}（{behind:,} 天前），因为数据只到该日期为止。"
+        f"这是从该日期出发的预测，而非从今天出发。"
     )
 
 
@@ -1869,9 +1864,9 @@ def generate_pql(
                     scope_sql = None
                     if re.search(r"\b(WHERE|LIMIT)\b", entity_sql, re.IGNORECASE):
                         result.note = (
-                            "A grouped breakdown scores every entity and aggregates by "
-                            f"'{group_by}', so the planner's entity filter was not applied — these totals "
-                            "cover the whole population. Ask without grouping to filter a sub-population."
+                            f"分组明细会对每个实体评分并按 '{group_by}' 聚合，"
+                            "因此规划器的实体过滤条件未被应用——这些总量覆盖全部总体。"
+                            "若要过滤子总体，请不要使用分组提问。"
                         )
                     result.entity_sql = None
                 indices, population = _resolve_indices(
@@ -1891,15 +1886,16 @@ def generate_pql(
                         parsed = parse_entity(pql)
                         entity_table = parsed[0] if parsed else "entity"
                         result.note = (
-                            f"LIMITATION: KumoRFM forecasts a multi-period time series for ONE {entity_table} at "
-                            f"a time, so a month-by-month forecast for ALL {entity_table}s in one run is not "
-                            f"supported. It supports EITHER (a) a multi-horizon forecast for a single "
-                            f"{entity_table}, OR (b) a single-horizon prediction across all {entity_table}s. "
-                            f"{len(indices)} {entity_table}s matched; shown below is the multi-period forecast "
-                            f"for just one ({indices[0]}). To cover the whole population, run a single-horizon "
-                            f"prediction across all {entity_table}s first, then a multi-horizon forecast for the "
-                            f"few {entity_table}s of interest (one at a time). Tell the user both options and ask "
-                            f"which they want — do NOT imply the all-entity month-by-month result was produced."
+                            f"限制：KumoRFM 一次只能对单个 {entity_table} 预测多期时间序列，"
+                            f"因此不支持在一次运行中对所有 {entity_table} 做逐月预测。"
+                            f"它支持：(a) 对单个 {entity_table} 的多期预测，"
+                            f"或 (b) 对全部 {entity_table} 的单期预测。"
+                            f"本次匹配到 {len(indices)} 个 {entity_table}；"
+                            f"下方展示的是其中单个（{indices[0]}）的多期预测。"
+                            f"若要覆盖全部总体，请先对全部 {entity_table} 运行单期预测，"
+                            f"再对关注的少数 {entity_table} 逐个做多期预测。"
+                            f"请告知用户这两种选择并询问其偏好——"
+                            f"不要让用户误以为已生成覆盖全部实体的逐月结果。"
                         )
                     indices = indices[:1]
 
@@ -1930,13 +1926,13 @@ def generate_pql(
                 if group_by:
                     if forecast or _LIST_DISTINCT.search(pql):
                         raise PqlGroupByError(
-                            "group_by is only supported for per-entity regression/binary predictions, not "
-                            "forecasts or link prediction."
+                            "group_by 仅支持按实体的回归/二分类预测，"
+                            "不支持时间序列预测或链接预测。"
                         )
                     entity = parse_entity(pql)
                     if entity is None:
                         raise PqlGroupByError(
-                            "Could not determine the prediction entity to group from the PQL."
+                            "无法从 PQL 中确定用于分组的预测实体。"
                         )
                     grouped = aggregate_prediction_by(
                         raw,
@@ -2004,8 +2000,8 @@ def generate_pql(
                     result.error = _friendly_unsupported_message(pql, prev_error)
                 else:
                     result.error = (
-                        "KumoRFM hit an intermittent backend error while computing this prediction "
-                        "and it persisted across retries. Please try the question again."
+                        "KumoRFM 在计算该预测时遇到间歇性后端错误，且重试后仍然存在。"
+                        "请重新提问。"
                     )
                 logger.info("Device-side assert on a valid query; not regenerating.")
                 break

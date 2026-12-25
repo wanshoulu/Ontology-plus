@@ -113,6 +113,11 @@ _BASIS_WORDS = {
     "count": "a count of rows",
 }
 
+_BASIS_WORDS_ZH = {
+    "sum": "总量（对数量求和）",
+    "count": "行数计数",
+}
+
 
 class EvidenceConflict(StrictLLMOutputModel):
     """One place where the question and the supplied evidence cannot both hold."""
@@ -283,15 +288,13 @@ def episode_population_conflicts(ctx: ToolContext) -> list[EvidenceConflict]:
 def answer_note(conflicts: list[EvidenceConflict]) -> str:
     """The note an answer carries when it follows conflicting evidence."""
     lines = [
-        f'the evidence says "{c.evidence_phrase}" while the question asks '
-        f'for "{c.question_phrase}"'
+        f'依据表述为「{c.evidence_phrase}」，而问题询问的是「{c.question_phrase}」'
         for c in conflicts
     ]
     return (
-        "Note: the supplied evidence conflicts with the question — "
-        + "; ".join(lines)
-        + ". This answer follows the evidence; if you meant the question "
-        "as asked, it can be recomputed that way."
+        "注意：所提供的依据与问题存在冲突——"
+        + "；".join(lines)
+        + "。本回答遵循依据；如果你希望按问题的原意计算，可以按该口径重新计算。"
     )
 
 
@@ -305,16 +308,15 @@ def mixed_basis_note(conflicts: list[EvidenceConflict]) -> str:
     this answer uses.
     """
     lines = [
-        f'the evidence says "{c.evidence_phrase}" while the question asks '
-        f'for "{c.question_phrase}": the question divides by '
-        f"{_BASIS_WORDS[c.question_basis]} and the evidence by "
-        f"{_BASIS_WORDS[c.evidence_basis]}"
+        f'依据表述为「{c.evidence_phrase}」，而问题询问的是「{c.question_phrase}」：'
+        f"问题的分母是{_BASIS_WORDS_ZH[c.question_basis]}，"
+        f"依据的分母是{_BASIS_WORDS_ZH[c.evidence_basis]}"
         for c in conflicts
     ]
     return (
-        "Note: the supplied evidence conflicts with the question — "
-        + "; ".join(lines)
-        + ". Check which basis this answer uses."
+        "注意：所提供的依据与问题存在冲突——"
+        + "；".join(lines)
+        + "。请确认本回答采用的口径。"
     )
 
 
@@ -326,15 +328,13 @@ def population_note(conflicts: list[EvidenceConflict]) -> str:
     never claims the answer followed either side.
     """
     lines = [
-        f'the evidence says "{c.evidence_phrase}" while the question asks '
-        f'for "{c.question_phrase}"'
+        f'依据表述为「{c.evidence_phrase}」，而问题询问的是「{c.question_phrase}」'
         for c in conflicts
     ]
     return (
-        "Note: the supplied evidence conflicts with the question — "
-        + "; ".join(lines)
-        + ". The two name different populations, so check which population "
-        "this answer uses."
+        "注意：所提供的依据与问题存在冲突——"
+        + "；".join(lines)
+        + "。两者指向不同的统计总体，请确认本回答采用的总体。"
     )
 
 

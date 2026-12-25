@@ -145,9 +145,9 @@ def _prediction_origins(
         tail = question[marker.end() :]
         date = re.match(_ORIGIN_DATE, tail)
         if date is None:
-            raise ValueError(f"Specify the {kind} origin as a YYYY-MM-DD date.")
+            raise ValueError(f"请将 {kind} 起始点指定为 YYYY-MM-DD 格式的日期。")
         if _SECOND_DATE.match(tail[date.end() :]):
-            raise ValueError(f"Specify just one {kind} origin for this prediction.")
+            raise ValueError(f"本次预测只能指定一个 {kind} 起始点。")
         candidates[kind].add(date[0])
     for marker in _POSTFIX_ORIGIN_MARKER.finditer(question):
         kind = "context" if marker.group("context") else "forecast"
@@ -160,32 +160,31 @@ def _prediction_origins(
     ):
         if value is not None:
             if not isinstance(value, str) or not re.fullmatch(_ORIGIN_DATE, value):
-                raise ValueError(f"Specify the {kind} origin as a YYYY-MM-DD date.")
+                raise ValueError(f"请将 {kind} 起始点指定为 YYYY-MM-DD 格式的日期。")
             if value not in re.findall(_ORIGIN_DATE, question):
-                raise ValueError(f"The {kind} origin must be stated in the question.")
+                raise ValueError(f"{kind} 起始点必须在问题中明确给出。")
             if value not in candidates[kind]:
                 raise ValueError(
-                    f"The {kind} origin must be explicitly identified as an origin "
-                    "in the question. Use 'forecast origin YYYY-MM-DD'; a date in "
-                    "a population filter such as 'customers active as of YYYY-MM-DD' "
-                    "is not a forecast origin."
+                    f"{kind} 起始点必须在问题中被明确标识为起始点。"
+                    "请使用 'forecast origin YYYY-MM-DD'；总体过滤条件中的日期"
+                    "（例如 'customers active as of YYYY-MM-DD'）不是预测起始点。"
                 )
             candidates[kind].add(value)
         if len(candidates[kind]) > 1:
-            raise ValueError(f"Specify just one {kind} origin for this prediction.")
+            raise ValueError(f"本次预测只能指定一个 {kind} 起始点。")
         if candidates[kind]:
             try:
                 origins[key] = pd.Timestamp(candidates[kind].pop()).as_unit("ns")
             except (ValueError, OverflowError) as exc:
                 raise ValueError(
-                    f"The {kind} origin is invalid or outside the supported date range."
+                    f"{kind} 起始点无效，或超出支持的日期范围。"
                 ) from exc
     if "context_anchor_time" in origins:
         if "anchor_time" not in origins:
-            raise ValueError("Specify a forecast origin alongside the context cutoff.")
+            raise ValueError("请在指定上下文截止日期的同时指定预测起始点。")
         if origins["context_anchor_time"] > origins["anchor_time"]:
             raise ValueError(
-                "The context cutoff cannot be later than the forecast origin."
+                "上下文截止日期不能晚于预测起始点。"
             )
     return origins
 
@@ -233,7 +232,7 @@ def predict(
         logger.exception("KumoRFM graph preparation failed")
         return _refused(
             ctx,
-            "I couldn't prepare a prediction for this question. "
+            "我未能为该问题准备预测。"
             f"({type(error).__name__}: {error})",
         )
     if not isinstance(context, PredictionContext):
@@ -250,7 +249,7 @@ def predict(
     except Exception as error:  # noqa: BLE001
         logger.exception("KumoRFM prediction failed")
         response = {
-            "response": "I couldn't produce a prediction for this question. "
+            "response": "我未能为该问题生成预测。"
             f"({type(error).__name__}: {error})",
             "sql_code": "",
             "sql_columns": [],

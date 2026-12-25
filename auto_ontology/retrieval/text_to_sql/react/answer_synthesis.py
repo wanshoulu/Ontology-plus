@@ -33,10 +33,9 @@ _MAX_COLUMN_CHARS = 200
 _FALLBACK_ROW_LIMIT = 10
 _FALLBACK_VALUE_CHARS = 120
 _SLICED_NOTICE = (
-    "Note: the database returned only part of the result, so figures above may "
-    "not cover every row."
+    "注意：数据库仅返回了部分结果，上述数字可能未覆盖全部行。"
 )
-_NOT_RUN = "The query was accepted without being run, so there is no result to report."
+_NOT_RUN = "该查询未经运行即被接受，因此没有可报告的结果。"
 
 
 class GroundedAnswer(StrictLLMOutputModel):
@@ -45,8 +44,8 @@ class GroundedAnswer(StrictLLMOutputModel):
     response: str = Field(
         min_length=1,
         description=(
-            "A concise business answer grounded only in the executed result rows and "
-            "the supplied reviewed metadata."
+            "A concise business answer in Simplified Chinese (简体中文), grounded "
+            "only in the executed result rows and the supplied reviewed metadata."
         ),
     )
 
@@ -79,6 +78,8 @@ Rules:
   result and do not enumerate a partial list as complete.
 - Do not mention this grounding task, the prompt, or internal reasoning. Do not emit
   SQL or code fences.
+- Write the answer in Simplified Chinese (简体中文) unless the user explicitly asks
+  for another language; keep table/column/schema identifiers in their original form.
 """
 
 
@@ -123,25 +124,25 @@ def deterministic_answer(rows: list[dict[str, Any]], *, complete: bool = True) -
     against the attached result.
     """
     if not rows:
-        return "The executed query returned no matching rows."
+        return "执行的查询没有返回任何匹配行。"
     if len(rows) == 1 and complete:
-        return f"The executed result is: {_row_text(rows[0])}."
+        return f"执行结果为：{_row_text(rows[0])}。"
 
     shown = rows[:_FALLBACK_ROW_LIMIT]
     if not complete:
-        head = f"Only part of the result is available. The first {len(shown)} rows are:"
+        head = f"仅有部分结果可用。前 {len(shown)} 行为："
     elif len(shown) == len(rows):
-        head = f"The executed query returned {len(rows)} rows:"
+        head = f"执行的查询返回了 {len(rows)} 行："
     else:
         head = (
-            f"The executed query returned {len(rows)} rows. The first {len(shown)} are:"
+            f"执行的查询返回了 {len(rows)} 行。前 {len(shown)} 行为："
         )
     lines = "\n".join(f"- {_row_text(row)}" for row in shown)
     if len(shown) == len(rows) and complete:
         return f"{head}\n{lines}"
     return (
         f"{head}\n{lines}\n\n"
-        "The attached result rows are the source of truth for the full set."
+        "所附结果行是完整数据的权威来源。"
     )
 
 

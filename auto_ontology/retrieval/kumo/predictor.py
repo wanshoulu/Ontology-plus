@@ -298,27 +298,25 @@ def _json_safe_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _format_result(result: Any) -> dict[str, Any]:
     """Shape a :class:`PqlGenerationResult` into the standard response dict."""
     if not result.success:
-        message = result.error or "KumoRFM could not answer this prediction."
-        final = _error_response(f"Prediction could not be completed. {message}")
+        message = result.error or "KumoRFM 无法回答此预测问题。"
+        final = _error_response(f"预测未能完成。{message}")
         final["sql_code"] = result.pql or ""
         final["answered"] = False
         return final
 
-    parts = [f"Prediction for: {result.question}"]
+    parts = [f"预测问题：{result.question}"]
     if result.pql:
         parts.append(f"PQL: `{result.pql}`")
     if result.note:
         parts.append(result.note)
     if result.truncated and result.population > result.num_entities:
         parts.append(
-            f"KumoRFM scored {result.num_entities:,} of {result.population:,} "
-            f"entities. These results cover only those scored, not the whole "
-            f"population."
+            f"KumoRFM 对 {result.num_entities:,} / {result.population:,} 个实体完成了评分。"
+            f"这些结果仅覆盖已评分的实体，而非全部总体。"
         )
     else:
         parts.append(
-            f"KumoRFM scored {result.num_entities:,} entit"
-            f"{'y' if result.num_entities == 1 else 'ies'}."
+            f"KumoRFM 对 {result.num_entities:,} 个实体完成了评分。"
         )
     return {
         "response": "\n\n".join(parts),

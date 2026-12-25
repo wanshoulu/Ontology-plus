@@ -147,8 +147,7 @@ except (ValueError, EnvironmentError) as e:
 # Returned as the 409 detail when a chat is attempted before the semantic
 # layer has been built.
 _SEMANTIC_MISSING_MSG = (
-    "The semantic layer hasn't been created yet, so I can't answer questions. "
-    "Enable semantic compilation to build it."
+    "语义层尚未创建，我暂时无法回答问题。请启用语义编译以构建语义层。"
 )
 
 # How often the watchdog polls the ASGI disconnect signal. Small enough that

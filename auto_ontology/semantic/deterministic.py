@@ -35,11 +35,14 @@ _DESCRIPTION_MAX_WORKERS = 1
 _DESCRIPTION_SYSTEM = """\
 You are a data analyst documenting the columns of a relational table for a \
 semantic layer. For every column you are given, write ONE concise sentence \
-describing what the column represents in business terms.
+in Simplified Chinese (简体中文) describing what the column represents in \
+business terms.
 
 Rules:
 - Use the column name, data type, and sample values as evidence.
 - Keep each description to a single, factual sentence — no speculation.
+- Write descriptions in Simplified Chinese (简体中文); keep physical column \
+names, data types and sample values in their original form.
 - Return exactly one entry per column provided, using the physical column name."""
 
 

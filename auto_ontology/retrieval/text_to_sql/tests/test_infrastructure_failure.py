@@ -43,4 +43,4 @@ def test_the_explanation_reaches_the_final_response() -> None:
 def test_falls_back_to_a_generic_explanation() -> None:
     final = SQLUnconstructableAgent().execute(_state())["path_state"]["final_response"]
 
-    assert final["response"] == "SQL can't be constructed from the data."
+    assert final["response"] == "无法根据数据构造 SQL。"

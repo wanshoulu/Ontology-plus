@@ -31,7 +31,8 @@ You will be provided with a specific attribute and the Business Term that \
 contains the attribute.
 Your job is to describe in up to 3 sentences and no more than \
 {_DESCRIPTION_SUGGESTION_MAX_CHARS} characters the role of the given \
-attribute in the business to the business expert.
+attribute in the business to the business expert, in Simplified Chinese \
+(简体中文).
 Do not include the attribute name or raw SQL in your answer.
 Provide clear, assertive, and confident responses.
 Be certain in your responses; do not use words like 'likely' or 'maybe'.
@@ -61,11 +62,16 @@ def _fit_description_suggestion(description: str) -> str:
     if len(suggestion) > _DESCRIPTION_SUGGESTION_MAX_CHARS:
         suggestion = suggestion[:_DESCRIPTION_SUGGESTION_MAX_CHARS].rstrip()
 
-    if suggestion and suggestion[-1] in ".!?":
+    if suggestion and suggestion[-1] in ".!?。！？":
         return suggestion
 
     sentence_end = max(
-        suggestion.rfind("."), suggestion.rfind("!"), suggestion.rfind("?")
+        suggestion.rfind("."),
+        suggestion.rfind("!"),
+        suggestion.rfind("?"),
+        suggestion.rfind("。"),
+        suggestion.rfind("！"),
+        suggestion.rfind("？"),
     )
     if sentence_end > 0:
         return suggestion[: sentence_end + 1]

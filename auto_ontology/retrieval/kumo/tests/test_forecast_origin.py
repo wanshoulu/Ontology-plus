@@ -140,9 +140,9 @@ def test_each_batch_and_repair_attempt_retains_the_requested_origins(
 @pytest.mark.parametrize(
     ("origin", "context", "time_columns", "error"),
     [
-        ("2024-03-28", "2024-02-29", {"orders": "placed_at"}, "target window"),
-        ("2024-03-29", "2024-03-30", {"orders": "placed_at"}, "later"),
-        ("2024-03-29", None, {"orders": None}, "timestamped"),
+        ("2024-03-28", "2024-02-29", {"orders": "placed_at"}, "目标窗口"),
+        ("2024-03-29", "2024-03-30", {"orders": "placed_at"}, "晚于"),
+        ("2024-03-29", None, {"orders": None}, "时间戳"),
     ],
 )
 def test_incompatible_origins_are_refused_before_inference(
@@ -176,7 +176,7 @@ def test_unverified_rows_are_not_exposed(model, explain, anchors):
     )
 
     assert not result.success
-    assert "requested forecast origin" in result.error
+    assert "所请求的预测起始点" in result.error
     assert not result.rows
     model.predict.assert_called_once()
 

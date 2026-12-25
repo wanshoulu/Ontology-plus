@@ -41,14 +41,14 @@ from auto_ontology.retrieval.text_to_sql.state import (
 STEP_NAME = "react_sql_agent"
 
 _UNANSWERED = (
-    "I couldn't write a query that answers this question from the data I could "
-    "find. Try rephrasing it, or name the table or measure you mean."
+    "我没能根据现有数据写出能回答该问题的查询。"
+    "请尝试换一种说法，或指明你指的是哪张表或哪个指标。"
 )
 
-_NO_ASSUMPTIONS = "No assumptions were needed beyond what the question states."
+_NO_ASSUMPTIONS = "除问题本身所述外，无需额外假设。"
 _SNAPSHOT = (
-    "The SQL reads no table: it states what an earlier query found in the "
-    "current data and does not recompute the answer when the data changes."
+    "该 SQL 不读取任何表：它陈述的是早前查询在当前数据中得到的结果，"
+    "数据变化时不会重新计算答案。"
 )
 
 
@@ -56,28 +56,28 @@ def _tool_thought(call: dict[str, Any]) -> str:
     args = call.get("args") or {}
     name = call.get("name")
     if name == ToolName.RETRIEVE and args.get("purpose") == "information":
-        return f"Looking up the catalog: {args.get('query') or 'everything'}"
+        return f"正在查阅数据目录：{args.get('query') or '全部'}"
     if name == ToolName.RETRIEVE and args.get("purpose") == "conversation":
-        return f"Looking through past conversations: {args.get('query', '')}"
+        return f"正在翻阅历史对话：{args.get('query', '')}"
     if name == ToolName.RETRIEVE:
-        return f"Searching for: {args.get('query', '')}"
+        return f"正在搜索：{args.get('query', '')}"
     if name == ToolName.READ_TURN:
-        return f"Reading turn {args.get('turn', '')} of {args.get('conversation', '')}."
+        return f"正在阅读对话 {args.get('conversation', '')} 的第 {args.get('turn', '')} 轮。"
     if name == ToolName.SUBJECTS:
-        return "Listing what the past conversations are about."
+        return "正在列出历史对话的主题。"
     if name == ToolName.OUTLINE:
-        return "Outlining the past conversations in order."
+        return "正在按顺序梳理历史对话。"
     if name == ToolName.NOTES:
-        return "Reading notes on the past conversations."
+        return "正在阅读历史对话的笔记。"
     if name == ToolName.RUN_SQL and str(args.get("final")).lower() != "true":
-        return "Running a query to check the data."
+        return "正在运行查询以核对数据。"
     if name == ToolName.PREDICT:
-        return "Predicting with KumoRFM."
+        return "正在使用 KumoRFM 进行预测。"
     if name == ToolName.GREP:
-        return f"Searching a saved result for: {args.get('pattern', '')}"
+        return f"正在已保存的结果中搜索：{args.get('pattern', '')}"
     if name == ToolName.SUBMIT and not str(args.get("sql") or "").strip():
-        return "Answering from what is recorded, without a query."
-    return "Submitting the final query."
+        return "正在根据已有记录作答，无需查询。"
+    return "正在提交最终查询。"
 
 
 def tables_in_database(tables: list[dict], database_name: str) -> list[dict]:
@@ -260,7 +260,7 @@ class ReactSQLAgent(BaseAgent):
                 submission.response
                 if submission.response
                 and not is_placeholder_string(submission.response)
-                else "Here is the result of the query."
+                else "以下是查询结果。"
             )
         assumptions = submission.assumptions
         if submission.snapshot:

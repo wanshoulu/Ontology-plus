@@ -68,7 +68,9 @@ label with spaces between words (e.g. Order Date, Total Amount).
 5. If the table name contains a word that indicates it is a variant of another table \
 (e.g. ARC, ARCHIVE, HIST, HISTORY, STAGING, DELETED, TEMP), prefix every display_name \
 with a qualifying word derived from that suffix \
-(e.g. PEOPLE_ARC → "Archived Is Sales Person", ORDERS_HIST → "Historical Total Amount")."""
+(e.g. PEOPLE_ARC → "Archived Is Sales Person", ORDERS_HIST → "Historical Total Amount").
+6. Write each Term's description in Simplified Chinese (简体中文); keep Term names, \
+display_name labels and database identifiers in their original form."""
 
 
 class _SynonymExtractionModel(BaseModel):
@@ -153,7 +155,7 @@ def _fallback_result(
         terms=[
             TermProposal(
                 name=name,
-                description=f"Business entity represented by table {table['name']}",
+                description=f"由表 {table['name']} 代表的业务实体",
                 attributes=attributes,
             )
         ],

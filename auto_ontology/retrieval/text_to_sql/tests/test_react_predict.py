@@ -495,7 +495,7 @@ def test_the_planner_cannot_promote_a_filter_date_to_forecast_origin(
     observation, prediction = predict(ctx, forecast_origin=filter_date)
 
     assert prediction is None
-    assert "explicitly identified as an origin" in observation
+    assert "必须在问题中被明确标识为起始点" in observation
     assert "forecast origin YYYY-MM-DD" in observation
     assert kumo_calls["build"] is None
     assert kumo_calls["run"] is None

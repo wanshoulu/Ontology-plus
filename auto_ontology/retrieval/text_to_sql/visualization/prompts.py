@@ -41,7 +41,10 @@ class PlotRecommendation(BaseModel):
             "Use line/area for time-series. Use delta for signed gain/loss."
         ),
     )
-    title: str = Field(..., description="Short human-readable chart title.")
+    title: str = Field(
+        ...,
+        description="Short human-readable chart title in Simplified Chinese (简体中文).",
+    )
     x: Optional[str] = Field(
         default=None,
         description="Column for the category / time axis. Required except for kpi.",
@@ -146,4 +149,6 @@ Output requirements:
 - Return exactly ONE plot in the "plots" array (the best fit).
 - Each plot needs plot_type, title, and (except kpi) x and y column names.
 - hue may be null when not needed.
+- Write the chart title in Simplified Chinese (简体中文); keep the x/y/hue \
+column identifiers unchanged.
 """

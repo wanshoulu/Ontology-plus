@@ -125,7 +125,8 @@ class SQLGenerationModel(StrictModel):
     thought: str = Field(
         ...,
         description=(
-            "Briefly explain the SQL approach and explicitly state every assumption "
+            "Briefly explain the SQL approach in Simplified Chinese (简体中文) and "
+            "explicitly state every assumption "
             "made where the user's request or available schema does not uniquely "
             "determine the query. Do not omit assumptions. For each of the following "
             'that applies, state the choice AND the reason ("X, because Y"): '
@@ -146,10 +147,11 @@ class SQLGenerationModel(StrictModel):
     response: NonEmptyStr = Field(
         ...,
         description=(
-            "User-facing summary in plain English (2-4 sentences): describe what "
+            "User-facing summary in Simplified Chinese (简体中文), 2-4 sentences: describe what "
             "is being calculated, which tables and columns are used, any filters "
             "or time windows applied, and the grouping/ordering. Refer to tables "
-            "and columns by their human-readable names. "
+            "and columns by their human-readable names, keeping database identifiers "
+            "(table/column/schema names) in their original form. "
             "Do NOT include SQL and code fences "
             "identifiers like 'schema.table', reasoning, self-corrections, "
             "formatting notes, or internal thoughts."

@@ -58,7 +58,10 @@ class RawTermProposal(BaseModel):
             "(e.g. Purchase Order)."
         ),
     )
-    description: str = Field(default="", description="Short business definition.")
+    description: str = Field(
+        default="",
+        description="Short business definition in Simplified Chinese (简体中文).",
+    )
     attributes: list[TermColumnRef] = Field(
         default_factory=list,
         description=(
@@ -133,7 +136,10 @@ class ColumnDescription(BaseModel):
     )
     description: str = Field(
         default="",
-        description="One concise sentence describing what the column represents.",
+        description=(
+            "One concise sentence in Simplified Chinese (简体中文) describing "
+            "what the column represents."
+        ),
     )
 
 
@@ -349,7 +355,8 @@ class SqlAttributeProposal(BaseModel):
         ...,
         description=(
             "A realistic natural-language question a business user would ask "
-            'that this metric answers (e.g. "What is the profit margin?").'
+            "that this metric answers, in Simplified Chinese (简体中文) "
+            '(e.g. "利润率是多少？").'
         ),
     )
     name: str = Field(
@@ -361,7 +368,10 @@ class SqlAttributeProposal(BaseModel):
     )
     description: str = Field(
         ...,
-        description="Short business definition of this metric.",
+        description=(
+            "Short business definition of this metric, in Simplified Chinese "
+            "(简体中文)."
+        ),
     )
     expression: str = Field(
         ...,

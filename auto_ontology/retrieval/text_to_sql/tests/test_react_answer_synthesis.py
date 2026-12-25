@@ -65,14 +65,14 @@ def test_scalar_answer_is_synthesized_from_executed_rows(
 @pytest.mark.parametrize(
     ("result", "expected"),
     [
-        (["[]"], "The executed query returned no matching rows."),
+        (["[]"], "执行的查询没有返回任何匹配行。"),
         (
             ['[{"actual":null,"projected":12}]'],
-            "The executed result is: actual = NULL, projected = 12.",
+            "执行结果为：actual = NULL, projected = 12。",
         ),
         (
             ['[{"year":2025,"value":2},{"year":2026,"value":3}]'],
-            "The executed query returned 2 rows:\n"
+            "执行的查询返回了 2 行：\n"
             "- year = 2025, value = 2\n"
             "- year = 2026, value = 3",
         ),
@@ -139,7 +139,7 @@ def test_failed_synthesis_never_returns_the_stale_draft(
         result=['[{"count":2}]'],
     )
 
-    assert response == "The executed result is: count = 2."
+    assert response == "执行结果为：count = 2。"
 
 
 @pytest.mark.parametrize("value", [None, "", "false", "0"])
@@ -248,7 +248,7 @@ def test_a_failed_rewrite_falls_back_to_the_rows(
         result=['[{"count":2}]'],
     )
 
-    assert response == "The executed result is: count = 2."
+    assert response == "执行结果为：count = 2。"
 
 
 def test_a_synthesized_placeholder_falls_back_to_the_rows(
@@ -269,7 +269,7 @@ def test_a_synthesized_placeholder_falls_back_to_the_rows(
         result=['[{"share": 0.083333333333}]'],
     )
 
-    assert response == "The executed result is: share = 0.083333333333."
+    assert response == "执行结果为：share = 0.083333333333。"
 
 
 def test_a_grounded_answer_is_not_sent_back(
@@ -362,7 +362,7 @@ def test_an_incomplete_result_without_a_draft_lists_the_rows(
     )
 
     assert calls == []
-    assert response.startswith("Only part of the result is available.")
+    assert response.startswith("仅有部分结果可用。")
     assert "- id = 1" in response
 
 
@@ -397,9 +397,9 @@ def test_a_long_result_fallback_shows_a_bounded_preview() -> None:
         result=[json.dumps(rows)],
     )
 
-    assert response.startswith("The executed query returned 25 rows. The first 10 are:")
+    assert response.startswith("执行的查询返回了 25 行。前 10 行为：")
     assert "- id = 9" in response and "- id = 10" not in response
-    assert "source of truth for the full set" in response
+    assert "所附结果行是完整数据的权威来源" in response
 
 
 def test_a_query_accepted_without_running_is_not_reported_as_empty(
@@ -428,8 +428,8 @@ def test_a_query_accepted_without_running_is_not_reported_as_empty(
 
     assert calls == []
     assert unrun == "Revenue is probably high."
-    assert "no matching rows" not in no_draft
-    assert "without being run" in no_draft
+    assert "没有返回任何匹配行" not in no_draft
+    assert "未经运行" in no_draft
 
 
 def test_one_row_too_big_to_send_whole_is_not_a_complete_result(
