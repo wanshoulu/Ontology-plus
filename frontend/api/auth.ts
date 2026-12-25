@@ -57,7 +57,7 @@ export const authApi = {
 		if (!res || !res.ok || !body) {
 			return {
 				discovery: null,
-				error: body?.error ?? 'Could not fetch the provider configuration from the issuer.',
+				error: body?.error ?? '无法从颁发者获取提供方配置。',
 			};
 		}
 		return { discovery: body as SsoDiscovery, error: null };

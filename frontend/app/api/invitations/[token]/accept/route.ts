@@ -14,7 +14,7 @@ export const POST = withPublic<RouteContext>(async (request, { params }) => {
 	const { token } = await params;
 	if (!token) {
 		return NextResponse.json(
-			{ error: 'This invitation is invalid or has expired.' },
+			{ error: '该邀请无效或已过期。' },
 			{ status: 404 },
 		);
 	}
@@ -23,16 +23,16 @@ export const POST = withPublic<RouteContext>(async (request, { params }) => {
 	try {
 		const parsed: unknown = await request.json();
 		if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-			return NextResponse.json({ error: 'A JSON body is required.' }, { status: 400 });
+			return NextResponse.json({ error: '需要 JSON 请求体。' }, { status: 400 });
 		}
 		body = parsed as { password?: unknown };
 	} catch {
-		return NextResponse.json({ error: 'A JSON body is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要 JSON 请求体。' }, { status: 400 });
 	}
 
 	const password = typeof body.password === 'string' ? body.password : '';
 	if (!password) {
-		return NextResponse.json({ error: 'A password is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要密码。' }, { status: 400 });
 	}
 
 	const result = await acceptInvitation(token, password);

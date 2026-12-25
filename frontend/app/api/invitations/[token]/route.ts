@@ -13,7 +13,7 @@ type Ctx = { params: Promise<{ token: string }> };
 export const DELETE = withPermission<Ctx>({ user: ['delete'] })(async (_req, { params }) => {
 	const { token: id } = await params;
 	if (!id) {
-		return NextResponse.json({ error: 'Invitation not found.' }, { status: 404 });
+		return NextResponse.json({ error: '未找到邀请。' }, { status: 404 });
 	}
 
 	try {
@@ -21,7 +21,7 @@ export const DELETE = withPermission<Ctx>({ user: ['delete'] })(async (_req, { p
 		return NextResponse.json({ id });
 	} catch (error) {
 		if (error instanceof InviteNotFoundError) {
-			return NextResponse.json({ error: 'Invitation not found.' }, { status: 404 });
+			return NextResponse.json({ error: '未找到邀请。' }, { status: 404 });
 		}
 		throw error;
 	}

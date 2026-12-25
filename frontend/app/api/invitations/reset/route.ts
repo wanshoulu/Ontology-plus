@@ -20,12 +20,12 @@ export const POST = withPermission({ user: ['set-password'] })(async (request, {
 	try {
 		body = (await request.json()) as { userId?: unknown };
 	} catch {
-		return NextResponse.json({ error: 'A JSON body is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要 JSON 请求体。' }, { status: 400 });
 	}
 
 	const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
 	if (!userId) {
-		return NextResponse.json({ error: 'A user id is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要用户 ID。' }, { status: 400 });
 	}
 
 	try {

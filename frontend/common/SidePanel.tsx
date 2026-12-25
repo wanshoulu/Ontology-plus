@@ -296,7 +296,7 @@ const TagEditor = ({
 							<p className="px-3 py-1.5 text-xs text-secondary">
 								{section.options.length === 0
 									? '暂无标签'
-									: 'Every tag is already applied'}
+									: '所有标签均已添加'}
 							</p>
 						) : undefined
 					}

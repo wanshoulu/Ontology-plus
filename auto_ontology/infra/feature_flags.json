@@ -2,171 +2,171 @@
   "flags": [
     {
       "key": "data_profiling_enabled",
-      "name": "Data Profiling",
+      "name": "数据剖析",
       "group": "Catalog Ingest",
       "category": "Structured - population",
       "default": true,
-      "description": "Records whether each column is unique, and its distinct ratio."
+      "description": "记录每列是否唯一，及其不同值比例。"
     },
     {
       "key": "columns_sample_values_enabled",
-      "name": "Columns Sample Values",
+      "name": "列示例值",
       "group": "Catalog Ingest",
       "category": "Structured - population",
       "default": true,
-      "description": "Captures sample values per column for descriptions and enum-like fields."
+      "description": "采集每列的示例值，用于描述生成和类枚举字段。"
     },
     {
       "key": "distinct_value_probing_enabled",
-      "name": "Distinct Column Sample Values",
+      "name": "列去重示例值",
       "group": "Catalog Ingest",
       "category": "Structured - population",
       "default": true,
-      "description": "Captures the distinct value set per column to detect enum-like fields."
+      "description": "采集每列的不同值集合，用于检测类枚举字段。"
     },
     {
       "key": "description_sample_values_enabled",
-      "name": "Sample Values From Descriptions",
+      "name": "从描述提取示例值",
       "group": "Catalog Ingest",
       "category": "Structured - population",
       "default": false,
-      "description": "Takes each column's sample values from its description (e.g. 'Possible values: …', 'Example: …') and removes them from it. Sample values are no longer taken from the warehouse, and the distinct and key value probes are skipped. Data Profiling and Date Time Fields - Date Format may still read a bounded sample of rows. Edits descriptions even when certified, so use it only on stores no one curates by hand (e.g. benchmark datasets)."
+      "description": "从每列的描述中提取示例值（如「可能值：…」「示例：…」）并将其移出描述。不再从数仓采集示例值，且跳过不同值探测与键值探测。「数据剖析」和「日期时间字段 - 日期格式」仍可能读取有限行样本。即使已认证也会编辑描述，因此仅用于无人手工维护的数据存储（如基准数据集）。"
     },
     {
       "key": "description_generation_enabled",
-      "name": "Description Generation",
+      "name": "描述生成",
       "group": "Catalog Ingest",
       "category": "Structured - population",
       "default": true,
-      "description": "LLM writes descriptions for tables and columns."
+      "description": "由 LLM 为表和列撰写描述。"
     },
     {
       "key": "date_time_format_detection_enabled",
-      "name": "Date Time Fields - Date Format",
+      "name": "日期时间字段 - 日期格式",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "Detects date/time columns and infers their stored format."
+      "description": "检测日期/时间列并推断其存储格式。"
     },
     {
       "key": "pii_detection_enabled",
-      "name": "PII Detection",
+      "name": "PII 检测",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": false,
-      "description": "Rules-first classification of columns as PII, with an LLM fallback."
+      "description": "以规则优先将列分类为 PII，LLM 作为兜底。"
     },
     {
       "key": "table_sql_attributes_enabled",
-      "name": "SQL Attribute - Table Aggregations",
+      "name": "SQL 属性 - 表聚合",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": false,
-      "description": "Rolls table field formulas into common ontology-level aggregations."
+      "description": "将表字段公式归并为本体层级的通用聚合。"
     },
     {
       "key": "sql_attributes_from_history_enabled",
-      "name": "SQL Attribute Based on SQL History",
+      "name": "基于 SQL 历史生成 SQL 属性",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "Builds SQL attributes from users' SQL history."
+      "description": "从用户的 SQL 历史构建 SQL 属性。"
     },
     {
       "key": "junction_tables_enabled",
-      "name": "Junction Tables Identification",
+      "name": "联结表识别",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "Detects many-to-many junction tables."
+      "description": "检测多对多联结表。"
     },
     {
       "key": "bridge_tables_enabled",
-      "name": "Bridge Tables to SQL Attribute",
+      "name": "桥接表生成 SQL 属性",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "Builds sql attributes for tables with two fk columns."
+      "description": "为含两个外键列的表构建 SQL 属性。"
     },
     {
       "key": "term_families_enabled",
-      "name": "Terms Families",
+      "name": "术语族",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "Groups terms by common structure."
+      "description": "按共同结构对术语分组。"
     },
     {
       "key": "semantic_fk_validation_enabled",
-      "name": "Validate Semantic Foreign Keys Relations",
+      "name": "语义外键关系校验",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "Queries the warehouse to confirm inferred foreign keys: value probes on key columns and a join check before an inferred FK is stored."
+      "description": "查询数仓以确认推断的外键：在存储推断外键前，对键列做取值探测并执行一次连接检查。"
     },
     {
       "key": "custom_analysis_enabled",
-      "name": "Custom Analysis",
+      "name": "自定义分析",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": true,
-      "description": "SQL snippets across tables."
+      "description": "跨表的 SQL 片段。"
     },
     {
       "key": "semantic_compilation_enabled",
-      "name": "Semantic Compilation",
+      "name": "语义编译",
       "group": "Semantic Layer",
       "category": "Structured - population",
       "default": false,
-      "description": "Master switch for running semantic compilation at all."
+      "description": "是否运行语义编译的总开关。"
     },
     {
       "key": "visualization_enabled",
-      "name": "Visualize Query Results",
+      "name": "查询结果可视化",
       "group": "Retrieval",
       "category": "Structured - Retrieval",
       "default": true,
-      "description": "Graph, indicator and table views of the sql result."
+      "description": "SQL 结果的图形、指标和表格视图。"
     },
     {
       "key": "kumo_prediction_enabled",
-      "name": "Kumo Prediction",
+      "name": "Kumo 预测",
       "group": "Retrieval",
       "category": "Structured - Retrieval",
       "default": false,
-      "description": "Predictive questions via KumoRFM."
+      "description": "通过 KumoRFM 回答预测性问题。"
     },
     {
       "key": "conversation_verify_enabled",
-      "name": "Verify Conversation Memory",
+      "name": "校验对话记忆",
       "group": "Retrieval",
       "category": "Conversations - population",
       "default": false,
-      "description": "Double-checks memory built from past conversations against the original turns. Slower builds."
+      "description": "将基于历史对话构建的记忆与原始轮次进行二次核对。构建更慢。"
     },
     {
       "key": "conversation_enabled",
-      "name": "Conversation Memory",
+      "name": "对话记忆",
       "group": "Retrieval",
       "category": "Conversations - retrieval",
       "default": false,
-      "description": "Lets the chat agent answer from conversation memory: the asking user's own remembered app chats and the transcripts they uploaded, never another user's."
+      "description": "允许聊天代理基于对话记忆回答：仅使用提问用户自己留存的应用对话及其上传的转录，绝不使用其他用户的。"
     },
     {
       "key": "app_conversation_enabled",
-      "name": "Learn from App Chats",
+      "name": "从应用对话学习",
       "group": "Retrieval",
       "category": "Conversations - population",
       "default": false,
-      "description": "Turns app chats into conversation memory for their database once a chat has had no new answers for 30 minutes. Each chat is recalled only for the user who had it: one user's questions, answers and SQL are never shown to another. Deleting a chat removes its memory."
+      "description": "当某次对话 30 分钟没有新回答后，将其转化为所属数据库的对话记忆。每次对话仅对其本人可召回：一个用户的问题、回答和 SQL 绝不会展示给其他用户。删除对话即删除其记忆。"
     },
     {
       "key": "conversation_briefing_enabled",
-      "name": "Conversation Overview",
+      "name": "对话概览",
       "group": "Retrieval",
       "category": "Conversations - retrieval",
       "default": true,
-      "description": "Writes dated notes on each past conversation when its memory is built, and lets the agent list its subjects, outline and notes before searching it."
+      "description": "在构建历史对话记忆时为其撰写带日期的笔记，并允许代理在检索前先列出其主题、大纲和笔记。"
     }
   ]
 }

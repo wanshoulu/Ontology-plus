@@ -37,14 +37,14 @@ export const PUT = withPermission({ visualization: ['manage'] })(async (req) => 
 	try {
 		raw = await req.json();
 	} catch {
-		return NextResponse.json({ error: 'Body must be JSON.' }, { status: 400 });
+		return NextResponse.json({ error: '请求体必须是 JSON。' }, { status: 400 });
 	}
 
 	const parsed = sqlQueryTimeoutBody.safeParse(raw);
 	if (!parsed.success) {
 		return NextResponse.json(
 			{
-				error: `Timeout must be a whole number of seconds from ${MIN_SQL_QUERY_TIMEOUT_SECONDS} to ${MAX_SQL_QUERY_TIMEOUT_SECONDS}.`,
+				error: `超时时间必须是 ${MIN_SQL_QUERY_TIMEOUT_SECONDS} 到 ${MAX_SQL_QUERY_TIMEOUT_SECONDS} 之间的整数秒。`,
 			},
 			{ status: 400 },
 		);

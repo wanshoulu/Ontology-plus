@@ -33,7 +33,7 @@ export const connectionsApi = {
 		);
 
 		if (res.error || res.success !== true) {
-			return err(res.message ?? 'Connection test failed.');
+			return err(res.message ?? '连接测试失败。');
 		}
 
 		// The test also reports the connection's schemas (empty for connectors

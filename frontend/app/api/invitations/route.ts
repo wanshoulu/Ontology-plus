@@ -31,18 +31,18 @@ export const POST = withPermission({ user: ['create'] })(async (request, { user 
 	try {
 		body = (await request.json()) as { email?: unknown; name?: unknown; role?: unknown };
 	} catch {
-		return NextResponse.json({ error: 'A JSON body is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要 JSON 请求体。' }, { status: 400 });
 	}
 
 	const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
 	if (!email || !isEmail(email)) {
-		return NextResponse.json({ error: 'A valid email is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要有效的邮箱地址。' }, { status: 400 });
 	}
 
 	const name = typeof body.name === 'string' ? body.name.trim() : '';
 	const role = parseInviteRole(body.role);
 	if (!role) {
-		return NextResponse.json({ error: 'Role must be admin or viewer.' }, { status: 400 });
+		return NextResponse.json({ error: '角色必须是管理员或查看者。' }, { status: 400 });
 	}
 
 	try {

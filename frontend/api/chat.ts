@@ -13,7 +13,7 @@ import type {
 } from '@/types/chat';
 
 const getResponseErrorMessage = async (res: Response): Promise<string> => {
-	const fallback = `Server responded with ${res.status}`;
+	const fallback = `服务器响应异常（状态码 ${res.status}）。`;
 	const text = await res.text().catch(() => '');
 	if (!text) return fallback;
 
@@ -116,7 +116,7 @@ const consumeSseStream = async (res: Response, callbacks: ChatEventCallbacks): P
 	if (!streamCompleted) {
 		callbacks.onError({
 			type: 'error',
-			message: 'Connection closed before the agent finished.',
+			message: '连接在代理完成前断开。',
 		});
 		return;
 	}
@@ -167,7 +167,7 @@ export const streamChat = (
 			if (err instanceof DOMException && err.name === 'AbortError') return;
 			callbacks.onError({
 				type: 'error',
-				message: err instanceof Error ? err.message : 'Unknown error',
+				message: err instanceof Error ? err.message : '未知错误',
 			});
 		}
 	})();
@@ -208,7 +208,7 @@ export const watchChat = (
 			if (err instanceof DOMException && err.name === 'AbortError') return;
 			callbacks.onError({
 				type: 'error',
-				message: err instanceof Error ? err.message : 'Unknown error',
+				message: err instanceof Error ? err.message : '未知错误',
 			});
 		}
 	})();

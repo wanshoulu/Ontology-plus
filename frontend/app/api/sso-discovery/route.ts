@@ -23,17 +23,17 @@ const DISCOVERY_TIMEOUT_MS = 8000;
 export const GET = withPermission({ sso: ['manage'] })(async (request) => {
 	const issuer = new URL(request.url).searchParams.get('issuer')?.trim();
 	if (!issuer) {
-		return NextResponse.json({ error: 'Missing "issuer" query parameter.' }, { status: 400 });
+		return NextResponse.json({ error: '缺少 "issuer" 查询参数。' }, { status: 400 });
 	}
 
 	let issuerUrl: URL;
 	try {
 		issuerUrl = new URL(issuer);
 	} catch {
-		return NextResponse.json({ error: 'Invalid issuer URL.' }, { status: 400 });
+		return NextResponse.json({ error: '颁发者 URL 无效。' }, { status: 400 });
 	}
 	if (issuerUrl.protocol !== 'https:') {
-		return NextResponse.json({ error: 'Issuer must use https.' }, { status: 400 });
+		return NextResponse.json({ error: '颁发者必须使用 https。' }, { status: 400 });
 	}
 
 	const discoveryEndpoint = `${issuer.replace(/\/$/, '')}/.well-known/openid-configuration`;
@@ -48,21 +48,21 @@ export const GET = withPermission({ sso: ['manage'] })(async (request) => {
 		});
 		if (!res.ok) {
 			return NextResponse.json(
-				{ error: `Discovery request failed (HTTP ${res.status}).` },
+				{ error: `发现请求失败（HTTP ${res.status}）。` },
 				{ status: 502 },
 			);
 		}
 		doc = (await res.json()) as Record<string, unknown>;
 	} catch (error) {
 		const aborted = error instanceof Error && error.name === 'AbortError';
-		return NextResponse.json(
-			{
-				error: aborted
-					? 'Discovery request timed out.'
-					: 'Could not reach the discovery endpoint.',
-			},
-			{ status: 504 },
-		);
+			return NextResponse.json(
+				{
+					error: aborted
+						? '发现请求超时。'
+						: '无法访问发现端点。',
+				},
+				{ status: 504 },
+			);
 	} finally {
 		clearTimeout(timeout);
 	}
@@ -71,7 +71,7 @@ export const GET = withPermission({ sso: ['manage'] })(async (request) => {
 	for (const key of ['issuer', 'authorization_endpoint', 'token_endpoint'] as const) {
 		if (typeof doc[key] !== 'string') {
 			return NextResponse.json(
-				{ error: `Discovery document is missing "${key}".` },
+				{ error: `发现文档缺少 "${key}" 字段。` },
 				{ status: 502 },
 			);
 		}

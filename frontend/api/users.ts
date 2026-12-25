@@ -12,7 +12,7 @@ export const usersApi = {
 	list: async (): Promise<ListResult> => {
 		const result = await authClient.admin.listUsers({ query: { limit: 200 } });
 		if (result.error) {
-			return { users: [], error: result.error.message ?? 'Failed to load users.' };
+			return { users: [], error: result.error.message ?? '加载用户失败。' };
 		}
 		const users: User[] = (result.data?.users ?? []).map((user) => ({
 			id: user.id,

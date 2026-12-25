@@ -22,6 +22,12 @@ const MODE_OPTIONS: { value: ThemeMode; label: string }[] = [
 	{ value: 'device', label: '默认' },
 ];
 
+// Localized role labels, same mapping as ProfileView's ROLE_LABELS.
+const ROLE_LABELS: Record<string, string> = {
+	admin: '管理员',
+	viewer: '查看者',
+};
+
 /**
  * The design ships these as single-color SVGs; painting them as a mask lets
  * one file take the row's text color in both schemes and on hover.
@@ -58,9 +64,11 @@ export const UserMenu = ({ version }: { version?: string }) => {
 	const { user } = data;
 	const initial = initials(user.name || user.email || '');
 	const fullName = user.name || user.email;
-	// Title-case the role, e.g. "admin" → "Admin".
+	// Localized role label, e.g. "admin" → "管理员"; unknown roles fall back
+	// to their title-cased raw value.
 	const roleLabel = user.role
-		? user.role.charAt(0).toUpperCase() + user.role.slice(1).toLowerCase()
+		? (ROLE_LABELS[user.role.toLowerCase()] ??
+			user.role.charAt(0).toUpperCase() + user.role.slice(1).toLowerCase())
 		: null;
 	// The second line is the email, unless the name already is the email.
 	const secondaryLine = user.name && user.name !== user.email ? user.email : roleLabel;

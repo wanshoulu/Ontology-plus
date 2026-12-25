@@ -52,7 +52,7 @@ import { TOOLBAR_BUTTON } from '@/common/SortMenu';
 
 const TYPE_LABELS: Record<TagItemType, string> = {
 	[TagItemType.Term]: '术语',
-	[TagItemType.Schema]: 'Schema',
+	[TagItemType.Schema]: '模式',
 	[TagItemType.Table]: '表',
 	[TagItemType.Column]: '列',
 	[TagItemType.ColumnAttribute]: '列属性',

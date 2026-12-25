@@ -49,14 +49,14 @@ export const POST = withPermission({ apiToken: ['manage'] })(async (req) => {
 	try {
 		body = (await req.json()) as { name?: unknown; expires_in_days?: unknown };
 	} catch {
-		return NextResponse.json({ error: 'A JSON body is required.' }, { status: 400 });
+		return NextResponse.json({ error: '需要 JSON 请求体。' }, { status: 400 });
 	}
 
 	const name = typeof body.name === 'string' ? body.name.trim() : '';
-	if (!name) return NextResponse.json({ error: 'A token name is required.' }, { status: 400 });
+	if (!name) return NextResponse.json({ error: '需要令牌名称。' }, { status: 400 });
 	if (name.length > MAX_NAME_LENGTH) {
 		return NextResponse.json(
-			{ error: `A token name may be at most ${MAX_NAME_LENGTH} characters.` },
+			{ error: `令牌名称最多不能超过 ${MAX_NAME_LENGTH} 个字符。` },
 			{ status: 400 },
 		);
 	}
@@ -65,11 +65,11 @@ export const POST = withPermission({ apiToken: ['manage'] })(async (req) => {
 	// which is what an unattended script usually wants.
 	const days = body.expires_in_days;
 	if (days != null && (typeof days !== 'number' || !Number.isFinite(days))) {
-		return NextResponse.json({ error: 'expires_in_days must be a number.' }, { status: 400 });
+		return NextResponse.json({ error: 'expires_in_days 必须是数字。' }, { status: 400 });
 	}
 	if (typeof days === 'number' && (days < 1 || days > MAX_EXPIRES_IN_DAYS)) {
 		return NextResponse.json(
-			{ error: `expires_in_days must be between 1 and ${MAX_EXPIRES_IN_DAYS}.` },
+			{ error: `expires_in_days 必须在 1 到 ${MAX_EXPIRES_IN_DAYS} 之间。` },
 			{ status: 400 },
 		);
 	}

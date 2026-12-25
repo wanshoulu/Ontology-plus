@@ -85,7 +85,7 @@ export const POST = withPermission({ chat: ['use'] })(async (req, { user }) => {
 			duplex: 'half',
 		});
 	} catch {
-		return new Response('Backend connection failed', {
+		return new Response('后端连接失败。', {
 			status: 502,
 			headers: { 'Content-Type': 'text/plain' },
 		});
@@ -101,9 +101,9 @@ export const POST = withPermission({ chat: ['use'] })(async (req, { user }) => {
 		try {
 			errorBody = await upstream.text();
 		} catch {
-			errorBody = `Upstream responded with ${upstream.status}`;
+			errorBody = `上游服务响应异常（状态码 ${upstream.status}）。`;
 		}
-		return new Response(errorBody || `Upstream responded with ${upstream.status}`, {
+		return new Response(errorBody || `上游服务响应异常（状态码 ${upstream.status}）。`, {
 			status: upstream.status || 502,
 			headers: { 'Content-Type': contentType },
 		});

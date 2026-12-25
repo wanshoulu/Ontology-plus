@@ -60,10 +60,23 @@ const extractServerCode = (data: unknown): string | undefined => {
 	return typeof code === 'string' ? code : undefined;
 };
 
+/**
+ * axios 生成的英文兜底文案（如 "Request failed with status code 400"、
+ * "Network Error"）替换为中文。取消（AbortController）原样透传，调用方
+ * 可能依赖 'canceled' 判断。
+ */
+const axiosFallbackMessage = (err: AxiosError): string => {
+	if (err.code === 'ERR_CANCELED') return err.message;
+	if (err.response == null) return '网络错误，无法连接到服务器。';
+	return `请求失败（状态码 ${err.response.status}）。`;
+};
+
 const errorHandler = (err: AxiosError): ApiError => {
 	const code = err.response != null ? extractServerCode(err.response.data) : undefined;
 	return {
-		message: (err.response != null && extractServerMessage(err.response.data)) || err.message,
+		message:
+			(err.response != null && extractServerMessage(err.response.data)) ||
+			axiosFallbackMessage(err),
 		error: true,
 		...(err.response != null ? { status: err.response.status } : {}),
 		...(code != null ? { code } : {}),
@@ -82,7 +95,7 @@ const errorHandlerBlob = async (err: AxiosError): Promise<ApiError> => {
 	} else {
 		message = extractServerMessage(data);
 	}
-	return { message: message || err.message, error: true };
+	return { message: message || axiosFallbackMessage(err), error: true };
 };
 
 const normalizeQueryParams = (params: QueryParams): QueryParams => {

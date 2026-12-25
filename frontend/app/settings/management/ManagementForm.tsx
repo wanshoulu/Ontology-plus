@@ -23,8 +23,7 @@ import { SqlQueryTimeoutCard } from './SqlQueryTimeoutCard';
 const COMPILATION_HINT =
 	'启用后，摄取服务会在启动时以及每 24 小时为所有已连接的数据库编译语义层。启用时还会立即触发一次编译。';
 
-const PAGE_HINT =
-	'为整个实例开启或关闭功能。更改会立即保存，并覆盖部署的环境配置和默认值。';
+const PAGE_HINT = '为整个实例开启或关闭功能。更改会立即保存，并覆盖部署的环境配置和默认值。';
 
 const SEMANTIC_COMPILATION_KEY = 'semantic_compilation_enabled' satisfies FeatureFlagKey;
 
@@ -56,6 +55,13 @@ const GROUPS_BEFORE_COMPILATION = FLAG_GROUPS.filter(
 	(group) => group.name === CATALOG_INGEST_GROUP,
 );
 const GROUPS_AFTER_COMPILATION = FLAG_GROUPS.filter((group) => group.name !== CATALOG_INGEST_GROUP);
+
+// group 值是注册表标识符（CATALOG_INGEST_GROUP 用其做 === 比较），仅在显示时映射为中文。
+const GROUP_LABELS: Record<string, string> = {
+	'Catalog Ingest': '目录摄取',
+	'Semantic Layer': '语义层',
+	Retrieval: '检索',
+};
 
 export const ManagementForm = ({
 	initialFlags,
@@ -142,7 +148,11 @@ export const ManagementForm = ({
 	};
 
 	const renderFlagGroup = (group: { name: string; keys: FeatureFlagKey[] }) => (
-		<SettingsSection key={group.name} title={group.name} bodyClassName="flex flex-col gap-3">
+		<SettingsSection
+			key={group.name}
+			title={GROUP_LABELS[group.name] ?? group.name}
+			bodyClassName="flex flex-col gap-3"
+		>
 			{group.keys.map(renderFlagCard)}
 		</SettingsSection>
 	);

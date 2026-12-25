@@ -27,19 +27,19 @@ export const PUT = withPermission({ featureFlag: ['manage'] })(async (req) => {
 	try {
 		raw = await req.json();
 	} catch {
-		return NextResponse.json({ error: 'Body must be JSON.' }, { status: 400 });
+		return NextResponse.json({ error: '请求体必须是 JSON。' }, { status: 400 });
 	}
 
 	const parsed = featureFlagBody.safeParse(raw);
 	if (!parsed.success) {
 		return NextResponse.json(
-			{ error: '`key` must be a string and `enabled` a boolean.' },
+			{ error: '`key` 必须是字符串，`enabled` 必须是布尔值。' },
 			{ status: 400 },
 		);
 	}
 	const { key, enabled } = parsed.data;
 	if (!isFeatureFlagKey(key)) {
-		return NextResponse.json({ error: `Unknown feature flag "${key}".` }, { status: 400 });
+		return NextResponse.json({ error: `未知的功能开关 "${key}"。` }, { status: 400 });
 	}
 
 	const value = enabled ? 'true' : 'false';
