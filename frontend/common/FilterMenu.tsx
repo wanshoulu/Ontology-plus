@@ -84,14 +84,14 @@ export const FilterDropdown = ({
 			{searchable && (
 				<>
 					<div className="flex items-start justify-between py-1.5 pr-4 pl-4 text-sm">
-						<span className="text-secondary">Filter By</span>
+						<span className="text-secondary">筛选依据</span>
 						{!single && selected.length > 0 && (
 							<button
 								type="button"
 								onClick={() => onChange([])}
 								className={LINK_BUTTON}
 							>
-								Deselect All
+								取消全选
 							</button>
 						)}
 					</div>
@@ -99,7 +99,7 @@ export const FilterDropdown = ({
 						borderless
 						value={query}
 						onChange={setQuery}
-						aria-label="Search filter options"
+						aria-label="搜索筛选项"
 						className="mb-1.5 w-full"
 					/>
 				</>
@@ -114,7 +114,7 @@ export const FilterDropdown = ({
 				)}
 				{shown.length === 0 ? (
 					<p className="py-1.5 pl-4 text-sm text-secondary">
-						{options.length === 0 ? 'Nothing to filter by' : 'No matches'}
+						{options.length === 0 ? '无可筛选项' : '无匹配结果'}
 					</p>
 				) : (
 					shown.map((option) => (
@@ -171,7 +171,7 @@ export const FilterPill = ({ isOpen, filtered }: { isOpen: boolean; filtered: bo
 				: 'border-action text-action-text group-hover:border-transparent group-hover:bg-[var(--color-action-button-hover)] group-hover:text-on-button'
 		}`}
 	>
-		{filtered ? 'Filtered' : 'All'}
+		{filtered ? '已筛选' : '全部'}
 		<Icon
 			name={IconName.ChevronDown}
 			className={`h-6 w-6 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
@@ -199,7 +199,7 @@ export const FilterMenu = ({ groups, selected, onChange, onReset }: FilterMenuPr
 				<button
 					type="button"
 					onClick={toggle}
-					aria-label="Filter"
+					aria-label="筛选"
 					aria-haspopup="dialog"
 					aria-expanded={open}
 					className={`inline-flex items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
@@ -216,7 +216,7 @@ export const FilterMenu = ({ groups, selected, onChange, onReset }: FilterMenuPr
 			{() => (
 				<div>
 					<div className="flex h-7 items-center justify-between pr-4 pl-4 text-sm">
-						<span className="text-secondary">Filter By</span>
+						<span className="text-secondary">筛选依据</span>
 						{active && (
 							<button
 								type="button"
@@ -226,7 +226,7 @@ export const FilterMenu = ({ groups, selected, onChange, onReset }: FilterMenuPr
 								}}
 								className={LINK_BUTTON}
 							>
-								Reset
+								重置
 							</button>
 						)}
 					</div>

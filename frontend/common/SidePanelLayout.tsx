@@ -107,7 +107,7 @@ const DragBar = ({
 		<div
 			role="separator"
 			aria-orientation="vertical"
-			aria-label="Resize panel"
+			aria-label="调整面板大小"
 			aria-valuemin={minWidth}
 			aria-valuemax={maxWidth}
 			aria-valuenow={width ?? undefined}
@@ -137,8 +137,8 @@ export const SidePanelLayout = ({
 	collapsedPanel,
 	children,
 	panelAriaLabel,
-	expandAriaLabel = 'Expand panel',
-	collapseAriaLabel = 'Collapse panel',
+	expandAriaLabel = '展开面板',
+	collapseAriaLabel = '收起面板',
 	className = '',
 	defaultCollapsed = false,
 	expandedWidthClass = 'w-[296px]',

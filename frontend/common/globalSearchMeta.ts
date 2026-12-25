@@ -51,31 +51,31 @@ export const searchObjectTypeFromHit = (
 };
 
 export const SEARCH_TYPE_LABEL: Record<SearchObjectType, string> = {
-	[SearchObjectType.Term]: 'Term',
-	[SearchObjectType.Attribute]: 'Column Attribute',
-	[SearchObjectType.SqlAttribute]: 'SQL Attribute',
-	[SearchObjectType.Analysis]: 'Analysis',
-	[SearchObjectType.PqlAnalysis]: 'PQL Analysis',
-	[SearchObjectType.Db]: 'Database',
-	[SearchObjectType.Schema]: 'Schema',
-	[SearchObjectType.Table]: 'Table',
-	[SearchObjectType.View]: 'View',
-	[SearchObjectType.Column]: 'Column',
-	[SearchObjectType.Tag]: 'Tag',
+	[SearchObjectType.Term]: '术语',
+	[SearchObjectType.Attribute]: '列属性',
+	[SearchObjectType.SqlAttribute]: 'SQL 属性',
+	[SearchObjectType.Analysis]: '分析',
+	[SearchObjectType.PqlAnalysis]: 'PQL 分析',
+	[SearchObjectType.Db]: '数据库',
+	[SearchObjectType.Schema]: '模式',
+	[SearchObjectType.Table]: '表',
+	[SearchObjectType.View]: '视图',
+	[SearchObjectType.Column]: '列',
+	[SearchObjectType.Tag]: '标签',
 };
 
 export const SEARCH_TYPE_TAB_LABEL: Record<SearchObjectType, string> = {
-	[SearchObjectType.Term]: 'Terms',
-	[SearchObjectType.Attribute]: 'Column Attributes',
-	[SearchObjectType.SqlAttribute]: 'SQL Attributes',
-	[SearchObjectType.Analysis]: 'Analyses',
-	[SearchObjectType.PqlAnalysis]: 'PQL Analyses',
-	[SearchObjectType.Db]: 'Databases',
-	[SearchObjectType.Schema]: 'Schemas',
-	[SearchObjectType.Table]: 'Tables',
-	[SearchObjectType.View]: 'Views',
-	[SearchObjectType.Column]: 'Columns',
-	[SearchObjectType.Tag]: 'Tags',
+	[SearchObjectType.Term]: '术语',
+	[SearchObjectType.Attribute]: '列属性',
+	[SearchObjectType.SqlAttribute]: 'SQL 属性',
+	[SearchObjectType.Analysis]: '分析',
+	[SearchObjectType.PqlAnalysis]: 'PQL 分析',
+	[SearchObjectType.Db]: '数据库',
+	[SearchObjectType.Schema]: '模式',
+	[SearchObjectType.Table]: '表',
+	[SearchObjectType.View]: '视图',
+	[SearchObjectType.Column]: '列',
+	[SearchObjectType.Tag]: '标签',
 };
 
 export const SEARCH_TYPE_ICON: Record<SearchObjectType, IconName> = {

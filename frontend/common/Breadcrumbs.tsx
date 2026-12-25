@@ -112,7 +112,7 @@ const CRUMB_HOVER =
 
 export const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
 	return (
-		<nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 pl-1 pr-5">
+		<nav aria-label="面包屑导航" className="flex min-w-0 items-center gap-0.5 pl-1 pr-5">
 			{items.map((item, i) => {
 				const isLast = i === items.length - 1;
 				const label = <Text text={item.label} />;

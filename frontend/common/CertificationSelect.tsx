@@ -75,8 +75,8 @@ export const CertificationSelect = ({
 					// status it is about to change as well as the action.
 					aria-label={
 						saving
-							? 'Saving Certification…'
-							: `Set Certification (${CERTIFICATION_LABEL[status]})`
+							? '正在保存认证…'
+							: `设置认证（${CERTIFICATION_LABEL[status]}）`
 					}
 					className={`group inline-flex items-center gap-1 rounded-lg transition-colors ${saving ? '' : 'hover:bg-action-light-hover'} ${saving ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
 				>

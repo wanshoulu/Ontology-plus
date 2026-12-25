@@ -10,10 +10,10 @@ export type CertificationBadgeStatus = CertificationStatus | 'error';
 
 /** Status text the badge shows, which a control wrapping one names itself with. */
 export const CERTIFICATION_LABEL: Record<CertificationBadgeStatus, string> = {
-	[CertificationStatus.Pending]: 'Pending Approval',
-	[CertificationStatus.Partial]: 'Partially Certified',
-	[CertificationStatus.Certified]: 'Certified',
-	error: 'Error',
+	[CertificationStatus.Pending]: '待审批',
+	[CertificationStatus.Partial]: '部分认证',
+	[CertificationStatus.Certified]: '已认证',
+	error: '错误',
 };
 
 // "AO-IL Status Ribbon": the status colour for the text, the same colour at 20% behind it.

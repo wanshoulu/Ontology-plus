@@ -91,8 +91,7 @@ const GlobalSearchTabsBar = ({
 
 const GlobalSearchLimitBanner = () => (
 	<p className="shrink-0 px-5 text-sm text-secondary">
-		Viewing top {GLOBAL_SEARCH_LIST_LIMIT} results - Try filtering to get a more accurate search
-		results
+		正在显示前 {GLOBAL_SEARCH_LIST_LIMIT} 条结果 - 尝试使用筛选以获得更准确的搜索结果
 	</p>
 );
 
@@ -140,16 +139,16 @@ const GlobalSearchBody = ({
 		{error !== null ? (
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
-				title="Search Is Unavailable"
+				title="搜索不可用"
 				description={error}
-				action={{ label: 'Try Again', onClick: onRetry }}
+				action={{ label: '重试', onClick: onRetry }}
 			/>
 		) : null}
 		{showPlaceholder ? (
 			// Nothing typed yet: the AO "Global Search" empty state, vertically centred.
 			<div className="flex h-full items-center justify-center py-[100px]">
 				<NoResults
-					message="Search data objects, semantic objects, tags, your items, # and more..."
+					message="搜索数据对象、语义对象、标签、你的项目、# 及更多..."
 					className="!gap-5 !pb-0"
 				/>
 			</div>
@@ -158,7 +157,7 @@ const GlobalSearchBody = ({
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
 				illustration={<Placeholders.NoResults />}
-				title="No Results Match Your Search"
+				title="无匹配的搜索结果"
 			/>
 		) : null}
 	</div>
@@ -209,7 +208,7 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 			.globalSearch(globalSearchRequest(trimmedQuery, selectedTab), abort)
 			.then((response) => {
 				if (abort.signal.aborted) return;
-				setListError(response.error ? (response.message ?? 'Request failed') : null);
+				setListError(response.error ? (response.message ?? '请求失败') : null);
 				setItems(globalSearchItemsFromResponse(response));
 				setResultKey(`${trimmedQuery}::${selectedTab}`);
 			});
@@ -343,8 +342,8 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 					<InputsSearch
 						value={query}
 						onChange={handleQueryChange}
-						placeholder="Search…"
-						aria-label="Search Auto Ontology"
+						placeholder="搜索…"
+						aria-label="搜索 Auto Ontology"
 						autoFocus
 						className="w-full"
 					/>
@@ -390,7 +389,7 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 				className="flex shrink-0 cursor-pointer items-center gap-1 border-t border-divider bg-surface-text-edit px-4 py-2 text-sm text-link transition-colors hover:text-link-hover"
 			>
 				<Icon name={IconName.Filters} className="h-6 w-6 shrink-0" />
-				Advanced Search
+				高级搜索
 			</button>
 		</Modal>
 	);
@@ -418,7 +417,7 @@ export const GlobalSearch = () => {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				aria-label="Search Auto Ontology"
+				aria-label="搜索 Auto Ontology"
 				aria-keyshortcuts="Meta+/ Control+/"
 				className="group inline-flex cursor-pointer items-center rounded-[28px] bg-surface-text-edit py-1.5 pl-3 pr-4 text-sm text-link hover:text-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link/40"
 			>

@@ -56,7 +56,7 @@ const Card = ({
 							iconOnly
 							type="button"
 							onClick={() => setExpanded(true)}
-							aria-label={`Expand ${title}`}
+							aria-label={`展开${title}`}
 						>
 							<Icon name={IconName.Expand} className="h-6 w-6" aria-hidden />
 						</Button>
@@ -90,7 +90,7 @@ const Card = ({
 							iconOnly
 							type="button"
 							onClick={() => setExpanded(false)}
-							aria-label={`Close ${title}`}
+							aria-label={`关闭${title}`}
 						>
 							<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 						</Button>
@@ -111,7 +111,7 @@ const Card = ({
 export const SqlCodeCard = ({
 	code,
 	displayCode = code,
-	title = 'SQL Code',
+	title = 'SQL 代码',
 	className,
 }: {
 	code: string;
@@ -140,7 +140,7 @@ export const SqlCodeCard = ({
 export const SqlCodeEditor = ({
 	value,
 	onChange,
-	title = 'SQL Code',
+	title = 'SQL 代码',
 	label = title,
 	placeholder = 'SELECT ...',
 	className,

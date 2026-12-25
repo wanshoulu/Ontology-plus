@@ -22,7 +22,7 @@ export type OwnerOption = {
 	image?: string | null;
 };
 
-const UNASSIGNED_LABEL = 'Unassigned';
+const UNASSIGNED_LABEL = '未分配';
 
 /** Design system "AO-IL Menu Items": 14/20 text, 4px vertical padding, 24px leading icon. */
 const ITEM_BASE =
@@ -150,8 +150,8 @@ const OwnersMenu = ({
 							if (list != null) moveOptionFocus(list, null, 1);
 						}
 					}}
-					placeholder="Search"
-					aria-label="Search owners"
+					placeholder="搜索"
+					aria-label="搜索负责人"
 					className="min-w-0 flex-1 bg-transparent text-sm leading-5 text-body outline-none placeholder:text-secondary"
 				/>
 				{query === '' ? (
@@ -160,7 +160,7 @@ const OwnersMenu = ({
 					// The search icon turns into a clear button once there is text.
 					<button
 						type="button"
-						aria-label="Clear search"
+						aria-label="清除搜索"
 						onClick={() => setQuery('')}
 						className="shrink-0 text-body"
 					>
@@ -170,7 +170,7 @@ const OwnersMenu = ({
 			</div>
 			<div
 				role="listbox"
-				aria-label="Owner"
+				aria-label="负责人"
 				className="min-h-0 overflow-y-auto pb-1.5"
 				onKeyDown={(event) => {
 					if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -184,7 +184,7 @@ const OwnersMenu = ({
 			>
 				{(showUnassigned || users.length > 0) && (
 					<>
-						<SectionHeading>Users</SectionHeading>
+						<SectionHeading>用户</SectionHeading>
 						{showUnassigned && (
 							<OwnerItem
 								owner={null}
@@ -209,7 +209,7 @@ const OwnersMenu = ({
 								<div className="h-px bg-divider" />
 							</div>
 						)}
-						<SectionHeading>Groups</SectionHeading>
+						<SectionHeading>群组</SectionHeading>
 						{groups.map((owner) => (
 							<OwnerItem
 								key={owner.id}
@@ -221,7 +221,7 @@ const OwnersMenu = ({
 					</>
 				)}
 				{empty && (
-					<p className="py-1.5 pl-4 text-sm leading-5 text-secondary">No owners found</p>
+					<p className="py-1.5 pl-4 text-sm leading-5 text-secondary">未找到负责人</p>
 				)}
 			</div>
 		</div>
@@ -272,7 +272,7 @@ export const OwnersSelect = ({
 					type="button"
 					onClick={toggle}
 					disabled={disabled}
-					aria-label="Owner"
+					aria-label="负责人"
 					aria-haspopup="listbox"
 					aria-expanded={open}
 					// "AO-IL Inputs and Dropdowns": 36px, 8px radius, divider border; the

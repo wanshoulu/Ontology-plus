@@ -56,7 +56,7 @@ type ProductSpinnerProps = {
  */
 export const ProductSpinner = ({
 	className = 'h-[55px] w-[55px]',
-	'aria-label': ariaLabel = 'Loading',
+	'aria-label': ariaLabel = '加载中',
 }: ProductSpinnerProps) => (
 	<span role="status" aria-label={ariaLabel} className={`inline-flex ${className}`}>
 		<span aria-hidden className="relative block h-full w-full animate-spin">

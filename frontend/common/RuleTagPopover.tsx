@@ -86,11 +86,11 @@ type RuleTagFormProps = Pick<
  * an untaggable kind (a Database, a Schema, an analysis) is not.
  */
 const taggableLabel = (count: number): string =>
-	`${count} taggable ${count === 1 ? 'item' : 'items'}`;
+	`${count} 个可标记项`;
 
 const RULE_HINT = [
-	'All search results will be labelled with the selected tags. Future items that match the search will be tagged automatically as well.',
-	'To manage or delete the rule, use the link below or go to Settings → Rules.',
+	'所有搜索结果都会打上所选标签。未来匹配该搜索的项目也会自动打上标签。',
+	'要管理或删除规则，请使用下方链接，或前往 设置 → 规则。',
 ];
 
 const ruleHint = (skipped: string | null): string[] =>
@@ -108,12 +108,12 @@ const skippedHint = (
 	const parts: string[] = [];
 	if (untaggable > 0) {
 		parts.push(
-			`${untaggable} of the ${total} results can't carry tags (Databases, Schemas and analyses can't), so the rule skips ${untaggable === 1 ? 'it' : 'them'}.`,
+			`${total} 个结果中有 ${untaggable} 个无法携带标签（数据库、模式和分析不能），规则将跳过它们。`,
 		);
 	}
 	if (capped > 0) {
 		parts.push(
-			`The rule only reaches the first ${listed} results; narrow the search to include the other ${capped}.`,
+			`规则仅覆盖前 ${listed} 个结果；请缩小搜索范围以包含其余 ${capped} 个。`,
 		);
 	}
 	return parts.join(' ');
@@ -183,7 +183,7 @@ const RuleTagForm = ({
 		setCreating(false);
 
 		if (response.error) {
-			setWriteError(response.message ?? 'Failed to create tag.');
+			setWriteError(response.message ?? '创建标签失败。');
 			return;
 		}
 		const created = response.data;
@@ -226,7 +226,7 @@ const RuleTagForm = ({
 					name={IconName.Lightning}
 					className="h-6 w-6 shrink-0 self-center text-body"
 				/>
-				<h3 className="text-sm font-semibold text-heading">Create a New Rule Based Tag</h3>
+				<h3 className="text-sm font-semibold text-heading">基于规则新建标签</h3>
 				<span className="text-xs text-secondary">{taggableLabel(itemsCount)}</span>
 				<InfoHint hint={ruleHint(skipped)} />
 			</div>
@@ -239,16 +239,16 @@ const RuleTagForm = ({
 							className="h-6 w-6 shrink-0 text-secondary"
 						/>
 						<label htmlFor="rule-name" className="text-sm font-semibold text-heading">
-							Rule Name
+							规则名称
 						</label>
-						<InfoHint hint="Every item this search matches is labelled with these tags, and so is every item that matches it later." />
+						<InfoHint hint="此搜索匹配到的每个项目都会打上这些标签，之后匹配的项目同样会。" />
 					</div>
 					<TextInput
 						id="rule-name"
 						type="text"
 						value={name}
 						onChange={(event) => setName(event.target.value)}
-						placeholder="Name This Rule and Save It!"
+						placeholder="为该规则命名并保存！"
 						autoFocus
 					/>
 				</div>
@@ -256,7 +256,7 @@ const RuleTagForm = ({
 				<div>
 					<p className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-heading">
 						<Icon name={IconName.Tag} className="h-6 w-6 shrink-0 text-secondary" />
-						Add Tag/s…
+						添加标签…
 					</p>
 
 					{selected.length > 0 ? (
@@ -281,8 +281,8 @@ const RuleTagForm = ({
 						<InputsSearch
 							value={search}
 							onChange={setSearch}
-							placeholder="Select or Search to Add a Tag…"
-							aria-label="Search tags"
+							placeholder="选择或搜索以添加标签…"
+							aria-label="搜索标签"
 							className="w-full"
 						/>
 						{/* Fixed rather than fitted: the panel hangs off its trigger, so a
@@ -300,7 +300,7 @@ const RuleTagForm = ({
 											className={`h-[26px] ${width}`}
 										/>
 									))}
-									<span className="sr-only">Loading tags</span>
+									<span className="sr-only">正在加载标签</span>
 								</div>
 							) : matches.length > 0 ? (
 								<ul className="flex flex-wrap gap-2">
@@ -328,15 +328,15 @@ const RuleTagForm = ({
 									className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-action-fill transition-colors hover:bg-action-light-hover disabled:cursor-default disabled:opacity-60 dark:text-action-text dark:hover:bg-action-light-hover"
 								>
 									<Icon name={IconName.Plus} className="h-6 w-6 shrink-0" />
-									{`${trimmedSearch} (Create Tag - Max. ${MAX_TAG_NAME_LENGTH})`}
+									{`${trimmedSearch} （新建标签 - 最多 ${MAX_TAG_NAME_LENGTH} 字）`}
 								</button>
 							) : (
 								<p className="px-2 text-xs text-secondary">
 									{options.length === 0
-										? 'No tags exist yet'
+										? '暂无标签'
 										: unselected.length === 0
-											? 'Every tag is already selected'
-											: 'No tag matches this search'}
+											? '所有标签均已选择'
+											: '没有标签匹配此搜索'}
 								</p>
 							)}
 						</div>
@@ -357,7 +357,7 @@ const RuleTagForm = ({
 					className="inline-flex items-center gap-1.5 text-sm text-link no-underline transition-colors hover:text-link-hover"
 				>
 					<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
-					Manage Rule Based Tags
+					管理基于规则的标签
 				</Link>
 				<Button
 					theme={ButtonTheme.Primary}
@@ -369,7 +369,7 @@ const RuleTagForm = ({
 						void handleApply();
 					}}
 				>
-					{saving ? 'Creating…' : 'Create'}
+					{saving ? '正在创建…' : '新建'}
 				</Button>
 			</div>
 		</>
@@ -398,7 +398,7 @@ export const RuleTagPopover = ({
 			<span
 				tabIndex={0}
 				role="group"
-				aria-label={`Create a Ruled Tag (unavailable): ${disabledReason}`}
+				aria-label={`新建规则标签（不可用）：${disabledReason}`}
 				className="inline-flex shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--color-action)]"
 			>
 				<Button
@@ -409,7 +409,7 @@ export const RuleTagPopover = ({
 					iconPosition="left"
 				>
 					<Icon name={IconName.Lightning} className="h-6 w-6" />
-					Create a Ruled Tag
+					新建规则标签
 				</Button>
 			</span>
 		</Hint>
@@ -426,7 +426,7 @@ export const RuleTagPopover = ({
 					iconPosition="left"
 				>
 					<Icon name={IconName.Lightning} className="h-6 w-6" />
-					Create a Ruled Tag
+					新建规则标签
 				</Button>
 			)}
 		>

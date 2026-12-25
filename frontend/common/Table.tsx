@@ -50,7 +50,7 @@ const defaultRangeText = ({
 	firstItemIndex: number;
 	lastItemIndex: number;
 	totalItems: number;
-}) => `${firstItemIndex}-${lastItemIndex} out of ${totalItems}`;
+}) => `第 ${firstItemIndex}-${lastItemIndex} 条，共 ${totalItems} 条`;
 
 /** The pager under a table (or, in a pop-up, in the footer): the Kaizen pager with the range text. */
 export const TablePager = ({

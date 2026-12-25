@@ -23,9 +23,9 @@ type CertifyAllMenuProps = {
 };
 
 const CHOICES = [
-	{ label: 'Certify All', certified: true, status: CertificationStatus.Certified },
+	{ label: '全部认证', certified: true, status: CertificationStatus.Certified },
 	{
-		label: `${CERTIFICATION_LABEL[CertificationStatus.Pending]} All`,
+		label: `全部${CERTIFICATION_LABEL[CertificationStatus.Pending]}`,
 		certified: false,
 		status: CertificationStatus.Pending,
 	},
@@ -46,7 +46,7 @@ export const CertifyAllMenu = ({ onApply }: CertifyAllMenuProps) => {
 		try {
 			await onApply(certified);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Failed to update certification');
+			setError(err instanceof Error ? err.message : '更新认证失败');
 		} finally {
 			setSaving(false);
 		}
@@ -65,14 +65,14 @@ export const CertifyAllMenu = ({ onApply }: CertifyAllMenuProps) => {
 				className="flex items-center"
 				panelClassName="min-w-[197px] overflow-hidden !border-0 !shadow-menu py-1.5"
 				trigger={({ open, toggle }) => (
-					<Hint text={saving ? 'Saving Certification…' : 'Certify All'}>
+					<Hint text={saving ? '正在保存认证…' : '全部认证'}>
 						<button
 							type="button"
 							onClick={(event) => {
 								if (saving) return;
 								toggle(event);
 							}}
-							aria-label="Certify All"
+							aria-label="全部认证"
 							aria-haspopup="menu"
 							aria-expanded={open}
 							// `aria-disabled` rather than `disabled`, so the focus survives the save.

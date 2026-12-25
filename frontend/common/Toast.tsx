@@ -50,7 +50,7 @@ const VariantIcon = ({ variant }: { variant: ToastVariant }) => {
 };
 
 const defaultTitle: Record<ToastVariant, string | undefined> = {
-	[ToastVariant.Error]: 'Error',
+	[ToastVariant.Error]: '错误',
 	[ToastVariant.Success]: undefined,
 	[ToastVariant.Info]: undefined,
 	[ToastVariant.Loading]: undefined,
@@ -134,7 +134,7 @@ export const Toast = ({
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Dismiss notification"
+					aria-label="关闭通知"
 				>
 					<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
 				</Button>

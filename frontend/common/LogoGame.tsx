@@ -318,7 +318,7 @@ export const LogoGame = ({ onClose, returnFocusRef }: LogoGameProps) => {
 					ctx.textAlign = 'right';
 					ctx.textBaseline = 'middle';
 					ctx.font = '600 20px system-ui, sans-serif';
-					ctx.fillText(`Game over · ${state.stack.length - 1}`, right, middle);
+					ctx.fillText(`游戏结束 · ${state.stack.length - 1}`, right, middle);
 				}
 			}
 			frame = requestAnimationFrame(loop);
@@ -335,7 +335,7 @@ export const LogoGame = ({ onClose, returnFocusRef }: LogoGameProps) => {
 			ref={dialogRef}
 			role="dialog"
 			aria-modal="true"
-			aria-label="Tower Blocks"
+			aria-label="搭塔游戏"
 			tabIndex={-1}
 			className="fixed inset-0 z-[10000] bg-overlay-popup outline-none"
 		>
@@ -351,7 +351,7 @@ export const LogoGame = ({ onClose, returnFocusRef }: LogoGameProps) => {
 					ref={closeRef}
 					type="button"
 					onClick={onClose}
-					aria-label="Close game"
+					aria-label="关闭游戏"
 					className="pointer-events-auto absolute top-0 right-0 flex size-12 cursor-pointer items-center justify-center rounded-full text-light transition-colors hover:bg-action-light-hover hover:text-action-text"
 				>
 					<svg

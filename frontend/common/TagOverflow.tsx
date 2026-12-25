@@ -53,7 +53,7 @@ export const TagOverflow = ({ tags }: { tags: string[] }) => {
 
 	const hidden = tags.slice(visible);
 	if (tags.length === 0)
-		return <span className="inline-flex h-6 items-center text-sm text-disabled">None</span>;
+		return <span className="inline-flex h-6 items-center text-sm text-disabled">无</span>;
 	return (
 		<span ref={boxRef} className="relative block w-full min-w-0 overflow-hidden">
 			{/* Measures every tag at its natural width; never seen. */}

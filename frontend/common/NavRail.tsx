@@ -28,19 +28,19 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-	{ designIcon: 'chat', href: '/chat', label: 'Chat' },
-	{ designIcon: 'discovery', href: '/discovery', label: 'Discovery' },
-	{ designIcon: 'glossary', href: '/terms', label: 'Glossary' },
-	{ designIcon: 'observability', href: '/analysis', label: 'Analyses' },
-	{ designIcon: 'exploration', href: '/exploration', label: 'Exploration' },
-	{ designIcon: 'data', href: '/data', label: 'Data' },
-	{ icon: IconName.ChartLine, href: '/analytics', label: 'Analytics', adminOnly: true },
+	{ designIcon: 'chat', href: '/chat', label: '对话' },
+	{ designIcon: 'discovery', href: '/discovery', label: '发现' },
+	{ designIcon: 'glossary', href: '/terms', label: '术语表' },
+	{ designIcon: 'observability', href: '/analysis', label: '分析' },
+	{ designIcon: 'exploration', href: '/exploration', label: '探索' },
+	{ designIcon: 'data', href: '/data', label: '数据' },
+	{ icon: IconName.ChartLine, href: '/analytics', label: '统计', adminOnly: true },
 	// Settings is admin-only and now also contains Users and Single Sign-On
 	// (see app/settings/*). Viewers don't see it.
 	{
 		designIcon: 'settings',
 		href: '/settings',
-		label: 'Settings',
+		label: '设置',
 		adminOnly: true,
 	},
 ];

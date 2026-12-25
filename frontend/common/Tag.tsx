@@ -104,7 +104,7 @@ export const Tag = ({
 						className="-mr-1 h-5 w-5 shrink-0"
 						aria-hidden
 					/>
-					<span className="sr-only">Has an associated rule</span>
+					<span className="sr-only">有关联规则</span>
 				</>
 			) : null}
 		</>
@@ -128,11 +128,11 @@ export const Tag = ({
 		<span className={className} style={style}>
 			{content}
 			{onRemove != null && (
-				<Hint text={`Remove ${label}`}>
+				<Hint text={`移除${label}`}>
 					<button
 						type="button"
 						onClick={onRemove}
-						aria-label={`Remove ${label}`}
+						aria-label={`移除${label}`}
 						className="-mr-1 ml-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-action-light-hover"
 					>
 						<Icon name={IconName.CloseXSmall} className="h-6 w-6" aria-hidden />

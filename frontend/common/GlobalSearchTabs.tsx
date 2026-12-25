@@ -65,7 +65,7 @@ export const GlobalSearchTabs = ({
 	return (
 		<div
 			role="tablist"
-			aria-label="Search result types"
+			aria-label="搜索结果类型"
 			className={`flex flex-wrap gap-2 ${className}`}
 		>
 			<button
@@ -76,7 +76,7 @@ export const GlobalSearchTabs = ({
 				className={tabClass(selected === GLOBAL_SEARCH_ALL_TAB)}
 			>
 				<Icon name={IconName.Exploration} className="h-6 w-6 shrink-0" />
-				<span className="text-sm font-semibold">All</span>
+				<span className="text-sm font-semibold">全部</span>
 				<span className="text-sm font-normal">{allCount.toLocaleString()}</span>
 			</button>
 			{typeTabs.map((type) => {

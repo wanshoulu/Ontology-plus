@@ -30,7 +30,7 @@ const UnassignedIcon = () => (
 /** Just the owner's avatar: a photo or initials, the group glyph, or the unassigned mark. */
 export const OwnerAvatar = ({ owner }: { owner?: OwnerLabelOwner | null }) => {
 	// The avatar is a picture; the name rides beside it as text for a screen reader.
-	const name = owner == null ? 'Unassigned' : owner.name;
+	const name = owner == null ? '未分配' : owner.name;
 	const avatar =
 		owner == null ? (
 			<UnassignedIcon />
@@ -51,7 +51,7 @@ export const OwnerAvatar = ({ owner }: { owner?: OwnerLabelOwner | null }) => {
 	return (
 		<>
 			{avatar}
-			<span className="sr-only">{`Owner: ${name}`}</span>
+			<span className="sr-only">{`负责人：${name}`}</span>
 		</>
 	);
 };
@@ -75,7 +75,7 @@ export const OwnerLabel = ({
 				}`}
 			>
 				<UnassignedIcon />
-				<span className="truncate">Unassigned</span>
+				<span className="truncate">未分配</span>
 			</span>
 		);
 	}

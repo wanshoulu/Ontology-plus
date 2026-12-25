@@ -36,7 +36,7 @@ export const MembersSelect = ({
 	onChange,
 	id,
 	variant = 'tags',
-	placeholder = 'Select members',
+	placeholder = '选择成员',
 }: {
 	options: Owner[];
 	value: string[];
@@ -60,14 +60,14 @@ export const MembersSelect = ({
 	const sections = [
 		{
 			kind: 'user',
-			title: 'Users',
-			allLabel: 'All Users',
+			title: '用户',
+			allLabel: '全部用户',
 			rows: matches.filter((o) => o.kind === 'user'),
 		},
 		{
 			kind: 'group',
-			title: 'Groups',
-			allLabel: 'All Groups',
+			title: '群组',
+			allLabel: '全部群组',
 			rows: matches.filter((o) => o.kind === 'group'),
 		},
 	].filter((section) => section.rows.length > 0);
@@ -164,7 +164,7 @@ export const MembersSelect = ({
 							iconOnly
 							type="button"
 							onClick={toggle}
-							aria-label="Add member"
+							aria-label="添加成员"
 						>
 							<Icon name={IconName.AddPlus} className="h-6 w-6" aria-hidden />
 						</Button>
@@ -177,8 +177,8 @@ export const MembersSelect = ({
 							<input
 								value={query}
 								onChange={(event) => setQuery(event.target.value)}
-								placeholder="Search"
-								aria-label="Search users and groups"
+								placeholder="搜索"
+								aria-label="搜索用户和群组"
 								autoFocus
 								autoComplete="off"
 								className="min-w-0 flex-1 bg-transparent text-sm leading-5 text-body outline-none placeholder:text-secondary"
@@ -192,12 +192,12 @@ export const MembersSelect = ({
 						<div
 							className="max-h-80 overflow-y-auto pb-1.5"
 							role="listbox"
-							aria-label="Members"
+							aria-label="成员"
 							aria-multiselectable
 							onKeyDown={moveOptionFocus}
 						>
 							{sections.length === 0 ? (
-								<p className="px-4 py-2 text-sm text-disabled">No matches</p>
+								<p className="px-4 py-2 text-sm text-disabled">无匹配结果</p>
 							) : (
 								sections.map((section, index) => (
 									<div key={section.kind}>

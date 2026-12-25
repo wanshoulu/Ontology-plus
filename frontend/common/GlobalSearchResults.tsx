@@ -287,7 +287,7 @@ const TypeTag = ({ kind, label }: { kind: SearchObjectType; label: string }) => 
 const CardBreadcrumbs = ({ crumbs }: { crumbs: GlobalSearchItem['breadcrumbs'] }) => (
 	<div
 		className="flex min-w-0 items-center gap-0.5 border-t border-divider px-3 py-1.5"
-		aria-label="Location"
+		aria-label="位置"
 	>
 		{crumbs.map((crumb, index) => {
 			const icon = SEARCH_TYPE_ICON[crumb.type as SearchObjectType];
@@ -310,7 +310,7 @@ const CardBreadcrumbs = ({ crumbs }: { crumbs: GlobalSearchItem['breadcrumbs'] }
 const CardTermFooter = ({ name }: { name: string }) => (
 	<div
 		className="flex min-w-0 items-center gap-1 border-t border-divider px-3 py-1.5"
-		aria-label="Term"
+		aria-label="术语"
 	>
 		<Icon
 			name={SEARCH_TYPE_ICON[SearchObjectType.Term]}
@@ -426,7 +426,7 @@ export const GlobalSearchResults = ({
 									)}
 									{snippet != null && (
 										<span className="min-w-0 flex-1 truncate text-sm text-body">
-											(match description:{' '}
+											(匹配描述：{' '}
 											<HighlightedText text={snippet} query={query} />)
 										</span>
 									)}
@@ -438,7 +438,7 @@ export const GlobalSearchResults = ({
 													className="h-6 w-6 shrink-0 text-body"
 												/>
 												<span className="text-sm font-semibold text-body">
-													Tags
+													标签
 												</span>
 												{item.tags.slice(0, MAX_CARD_TAGS).map((tag) => (
 													<Tag
@@ -450,7 +450,7 @@ export const GlobalSearchResults = ({
 												{item.tags.length > MAX_CARD_TAGS && (
 													<span
 														className="text-sm text-secondary"
-														aria-label={`${item.tags.length - MAX_CARD_TAGS} more tags`}
+														aria-label={`还有 ${item.tags.length - MAX_CARD_TAGS} 个标签`}
 													>
 														…
 													</span>
@@ -467,7 +467,7 @@ export const GlobalSearchResults = ({
 									<div className={`flex min-w-0 flex-col gap-1 ${CARD_INDENT}`}>
 										{item.synonyms && item.synonyms.length > 0 ? (
 											<p className="min-w-0 truncate text-xs text-secondary">
-												<span className="text-secondary">Synonyms: </span>
+												<span className="text-secondary">同义词：</span>
 												{item.synonyms.map((synonym, index) => (
 													<span key={`${item.id}-${synonym}`}>
 														{index > 0 ? ', ' : null}
@@ -488,10 +488,10 @@ export const GlobalSearchResults = ({
 						{/* A quick way to the object's own page: a link beside the card's own, not inside it,
 						    so a plain click on the card can still open the Quick View. */}
 						{showGoTo && (
-							<Hint text="Go to Single Page">
+							<Hint text="前往单页视图">
 								<Link
 									href={href}
-									aria-label={`Go to ${item.name ?? item.id}`}
+									aria-label={`前往${item.name ?? item.id}`}
 									onClick={() => {
 										if (!openInNewTab) onNavigate();
 									}}

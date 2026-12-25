@@ -78,7 +78,7 @@ export type ComposerEditValue = string | string[];
 
 export const LabelList = ({ values }: { values: string[] }) => {
 	const nonEmptyValues = values.filter((v) => v.trim() !== '');
-	if (nonEmptyValues.length === 0) return <span className="text-disabled">None</span>;
+	if (nonEmptyValues.length === 0) return <span className="text-disabled">无</span>;
 	return (
 		<ul className="flex flex-wrap gap-1">
 			{nonEmptyValues.map((v, i) => (
@@ -92,7 +92,7 @@ export const LabelList = ({ values }: { values: string[] }) => {
 
 export const ZonesRow = ({ zones }: { zones: TermZone[] }) => (
 	<div className="mt-2 flex flex-wrap items-center gap-1.5">
-		<span className="text-xs text-secondary">Zones:</span>
+		<span className="text-xs text-secondary">区域：</span>
 		{zones.length > 0 ? (
 			zones.map((zone) => (
 				<Tag key={zone.id} label={zone.name} color={zone.color} muted={!zone.enabled} />
@@ -222,7 +222,7 @@ const CatalogCard = ({
 				<Tooltip slotContent={info} side="bottom" align="start" className={TOOLTIP_CLASS}>
 					<button
 						type="button"
-						aria-label={`About ${title}`}
+						aria-label={`关于${title}`}
 						className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-body transition-colors hover:bg-action-light-hover hover:text-action-text"
 					>
 						<Icon name={IconName.Info} className="h-6 w-6" />
@@ -242,15 +242,15 @@ const CatalogCard = ({
  */
 const RIBBON: Record<CertificationStatus, { label: string; tone: string }> = {
 	[CertificationStatus.Certified]: {
-		label: 'Certified',
+		label: '已认证',
 		tone: 'bg-success-bg text-success',
 	},
 	[CertificationStatus.Partial]: {
-		label: 'Partially Certified',
+		label: '部分认证',
 		tone: 'bg-warning-bg text-warning',
 	},
 	[CertificationStatus.Pending]: {
-		label: 'Pending Certification',
+		label: '待认证',
 		tone: 'bg-link-hover-bg text-link-hover',
 	},
 };
@@ -353,7 +353,7 @@ const CertificationCellsCard = ({
 	editing: boolean;
 	onChange?: (id: string, certified: boolean) => void | boolean | Promise<void | boolean>;
 }) => (
-	<CatalogCard title="Certification" icon={IconName.CertificationMark}>
+	<CatalogCard title="认证" icon={IconName.CertificationMark}>
 		<ul className="grid auto-cols-fr grid-flow-col divide-x divide-divider">
 			{cells.map((cell) => (
 				<li
@@ -417,7 +417,7 @@ const SideChipsCard = ({
 		>
 			<ul className="flex flex-wrap gap-2 p-3">
 				{chips.length === 0 ? (
-					<li className="flex h-6 items-center text-sm text-disabled">None</li>
+					<li className="flex h-6 items-center text-sm text-disabled">无</li>
 				) : (
 					chips.map((chip) => (
 						<li key={chip.id} className="max-w-full">
@@ -485,13 +485,13 @@ const DescriptionSuggestion = ({
 			.then((result) => {
 				if (cancelled) return;
 				if (result == null || result.trim() === '') {
-					setError('No suggestion available');
+					setError('暂无可用的建议');
 					return;
 				}
 				setSuggestion(result);
 			})
 			.catch(() => {
-				if (!cancelled) setError('Failed to generate a suggestion');
+				if (!cancelled) setError('生成建议失败');
 			})
 			.finally(() => {
 				if (!cancelled) setLoading(false);
@@ -517,14 +517,14 @@ const DescriptionSuggestion = ({
 							width={24}
 							height={16}
 						/>
-						<h3 className="text-sm font-semibold text-body">Description Suggestion</h3>
+						<h3 className="text-sm font-semibold text-body">描述建议</h3>
 					</div>
 					<div className="flex items-center gap-1">
 						{suggestion != null ? (
 							<>
 								<button
 									type="button"
-									aria-label="Copy suggestion"
+									aria-label="复制建议"
 									onClick={() => void navigator.clipboard?.writeText(suggestion)}
 									className="inline-flex h-6 w-6 items-center justify-center rounded text-body transition-colors hover:bg-action-light-hover hover:text-action-text"
 								>
@@ -535,7 +535,7 @@ const DescriptionSuggestion = ({
 									size={Size.SMALL}
 									onClick={() => onApply(suggestion)}
 								>
-									Apply as Description
+									应用为描述
 								</Button>
 							</>
 						) : null}
@@ -544,8 +544,8 @@ const DescriptionSuggestion = ({
 				<div className="px-3 py-2 text-sm text-body">
 					{loading ? (
 						<span className="flex items-center gap-2 text-secondary">
-							<Spinner aria-label="Generating suggestion" className="h-3.5 w-3.5" />
-							Generating suggestion…
+							<Spinner aria-label="正在生成建议" className="h-3.5 w-3.5" />
+							正在生成建议…
 						</span>
 					) : suggestion != null ? (
 						suggestion
@@ -561,7 +561,7 @@ const DescriptionSuggestion = ({
 		<div className="mt-3 rounded-lg border border-action/40 bg-action/[0.06] p-4 dark:border-action/30 dark:bg-action-light-hover">
 			<div className="flex items-center justify-between gap-3">
 				<h3 className="text-xs font-semibold uppercase text-action-fill dark:text-action-text">
-					Description Suggestion
+					描述建议
 				</h3>
 				{suggestion != null && (
 					<Button
@@ -570,15 +570,15 @@ const DescriptionSuggestion = ({
 						type="button"
 						onClick={() => onApply(suggestion)}
 					>
-						Apply as Description
+						应用为描述
 					</Button>
 				)}
 			</div>
 			<div className="mt-2 text-sm text-body">
 				{loading ? (
 					<span className="flex items-center gap-2 italic text-action-fill/70 dark:text-action-text/70">
-						<Spinner aria-label="Generating suggestion" className="h-3.5 w-3.5" />
-						Generating suggestion…
+						<Spinner aria-label="正在生成建议" className="h-3.5 w-3.5" />
+						正在生成建议…
 					</span>
 				) : suggestion != null ? (
 					suggestion
@@ -644,7 +644,7 @@ const EditableTextCard = ({
 						value={value}
 						onChange={handleChange}
 						rows={Math.max(1, value.split('\n').length)}
-						placeholder="Enter Description Text"
+						placeholder="输入描述文本"
 						aria-label={section.title}
 					/>
 				</div>
@@ -681,13 +681,13 @@ const EditableTextCard = ({
 					>
 						{saving ? (
 							<>
-								<Spinner aria-label="Saving" className="h-3.5 w-3.5" />
-								Saving…
+								<Spinner aria-label="正在保存" className="h-3.5 w-3.5" />
+								正在保存…
 							</>
 						) : (
 							<>
 								<Icon name={IconName.Save} className="h-6 w-6" aria-hidden />
-								Save
+								保存
 							</>
 						)}
 					</Button>
@@ -734,7 +734,7 @@ const EditableTagListCard = ({
 						value={tags}
 						onChange={handleChange}
 						autoFocus={autoFocus}
-						placeholder="Type a Value And Press Enter"
+						placeholder="输入值后按回车"
 						ariaLabel={section.title}
 					/>
 				</div>
@@ -750,13 +750,13 @@ const EditableTagListCard = ({
 					value={tags}
 					onChange={handleChange}
 					autoFocus={autoFocus}
-					placeholder="Type a Value And Press Enter"
+					placeholder="输入值后按回车"
 					ariaLabel={section.title}
 				/>
 			</div>
 			<p className="mt-2 text-xs text-secondary">
 				{section.hint ??
-					'Press Enter or comma to add. Backspace to remove the last tag. Paste comma-separated values to add many at once.'}
+					'按回车或逗号添加。按退格键移除最后一个标签。粘贴以逗号分隔的值可一次添加多个。'}
 			</p>
 		</div>
 	);
@@ -782,7 +782,7 @@ const ReadOnlyTagList = ({
 		>
 			<h2 className="text-sm font-semibold text-heading">{title}</h2>
 			{nonEmptyValues.length === 0 ? (
-				<p className="mt-3 flex h-6 items-center text-sm italic text-disabled">None</p>
+				<p className="mt-3 flex h-6 items-center text-sm italic text-disabled">无</p>
 			) : (
 				<ul className="mt-3 flex flex-wrap gap-1.5">
 					{nonEmptyValues.map((v, i) => (
@@ -847,8 +847,8 @@ const EditableEntityTagsCard = ({
 						unassigned.length === 0 ? (
 							<p className="px-3 py-1.5 text-xs text-secondary">
 								{section.options.length === 0
-									? 'No tags exist yet'
-									: 'Every tag is already applied'}
+									? '暂无标签'
+									: '所有标签均已添加'}
 							</p>
 						) : undefined
 					}
@@ -861,7 +861,7 @@ const EditableEntityTagsCard = ({
 							iconPosition="left"
 						>
 							<Icon name={IconName.Plus} className="h-6 w-6" />
-							Add Tag
+							添加标签
 						</Button>
 					)}
 				/>
@@ -1034,7 +1034,7 @@ function renderComposerSection(
 										height={32}
 										className="hidden dark:block"
 									/>
-									<p>Enter Description Text</p>
+									<p>输入描述文本</p>
 								</div>
 							) : (
 								<p className="p-3 text-sm text-body">{section.body}</p>
@@ -1047,7 +1047,7 @@ function renderComposerSection(
 							/>
 						) : null}
 						{section.certification?.entity ? (
-							<CatalogCard title="Certification" icon={IconName.CertificationMark}>
+							<CatalogCard title="认证" icon={IconName.CertificationMark}>
 								<div className="flex items-center justify-between gap-4 p-3 text-sm text-body">
 									<span className="flex items-center gap-1">
 										<Icon
@@ -1101,7 +1101,7 @@ function renderComposerSection(
 					>
 						<div className="px-2 py-1.5 text-sm text-body">
 							{values.length === 0 ? (
-								<span className="flex h-6 items-center text-disabled">None</span>
+								<span className="flex h-6 items-center text-disabled">无</span>
 							) : (
 								<ul className="flex flex-wrap gap-1">
 									{values.map((v, i) => (
@@ -1224,7 +1224,7 @@ function renderComposerSection(
 										: [];
 									if (catalog && tagValues.length === 0) {
 										// The design's disabled text colour: there is nothing to show.
-										return <span className="text-disabled">None</span>;
+										return <span className="text-disabled">无</span>;
 									}
 									if (catalog) {
 										// One line: the tags that fit, then "…" with the rest in a tooltip.
@@ -1243,7 +1243,7 @@ function renderComposerSection(
 													className="h-6 w-6 shrink-0"
 												/>
 												<span className="truncate">
-													{typeName || 'Unknown type'}
+													{typeName || '未知类型'}
 												</span>
 											</span>
 										</Hint>
@@ -1379,7 +1379,7 @@ function renderComposerSection(
 								}
 								if (failed > 0) {
 									throw new Error(
-										`Could not update the certification of ${failed} of ${attempted} rows.`,
+										`有 ${failed} 行（共 ${attempted} 行）的认证状态更新失败。`,
 									);
 								}
 							}
@@ -1405,7 +1405,7 @@ function renderComposerSection(
 					className="flex min-h-[min(50dvh,420px)] flex-col items-center justify-center gap-4 rounded-lg border border-divider bg-surface-default/70 px-8 py-12"
 					role="status"
 				>
-					<Spinner aria-label="Loading" />
+					<Spinner aria-label="加载中" />
 					<p className="text-sm font-semibold text-secondary">{section.message}</p>
 				</div>
 			);
@@ -1483,8 +1483,8 @@ function renderComposerSection(
 										}
 										console.log('edit sql section', section.id);
 									}}
-									aria-label={`Edit ${section.title}`}
-									title="Edit"
+									aria-label={`编辑${section.title}`}
+									title="编辑"
 								>
 									<Icon name={IconName.Pencil} className="h-6 w-6" />
 								</Button>
@@ -1690,7 +1690,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 			setSaving(false);
 
 			if (res.error) {
-				setSaveError(res.message ?? 'Failed to save changes');
+				setSaveError(res.message ?? '保存更改失败');
 				return;
 			}
 
@@ -1721,7 +1721,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 				>
 					<div className="border-b border-divider pb-4">
 						<p className="text-xs font-semibold uppercase text-secondary">
-							PDF preview
+							PDF 预览
 							{pdfPageName ? (
 								<span className="ml-2 font-normal normal-case text-body dark:text-secondary">
 									{pdfPageName}
@@ -1742,7 +1742,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 						{sections.map((s, i) => (
 							<li key={i} className="text-body">
 								<span className="font-semibold">
-									{isComposerSection(s) ? composerSectionHeading(s) : 'Section'}
+									{isComposerSection(s) ? composerSectionHeading(s) : '区块'}
 								</span>
 							</li>
 						))}
@@ -1755,7 +1755,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 								type="button"
 								onClick={() => handleIsPDF(false)}
 							>
-								Close PDF Preview
+								关闭 PDF 预览
 							</Button>
 						</div>
 					) : null}
@@ -1778,7 +1778,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 							}}
 						>
 							<Icon name={IconName.Edit} className="h-6 w-6" />
-							Edit
+							编辑
 						</Button>
 					)}
 					{!catalogStyle && hasEditableSections && entityId && !isEditingActive && (
@@ -1794,7 +1794,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 							iconPosition="left"
 						>
 							<Icon name={IconName.Pencil} className="h-6 w-6" />
-							Edit
+							编辑
 						</Button>
 					)}
 					{catalogStyle && isEditingActive && (
@@ -1810,7 +1810,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 									onCancel?.();
 								}}
 							>
-								Discard
+								放弃更改
 							</Button>
 							{inlineSaveSectionId == null && (
 								<Button
@@ -1822,10 +1822,10 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 									}}
 								>
 									{saving ? (
-										<Spinner aria-label="Saving" className="h-6 w-6" />
+										<Spinner aria-label="正在保存" className="h-6 w-6" />
 									) : null}
 									{saving ? (
-										'Saving…'
+										'正在保存…'
 									) : (
 										<>
 											<Icon
@@ -1833,7 +1833,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 												className="h-6 w-6"
 												aria-hidden
 											/>
-											Save
+											保存
 										</>
 									)}
 								</Button>
@@ -1854,7 +1854,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 									onCancel?.();
 								}}
 							>
-								Cancel
+								取消
 							</Button>
 							{inlineSaveSectionId == null && (
 								<Button
@@ -1869,8 +1869,8 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 								>
 									{saving ? (
 										<>
-											<Spinner aria-label="Saving" className="h-3.5 w-3.5" />
-											Saving…
+											<Spinner aria-label="正在保存" className="h-3.5 w-3.5" />
+											正在保存…
 										</>
 									) : (
 										<>
@@ -1879,7 +1879,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 												className="h-6 w-6"
 												aria-hidden
 											/>
-											Save
+											保存
 										</>
 									)}
 								</Button>
@@ -1920,10 +1920,10 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 		const titleBlock = (
 			<div className="flex min-w-0 flex-1 items-center gap-2">
 				{back != null && !isEditingActive && !saving ? (
-					<Hint text={`Go back to ${back.label}`}>
+					<Hint text={`返回${back.label}`}>
 						<Link
 							href={back.href}
-							aria-label={`Go back to ${back.label}`}
+							aria-label={`返回${back.label}`}
 							className={`inline-flex shrink-0 items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
 						>
 							<Icon name={IconName.ChevronDoubleLeft} className="h-6 w-6" />
@@ -1946,7 +1946,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 							onChange={(e) => {
 								pendingEditsRef.current.name = e.target.value;
 							}}
-							aria-label="Name"
+							aria-label="名称"
 							className="min-w-0"
 							// The box hugs the name: the field is as wide as its text.
 							fieldClassName="h-auto! field-sizing-content min-w-24 border-transparent! bg-transparent! px-0! py-0.5! text-sm! font-normal text-body focus:border-transparent! focus:ring-0!"
@@ -1962,7 +1962,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 						onChange={(e) => {
 							pendingEditsRef.current.name = e.target.value;
 						}}
-						aria-label="Name"
+						aria-label="名称"
 					/>
 				) : (
 					<div className="min-w-0">
@@ -2063,8 +2063,8 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 											◇
 										</div>
 									}
-									title="Nothing Selected Yet"
-									description="Pick a database, schema, table, column, or field in the explorer to load metadata, descriptions, and related entities."
+									title="尚未选择任何内容"
+									description="在资源管理器中选择数据库、模式、表、列或字段，以加载元数据、描述和相关实体。"
 								/>
 							) : (
 								sections.map((section, i) => {
@@ -2082,7 +2082,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 													typeof (section as { title: unknown }).title ===
 														'string'
 														? (section as { title: string }).title
-														: 'Section'}
+														: '区块'}
 												</h2>
 												<pre className="mt-2 max-h-40 overflow-auto rounded bg-surface-header p-2 text-xs text-body">
 													{JSON.stringify(section, null, 2)}
@@ -2164,7 +2164,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 													{catalogStyle &&
 													section.certification?.entity ? (
 														<CatalogCard
-															title="Certification"
+															title="认证"
 															icon={IconName.CertificationMark}
 														>
 															<div className="flex items-center justify-between gap-4 p-3 text-sm text-body">
@@ -2238,7 +2238,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 						Object.keys(entityUpdatingProperties).length > 0 ? (
 							<div className="mt-6 rounded-lg border border-dashed border-divider p-3">
 								<p className="mb-2 text-xs font-semibold uppercase text-secondary">
-									Entity updates (preview)
+									实体更新（预览）
 								</p>
 								<ul className="space-y-1 text-xs text-body dark:text-secondary">
 									{Object.entries(entityUpdatingProperties).map(([k, v]) => (

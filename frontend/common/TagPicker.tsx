@@ -104,7 +104,7 @@ export const TagPicker = ({
 					type="button"
 					disabled={disabled}
 					onClick={toggle}
-					aria-label={triggerKind === 'edit' ? 'Edit tags' : 'Add tags'}
+					aria-label={triggerKind === 'edit' ? '编辑标签' : '添加标签'}
 					aria-haspopup="dialog"
 					aria-expanded={open}
 					className="inline-flex h-6 w-6 items-center justify-center rounded text-body transition-colors hover:bg-action-light-hover hover:text-action-text"
@@ -121,7 +121,7 @@ export const TagPicker = ({
 			{() => (
 				<div
 					role="dialog"
-					aria-label="Add tags"
+					aria-label="添加标签"
 					className="flex max-h-[min(560px,calc(100vh-32px))] flex-col"
 				>
 					{/* The picked tags: two rows and the padding above and below them, scrolling inside
@@ -136,7 +136,7 @@ export const TagPicker = ({
 						{selected.length === 0 ? (
 							<span className="flex items-center gap-1">
 								<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
-								Add Tag/s...
+								添加标签...
 							</span>
 						) : (
 							selected.map((tag) => (
@@ -145,7 +145,7 @@ export const TagPicker = ({
 								<button
 									key={tag.id}
 									type="button"
-									aria-label={`Remove ${tag.name}`}
+									aria-label={`移除${tag.name}`}
 									onClick={() => onRemove(tag)}
 									className={`${PILL} cursor-pointer gap-0 pr-0 transition-colors hover:bg-action-button hover:text-on-button`}
 								>
@@ -165,7 +165,7 @@ export const TagPicker = ({
 								setQuery(next);
 								setError(null);
 							}}
-							placeholder="Select or Search to Add a Tag..."
+							placeholder="选择或搜索以添加标签..."
 							onKeyDown={(event) => {
 								// Enter does what the create row below does, when it is offered.
 								// Enter that confirms an IME candidate is not a request to create.
@@ -199,7 +199,7 @@ export const TagPicker = ({
 							>
 								<Icon name={IconName.AddPlus} className="h-6 w-6 shrink-0" />
 								<span className="min-w-0 truncate">
-									{query.trim()} (Create Tag- Max. 25 Characters)
+									{query.trim()} （新建标签 - 最多 25 字）
 								</span>
 							</button>
 						) : null}
@@ -228,10 +228,10 @@ export const TagPicker = ({
 								/>
 								<p>
 									{options.length === 0
-										? 'No tags were created.'
-										: 'No additional tags were created.'}
+										? '尚未创建标签。'
+										: '没有更多标签。'}
 									<br />
-									Create a new tag in the field above.
+									可在上方输入框中新建标签。
 								</p>
 							</div>
 						) : null}
@@ -248,7 +248,7 @@ export const TagPicker = ({
 						className="flex items-center gap-1 border-t border-divider px-3 py-2 text-sm text-link transition-colors hover:bg-[var(--color-surface-text-edit)] hover:text-link-hover "
 					>
 						<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
-						Manage Tags
+						管理标签
 						<Icon name={IconName.GoToLink} className="h-6 w-6 shrink-0" />
 					</a>
 				</div>

@@ -32,8 +32,8 @@ export const TOOLBAR_BUTTON =
 const HEADING = 'py-1.5 pl-4 text-sm text-secondary';
 
 const DIRECTIONS: { key: SortDirection; label: string }[] = [
-	{ key: 'asc', label: 'Ascending (A-Z)' },
-	{ key: 'desc', label: 'Descending (Z-A)' },
+	{ key: 'asc', label: '升序 (A-Z)' },
+	{ key: 'desc', label: '降序 (Z-A)' },
 ];
 
 /**
@@ -56,7 +56,7 @@ export const SortMenu = <K extends string>({
 			<button
 				type="button"
 				onClick={toggle}
-				aria-label="Sort"
+				aria-label="排序"
 				aria-haspopup="menu"
 				aria-expanded={open}
 				className={`inline-flex items-center justify-center transition-colors ${bordered ? TOOLBAR_BUTTON : TRIGGER_BARE}`}
@@ -73,7 +73,7 @@ export const SortMenu = <K extends string>({
 			<div role="menu">
 				<div role="group" aria-labelledby="sort-order-heading">
 					<p id="sort-order-heading" className={HEADING}>
-						Order By
+						排序顺序
 					</p>
 					{DIRECTIONS.map((item) => (
 						<button
@@ -96,7 +96,7 @@ export const SortMenu = <K extends string>({
 				</div>
 				<div role="group" aria-labelledby="sort-field-heading">
 					<p id="sort-field-heading" className={HEADING}>
-						Sort By
+						排序方式
 					</p>
 					{options.map((item) => (
 						<button

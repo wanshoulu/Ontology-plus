@@ -99,7 +99,7 @@ export const InfiniteScroll = ({
 			{hasMore && error == null && <div ref={sentinelRef} aria-hidden className="h-px" />}
 			{isLoading && (
 				<div className="flex justify-center py-4">
-					<Spinner aria-label="Loading more" className="h-6 w-6" />
+					<Spinner aria-label="正在加载更多" className="h-6 w-6" />
 				</div>
 			)}
 			{error != null && (
@@ -111,7 +111,7 @@ export const InfiniteScroll = ({
 						type="button"
 						onClick={onLoadMore}
 					>
-						Retry
+						重试
 					</Button>
 				</div>
 			)}

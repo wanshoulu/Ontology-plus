@@ -96,7 +96,7 @@ export const entitySidePanel = ({
 			? [
 					{
 						kind: 'activity' as const,
-						title: 'Created By',
+						title: '创建者',
 						author: activity?.created_by_user ?? null,
 						date: activity?.created ?? null,
 					},
@@ -106,7 +106,7 @@ export const entitySidePanel = ({
 			? [
 					{
 						kind: 'activity' as const,
-						title: 'Last Modified',
+						title: '最后修改',
 						author: activity.modified_by_user ?? null,
 						date: activity.modified ?? null,
 					},
@@ -192,7 +192,7 @@ const PanelBlock = ({
 
 const ActivityBody = ({ bulk }: { bulk: SidePanelActivity }) => {
 	const name = bulk.author?.name || bulk.author?.email || '';
-	const neverModified = bulk.title === 'Last Modified' && name === '' && bulk.date == null;
+	const neverModified = bulk.title === '最后修改' && name === '' && bulk.date == null;
 	if (neverModified) {
 		return <p className="text-sm text-secondary">—</p>;
 	}
@@ -295,7 +295,7 @@ const TagEditor = ({
 						unassigned.length === 0 ? (
 							<p className="px-3 py-1.5 text-xs text-secondary">
 								{section.options.length === 0
-									? 'No tags exist yet'
+									? '暂无标签'
 									: 'Every tag is already applied'}
 							</p>
 						) : undefined
@@ -309,13 +309,13 @@ const TagEditor = ({
 							iconPosition="left"
 						>
 							<Icon name={IconName.Plus} className="h-6 w-6" />
-							Add Tag
+							添加标签
 						</Button>
 					)}
 				/>
 			</div>
 			{tags.length === 0 ? (
-				<p className="text-sm text-secondary">No Tags Added</p>
+				<p className="text-sm text-secondary">未添加标签</p>
 			) : (
 				<ul className="flex w-full min-w-0 flex-wrap gap-1.5">
 					{tags.map((tag) => (
@@ -336,7 +336,7 @@ const TagEditor = ({
 const TagList = ({ tags }: { tags: ComposerTagChip[] }) => {
 	const catalog = useContext(CatalogPanelContext);
 	if (tags.length === 0) {
-		return <p className="text-sm text-secondary">No Tags Added</p>;
+		return <p className="text-sm text-secondary">未添加标签</p>;
 	}
 	return (
 		<ul className={`flex w-full min-w-0 flex-wrap ${catalog ? 'gap-2' : 'gap-1.5'}`}>
@@ -406,9 +406,9 @@ const CatalogTagsEditor = ({
 
 	const createTag = async (name: string, started: number): Promise<{ error?: string }> => {
 		const response = await tagsApi.create({ name });
-		if (response.error) return { error: response.message ?? 'Failed to create the tag.' };
+		if (response.error) return { error: response.message ?? '创建标签失败。' };
 		const tag = response.data;
-		if (tag == null) return { error: 'Failed to create the tag.' };
+		if (tag == null) return { error: '创建标签失败。' };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
 		// Into the shared vocabulary, so every other picker and the tag settings know of it.
 		await addTagToVocabulary(queryClient, chip);
@@ -453,7 +453,7 @@ const CatalogTagsEditor = ({
 				ref={fieldRef}
 				role="button"
 				tabIndex={0}
-				aria-label="Add tags"
+				aria-label="添加标签"
 				aria-disabled={saving || undefined}
 				onClick={() => {
 					if (!saving) plusRef.current?.click();
@@ -467,7 +467,7 @@ const CatalogTagsEditor = ({
 				className="cursor-pointer rounded-b-[7px] border border-dashed border-[var(--color-text-edit)] bg-[var(--color-surface-text-edit)] p-5"
 			>
 				{tags.length === 0 ? (
-					<p className="text-sm text-secondary">Add Tags</p>
+					<p className="text-sm text-secondary">添加标签</p>
 				) : (
 					<ul className="flex w-full min-w-0 flex-wrap gap-2">
 						{tags.map((tag) => (
@@ -477,7 +477,7 @@ const CatalogTagsEditor = ({
 									open the picker. */}
 								<button
 									type="button"
-									aria-label={`Remove ${tag.name}`}
+									aria-label={`移除${tag.name}`}
 									disabled={saving}
 									onClick={(event) => {
 										event.stopPropagation();

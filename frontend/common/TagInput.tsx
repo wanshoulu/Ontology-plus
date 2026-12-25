@@ -68,7 +68,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 	{
 		value,
 		onChange,
-		placeholder = 'Type and press Enter',
+		placeholder = '输入后按回车',
 		commitKeys = DEFAULT_COMMIT_KEYS,
 		splitPattern = DEFAULT_SPLIT,
 		id,
@@ -198,7 +198,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 						<button
 							type="button"
 							disabled={disabled}
-							aria-label={`Remove ${tag}`}
+							aria-label={`移除${tag}`}
 							onClick={(ev) => {
 								ev.stopPropagation();
 								removeAt(idx);
@@ -223,7 +223,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 									ev.stopPropagation();
 									removeAt(idx);
 								}}
-								aria-label={`Remove ${tag}`}
+								aria-label={`移除${tag}`}
 								className="-mr-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-action-fill-hover transition-colors hover:bg-action/25 dark:hover:bg-action/30"
 							>
 								<Icon name={IconName.CloseXSmall} className="h-6 w-6" aria-hidden />
@@ -244,7 +244,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 				onPaste={handlePaste}
 				onBlur={handleBlur}
 				placeholder={value.length === 0 ? placeholder : ''}
-				aria-label={ariaLabel ?? 'Add tag'}
+				aria-label={ariaLabel ?? '添加标签'}
 				className="min-w-[6rem] flex-1 border-0 bg-transparent px-1 py-0.5 text-sm text-heading outline-none placeholder:text-secondary disabled:cursor-not-allowed"
 			/>
 		</div>

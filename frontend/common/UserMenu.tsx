@@ -17,9 +17,9 @@ import type { MenuIconName, ThemeMode } from '@/types/theme';
 import { initials } from '@/lib/initials';
 
 const MODE_OPTIONS: { value: ThemeMode; label: string }[] = [
-	{ value: 'light', label: 'Light' },
-	{ value: 'dark', label: 'Dark' },
-	{ value: 'device', label: 'Default' },
+	{ value: 'light', label: '浅色' },
+	{ value: 'dark', label: '深色' },
+	{ value: 'device', label: '默认' },
 ];
 
 /**
@@ -93,7 +93,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 					onClick={toggle}
 					aria-haspopup="menu"
 					aria-expanded={open}
-					aria-label="User menu"
+					aria-label="用户菜单"
 				>
 					<UserAvatar size="lg" image={user.image}>
 						{initial}
@@ -128,7 +128,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 							}}
 						>
 							<MenuIcon name="user" />
-							My Profile
+							我的个人资料
 						</button>
 						{canManageTokens ? (
 							<button
@@ -140,13 +140,13 @@ export const UserMenu = ({ version }: { version?: string }) => {
 								}}
 							>
 								<MenuIcon name="api-tokens" />
-								API Tokens
+								API 令牌
 							</button>
 						) : null}
 						<div className="flex items-center justify-between py-1 pr-3 pl-3 text-sm leading-5 text-body">
 							<span className="flex items-center gap-1">
 								<MenuIcon name="theme" />
-								Mode
+								模式
 							</span>
 							<Popover
 								// `menu` gives the list arrow-key navigation, focus on the checked
@@ -160,7 +160,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 										onClick={toggle}
 										aria-haspopup="menu"
 										aria-expanded={open}
-										aria-label="Mode"
+										aria-label="模式"
 										className={`flex items-center rounded-lg border border-action py-px pr-1 pl-2 text-xs leading-[18px] text-action-text transition-colors hover:bg-action-button-hover hover:text-on-button ${open ? 'bg-action-button-hover text-on-button' : ''}`}
 									>
 										{MODE_OPTIONS.find((o) => o.value === mode)?.label}
@@ -169,7 +169,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 								)}
 							>
 								{({ close: closeModes }) => (
-									<div data-mode-menu role="menu" aria-label="Mode">
+									<div data-mode-menu role="menu" aria-label="模式">
 										{MODE_OPTIONS.map((option) => (
 											<button
 												key={option.value}
@@ -202,7 +202,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 							}}
 						>
 							<MenuIcon name="sign-out" />
-							{signingOut ? 'Signing Out…' : 'Sign Out'}
+							{signingOut ? '正在退出登录…' : '退出登录'}
 						</button>
 						{version ? (
 							<>
@@ -210,7 +210,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 									<div className="h-px bg-[var(--color-menu-divider)]" />
 								</div>
 								<p className="py-1.5 pl-3 text-left text-xs leading-[18px] text-disabled">
-									Version {version}
+									版本 {version}
 								</p>
 							</>
 						) : null}

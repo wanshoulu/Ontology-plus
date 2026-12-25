@@ -35,7 +35,7 @@ export type InputsSearchProps = {
 export const InputsSearch = ({
 	value,
 	onChange,
-	placeholder = 'Search',
+	placeholder = '搜索',
 	disabled = false,
 	autoFocus = false,
 	onKeyDown,
@@ -75,7 +75,7 @@ export const InputsSearch = ({
 			<button
 				type="button"
 				onClick={() => onChange('')}
-				aria-label="Clear search"
+				aria-label="清除搜索"
 				className="h-6 w-6 shrink-0 rounded text-body transition-colors hover:bg-action-light-hover hover:text-action-text focus-visible:bg-action-light-hover focus-visible:text-action-text focus-visible:outline-none"
 			>
 				<Icon name={IconName.CloseX} className="h-6 w-6" aria-hidden />
