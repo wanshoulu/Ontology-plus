@@ -36,6 +36,8 @@ import uuid
 from collections import OrderedDict
 from typing import Any, Callable, Mapping
 
+from fastapi import FastAPI, Request, Response
+
 from . import __version__
 from .sdm_runner import MODEL_ID, SDMRunner, SDMUnavailableError
 from .wire import WireError
@@ -84,10 +86,14 @@ def _problem(status: int, message: str, error_type: str, **extra: Any) -> Any:
 
 
 def create_app(runner: SDMRunner | None = None) -> Any:
-    """Build the shim ASGI app. ``fastapi`` is imported lazily so the pure
-    wire/runner helpers stay importable without the web stack."""
-    from fastapi import FastAPI, Request, Response
+    """Build the shim ASGI app.
 
+    ``fastapi`` is imported at module scope on purpose: with
+    ``from __future__ import annotations`` the endpoint signatures are
+    strings resolved against this module's globals, and a closure-local
+    ``Request`` import would leave the deployment FastAPI fork treating
+    ``request`` as a required body field (every POST then 422s).
+    """
     active_runner = runner or SDMRunner()
     app = FastAPI(
         title="Auto Ontology local Kumo Relational shim",
