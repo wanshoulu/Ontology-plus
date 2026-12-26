@@ -20,6 +20,7 @@ from __future__ import annotations
 from fastapi import HTTPException, Request
 
 from auto_ontology.dal import groups as groups_dal
+from auto_ontology.dal import zones as zones_dal
 from auto_ontology.dal.owners import EditSubject
 from auto_ontology.dal.schema import GroupRole
 from auto_ontology.server.identity import resolve_internal_user
@@ -102,6 +103,36 @@ def _caller(request: Request) -> str:
     if not user_id:
         raise HTTPException(status_code=401, detail="Authenticated user required")
     return user_id
+
+
+def zone_scope_for(user_id: str | None) -> list[str] | None:
+    """The zone ids that scope this account's catalog reads, or ``None``.
+
+    ``None`` means unscoped, and two callers get it:
+
+    * an admin — admins are usually not zone members, and the DAL reads an
+      empty zone list as deny-all, so mapping "no memberships" to ``[]`` would
+      lock every admin out of the whole catalog;
+    * traffic the gateway named no user for (internal service calls) — same as
+      before scoping existed; widening it would break them, and it is the
+      gateway's job to name a user on every browser-facing route.
+
+    Every other account gets its enabled zones, direct or via group. An
+    account in no zone gets ``[]``, which denies catalog data: that is the
+    intended authorization, not an error.
+    """
+    if not user_id or postgres_dal.is_admin(user_id):
+        return None
+    return zones_dal.zone_ids_for_user(user_id)
+
+
+def resolve_zone_scope(request: Request) -> list[str] | None:
+    """``zone_scope_for`` the caller whose identity the gateway forwarded.
+
+    Never a value from the query or body — the client does not choose its own
+    scope, exactly as ``require_admin`` does not trust a client-named role.
+    """
+    return zone_scope_for(resolve_internal_user(request, required=False))
 
 
 def enforce_edit(request: Request, subject: EditSubject) -> None:

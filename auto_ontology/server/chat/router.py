@@ -103,6 +103,7 @@ from auto_ontology.server.chat.conversation_dal import (
 )
 from auto_ontology.server.chat.worker import PrewarmedWorker, get_pool
 from auto_ontology.server.identity import resolve_internal_user
+from auto_ontology.server.owners import zone_scope_for
 from auto_ontology.utils.llm_invoke import get_llm_client, get_non_reasoning_llm_client
 from auto_ontology.server.responses import ChatCancelResponse
 
@@ -172,13 +173,21 @@ _SSE_HEADERS = {
 }
 
 
-def _resolve_chat_target_db(target_db: str | None) -> str | None:
-    """Resolve a catalog database UUID or name to its canonical name."""
+def _resolve_chat_target_db(
+    target_db: str | None, *, zone_ids: list[str] | None
+) -> str | None:
+    """Resolve a catalog database UUID or name to its canonical name.
+
+    *zone_ids* is the caller's authorization scope: the lookup lists databases
+    through the same zone filter the catalog APIs use, so a ``target_db`` the
+    caller's zones do not grant fails the 422 below exactly like an unknown
+    one — it is not confirmed to exist.
+    """
     if target_db is None or not target_db.strip():
         return None
 
     requested = target_db.strip()
-    databases = datasources_dal.fetch_databases(zone_ids=None)
+    databases = datasources_dal.fetch_databases(zone_ids=zone_ids)
     for database in databases:
         database_id = str(database.get("id") or "").strip()
         database_name = str(database.get("name") or "").strip()
@@ -593,12 +602,17 @@ async def chat_completions(
     if not semantic_layer_calculated():
         raise HTTPException(status_code=409, detail=_SEMANTIC_MISSING_MSG)
 
-    target_db = await asyncio.to_thread(_resolve_chat_target_db, request.target_db)
-
     # Conversation persistence trusts identity forwarded by the private Next.js
     # gateway; only calls that persist (i.e. carry a conversation_id) need it.
     user_id = resolve_internal_user(
         http_request, required=request.conversation_id is not None
+    )
+
+    # Scope the target-database lookup to the caller's zones before resolving:
+    # an out-of-scope database must not be aim-able even by exact UUID.
+    zone_ids = await asyncio.to_thread(zone_scope_for, user_id)
+    target_db = await asyncio.to_thread(
+        _resolve_chat_target_db, request.target_db, zone_ids=zone_ids
     )
     key = (
         f"{user_id}:{request.conversation_id}"

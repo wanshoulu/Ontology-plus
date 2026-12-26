@@ -77,3 +77,53 @@ def test_blank_owner_id_means_unassigned() -> None:
     assert normalize_owner_id("  ") is None
     assert normalize_owner_id(" user-1 ") == "user-1"
     assert normalize_owner_id(None) is None
+
+
+# --------------------------------------------------------------------------
+# zone_scope_for — who is scoped, and the one mapping that must never flip
+# --------------------------------------------------------------------------
+
+
+def test_zone_scope_an_admin_is_never_scoped(monkeypatch) -> None:
+    """The dangerous mapping, pinned: admins are usually in no zone, and the
+    DAL reads ``[]`` as deny-all — an admin mapped to their (empty) membership
+    would be locked out of the whole catalog. ``None`` must short-circuit
+    before membership is ever consulted.
+    """
+    asked: list[str] = []
+    monkeypatch.setattr(owners.postgres_dal, "is_admin", lambda uid: uid == "admin-1")
+    monkeypatch.setattr(
+        owners.zones_dal,
+        "zone_ids_for_user",
+        lambda uid: asked.append(uid) or [],
+    )
+
+    assert owners.zone_scope_for("admin-1") is None
+    assert asked == [], "an admin's zone membership must not even be read"
+
+
+def test_zone_scope_an_unnamed_caller_is_unscoped(monkeypatch) -> None:
+    """Internal service traffic names no user; widening it to [] would break
+    the ingestion calls that were unscoped before scoping existed."""
+    monkeypatch.setattr(owners.postgres_dal, "is_admin", lambda _uid: False)
+
+    assert owners.zone_scope_for(None) is None
+    assert owners.zone_scope_for("") is None
+
+
+def test_zone_scope_a_member_gets_their_zones(monkeypatch) -> None:
+    monkeypatch.setattr(owners.postgres_dal, "is_admin", lambda _uid: False)
+    monkeypatch.setattr(
+        owners.zones_dal, "zone_ids_for_user", lambda _uid: ["zone-a", "zone-b"]
+    )
+
+    assert owners.zone_scope_for("viewer-1") == ["zone-a", "zone-b"]
+
+
+def test_zone_scope_a_zone_less_account_is_denied_not_widened(monkeypatch) -> None:
+    """``[]`` — not ``None``. An account outside every zone sees no catalog
+    data; that is the authorization the zone feature exists to express."""
+    monkeypatch.setattr(owners.postgres_dal, "is_admin", lambda _uid: False)
+    monkeypatch.setattr(owners.zones_dal, "zone_ids_for_user", lambda _uid: [])
+
+    assert owners.zone_scope_for("viewer-nozone") == []

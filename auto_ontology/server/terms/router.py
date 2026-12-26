@@ -16,7 +16,11 @@ from auto_ontology.dal import sql_attributes as sql_attr_dal
 from auto_ontology.dal import terms as terms_dal
 from auto_ontology.dal.owners import CATALOG_EDIT, edit_subject
 from auto_ontology.server.identity import resolve_internal_user
-from auto_ontology.server.owners import enforce_edit, owner_from_body
+from auto_ontology.server.owners import (
+    enforce_edit,
+    owner_from_body,
+    resolve_zone_scope,
+)
 from auto_ontology.server.pagination import LIMIT_QUERY, SKIP_QUERY
 from auto_ontology.server.terms import service as term_service
 from auto_ontology.server.responses import (
@@ -57,6 +61,7 @@ def _csv(value: str | None) -> list[str]:
 
 @router.get("/terms", response_model=TermsPageResponse)
 def list_terms(
+    request: Request,
     query: str | None = Query(
         default=None,
         description="Case-insensitive substring filter on the term name.",
@@ -130,7 +135,7 @@ def list_terms(
     if tag_ids := _csv(filter_tag_ids):
         filters["tag_ids"] = tag_ids
     return term_service.list_terms_page(
-        zone_ids=None,
+        zone_ids=resolve_zone_scope(request),
         search=query,
         skip=skip,
         limit=limit,
@@ -144,6 +149,7 @@ def list_terms(
     "/terms/{term_id}/column-attributes", response_model=ColumnAttributePageResponse
 )
 def list_term_column_attributes_by_id(
+    request: Request,
     term_id: str,
     skip: int = SKIP_QUERY,
     limit: int | None = LIMIT_QUERY,
@@ -157,14 +163,15 @@ def list_term_column_attributes_by_id(
     Each attribute includes ``primary_column`` and ``referenced_columns``
     (catalog path ids + names) for navigation from the detail page.
     """
+    zone_ids = resolve_zone_scope(request)
     attrs = terms_dal.fetch_column_attributes_by_term_id(
-        term_id, zone_ids=None, skip=skip, limit=limit
+        term_id, zone_ids=zone_ids, skip=skip, limit=limit
     )
     # `len(attrs)` only equals the term's full count when neither paging
     # argument was given — a `skip` alone (no `limit`) still returns a
     # partial read, so it needs the same separate count query.
     total = (
-        terms_dal.count_column_attributes_by_term_id(term_id, zone_ids=None)
+        terms_dal.count_column_attributes_by_term_id(term_id, zone_ids=zone_ids)
         if skip or limit is not None
         else len(attrs)
     )
@@ -237,6 +244,7 @@ def update_column_attribute(
 
 @router.get("/terms/{term_id}/sql-attributes", response_model=SqlAttributePageResponse)
 def list_term_sql_attributes_by_id(
+    request: Request,
     term_id: str,
     skip: int = SKIP_QUERY,
     limit: int | None = LIMIT_QUERY,
@@ -247,14 +255,15 @@ def list_term_sql_attributes_by_id(
     of that order. ``count`` is the length of ``data`` (this page), ``total``
     the number of attributes the term has in full.
     """
+    zone_ids = resolve_zone_scope(request)
     attrs = sql_attr_dal.fetch_sql_attributes_by_term_id(
-        term_id, zone_ids=None, skip=skip, limit=limit
+        term_id, zone_ids=zone_ids, skip=skip, limit=limit
     )
     # `len(attrs)` only equals the term's full count when neither paging
     # argument was given — a `skip` alone (no `limit`) still returns a
     # partial read, so it needs the same separate count query.
     total = (
-        sql_attr_dal.count_sql_attributes_by_term_id(term_id, zone_ids=None)
+        sql_attr_dal.count_sql_attributes_by_term_id(term_id, zone_ids=zone_ids)
         if skip or limit is not None
         else len(attrs)
     )
@@ -329,10 +338,11 @@ def update_term(request: Request, term_id: str, body: TermUpdate) -> dict:
 
 
 @router.get("/terms/{term_id}", response_model=TermDetailResponse)
-def get_term(term_id: str) -> dict:
+def get_term(request: Request, term_id: str) -> dict:
     """Return a single Term node by id, including zones and related terms."""
-    term = terms_dal.get_full_term_by_id(term_id, zone_ids=None)
+    zone_ids = resolve_zone_scope(request)
+    term = terms_dal.get_full_term_by_id(term_id, zone_ids=zone_ids)
     if term is None:
         raise HTTPException(status_code=404, detail="Term not found")
-    term["related_terms"] = terms_dal.fetch_related_terms(term_id, zone_ids=None)
+    term["related_terms"] = terms_dal.fetch_related_terms(term_id, zone_ids=zone_ids)
     return {"data": term}

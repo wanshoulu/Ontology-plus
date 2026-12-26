@@ -183,6 +183,40 @@ def _members_by_zone(zone_ids: list[str] | None = None) -> dict[str, list[str]]:
     return members
 
 
+def zone_ids_for_user(user_id: str) -> list[str]:
+    """The enabled zones whose members include this account, sorted by id.
+
+    Membership is direct (``member_id`` is the account id) or through a group
+    (``member_id`` is a group the account belongs to, per
+    ``user_group__member``). Disabled zones are skipped: they stay manageable
+    but stop granting access, the same rule the golden read tests pin.
+
+    An empty result means the account holds no zone grants — callers decide
+    what that scopes. The DAL reads an empty zone list as deny-all, which is
+    the intended authorization for an account outside every zone; admins are
+    exempted one layer up (``server.owners.zone_scope_for``), never here.
+    """
+    statement = (
+        select(distinct(s.zone__member.c.zone_id))
+        .select_from(
+            s.zone__member.join(s.zone, s.zone.c.id == s.zone__member.c.zone_id)
+        )
+        .where(s.zone.c.enabled.is_(True))
+        .where(
+            or_(
+                s.zone__member.c.member_id == user_id,
+                s.zone__member.c.member_id.in_(
+                    select(s.user_group__member.c.group_id).where(
+                        s.user_group__member.c.user_id == user_id
+                    )
+                ),
+            )
+        )
+        .order_by(s.zone__member.c.zone_id)
+    )
+    return [row["zone_id"] for row in store().query_read(statement)]
+
+
 def _set_members(zone_id: str, member_ids: list[str]) -> list[str]:
     """Replace a zone's members with *member_ids*, de-duplicated, order kept."""
     ordered = list(dict.fromkeys(m for m in member_ids if m))

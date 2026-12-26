@@ -12,7 +12,11 @@ from pydantic import BaseModel, Field
 from auto_ontology.dal import terms as terms_dal
 from auto_ontology.dal.owners import CATALOG_EDIT, edit_subject
 from auto_ontology.server.identity import resolve_internal_user
-from auto_ontology.server.owners import enforce_edit, owner_from_body
+from auto_ontology.server.owners import (
+    enforce_edit,
+    owner_from_body,
+    resolve_zone_scope,
+)
 from auto_ontology.server.sql_attributes import service as dal
 from auto_ontology.server.responses import (
     DescriptionSuggestionResponse,
@@ -71,9 +75,11 @@ def list_sql_attributes() -> dict:
 
 
 @router.get("/sql-attributes/{attr_id}", response_model=SqlAttributeResponse)
-def get_sql_attribute(attr_id: str) -> dict:
+def get_sql_attribute(request: Request, attr_id: str) -> dict:
     """One SqlAttribute by id, including its resolved zones."""
-    row = dal.get_full_sql_attribute_by_id(attr_id, zone_ids=None)
+    row = dal.get_full_sql_attribute_by_id(
+        attr_id, zone_ids=resolve_zone_scope(request)
+    )
     if row is None:
         raise HTTPException(
             status_code=404,

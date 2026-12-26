@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Path, Query, Request
 
 from auto_ontology.infra.feature_flags import is_flag_enabled
 from auto_ontology.server.exploration import service
+from auto_ontology.server.owners import resolve_zone_scope
 from auto_ontology.server.pagination import LIMIT_QUERY, SKIP_QUERY
 from auto_ontology.server.responses import (
     ColumnAttributeExplorationDetailsResponse,
@@ -65,14 +66,15 @@ _SEMANTIC_GRAPH_LIMIT_QUERY = Query(
 
 
 @router.get("/exploration/edges", response_model=ExplorationEdgeListResponse)
-def list_data_exploration_edges() -> dict:
+def list_data_exploration_edges(request: Request) -> dict:
     """Table connections backed by a shared SQL query or a foreign key."""
-    rows = service.fetch_data_exploration_edges(zone_ids=None)
+    rows = service.fetch_data_exploration_edges(zone_ids=resolve_zone_scope(request))
     return {"data": rows, "count": len(rows)}
 
 
 @router.get("/exploration/graph", response_model=DataExplorationGraphResponse)
 def get_data_exploration_graph(
+    request: Request,
     limit: int = _DATA_GRAPH_LIMIT_QUERY,
     database_id: str | None = _DATABASE_ID_QUERY,
 ) -> dict:
@@ -88,7 +90,7 @@ def get_data_exploration_graph(
     """
     return {
         "data": service.fetch_data_exploration_graph(
-            zone_ids=None, limit=limit, database_id=database_id
+            zone_ids=resolve_zone_scope(request), limit=limit, database_id=database_id
         )
     }
 
@@ -98,6 +100,7 @@ def get_data_exploration_graph(
     response_model=TableExplorationDetailsResponse,
 )
 def get_table_exploration_details(
+    request: Request,
     table_id: str,
     skip: int = SKIP_QUERY,
     limit: int | None = LIMIT_QUERY,
@@ -105,7 +108,7 @@ def get_table_exploration_details(
     """Columns-adjacent SQL and one ordered page of Term details for an Exploration modal."""
     return {
         "data": service.fetch_table_exploration_details(
-            table_id, zone_ids=None, skip=skip, limit=limit
+            table_id, zone_ids=resolve_zone_scope(request), skip=skip, limit=limit
         )
     }
 
@@ -115,6 +118,7 @@ def get_table_exploration_details(
     response_model=TermExplorationDetailsResponse,
 )
 def get_term_exploration_details(
+    request: Request,
     term_id: str,
     skip: int = SKIP_QUERY,
     limit: int | None = LIMIT_QUERY,
@@ -122,7 +126,7 @@ def get_term_exploration_details(
     """One ordered page of Tables linked to a Term, for expanding it on the Exploration graph."""
     return {
         "data": service.fetch_term_exploration_details(
-            term_id, zone_ids=None, skip=skip, limit=limit
+            term_id, zone_ids=resolve_zone_scope(request), skip=skip, limit=limit
         )
     }
 
@@ -131,9 +135,13 @@ def get_term_exploration_details(
     "/exploration/columns/{column_id}/details",
     response_model=ColumnExplorationDetailsResponse,
 )
-def get_column_exploration_details(column_id: str) -> dict:
+def get_column_exploration_details(request: Request, column_id: str) -> dict:
     """The Column's own ColumnAttribute, FK target, referencing FK Columns and Sql queries, for expanding it on the Exploration graph."""
-    return {"data": service.fetch_column_exploration_details(column_id, zone_ids=None)}
+    return {
+        "data": service.fetch_column_exploration_details(
+            column_id, zone_ids=resolve_zone_scope(request)
+        )
+    }
 
 
 @router.get(
@@ -141,6 +149,7 @@ def get_column_exploration_details(column_id: str) -> dict:
     response_model=ColumnAttributeExplorationDetailsResponse,
 )
 def get_column_attribute_exploration_details(
+    request: Request,
     attr_id: str,
     skip: int = SKIP_QUERY,
     limit: int | None = LIMIT_QUERY,
@@ -150,7 +159,7 @@ def get_column_attribute_exploration_details(
     """
     return {
         "data": service.fetch_column_attribute_exploration_details(
-            attr_id, zone_ids=None, skip=skip, limit=limit
+            attr_id, zone_ids=resolve_zone_scope(request), skip=skip, limit=limit
         )
     }
 
@@ -159,10 +168,12 @@ def get_column_attribute_exploration_details(
     "/exploration/sql-attributes/{attr_id}/details",
     response_model=SqlAttributeExplorationDetailsResponse,
 )
-def get_sql_attribute_exploration_details(attr_id: str) -> dict:
+def get_sql_attribute_exploration_details(request: Request, attr_id: str) -> dict:
     """A SqlAttribute's own Sql query and owning Term, for expanding it on the Exploration graph."""
     return {
-        "data": service.fetch_sql_attribute_exploration_details(attr_id, zone_ids=None)
+        "data": service.fetch_sql_attribute_exploration_details(
+            attr_id, zone_ids=resolve_zone_scope(request)
+        )
     }
 
 
@@ -170,9 +181,11 @@ def get_sql_attribute_exploration_details(attr_id: str) -> dict:
     "/exploration/sql/{sql_id}/details",
     response_model=SqlExplorationDetailsResponse,
 )
-def get_sql_exploration_details(sql_id: str) -> dict:
+def get_sql_exploration_details(request: Request, sql_id: str) -> dict:
     """CustomAnalysis, Column, Table and SqlAttribute nodes hanging off this Sql node, for expanding it on the Exploration graph."""
-    details = service.fetch_sql_exploration_details(sql_id, zone_ids=None)
+    details = service.fetch_sql_exploration_details(
+        sql_id, zone_ids=resolve_zone_scope(request)
+    )
     if not is_flag_enabled("custom_analysis_enabled"):
         details = {**details, "custom_analyses": []}
     return {"data": details}
@@ -182,7 +195,7 @@ def get_sql_exploration_details(sql_id: str) -> dict:
     "/exploration/terms/{term_id}/path/{other_term_id}",
     response_model=ExplorationLinkPathResponse,
 )
-def get_semantic_link_path(term_id: str, other_term_id: str) -> dict:
+def get_semantic_link_path(request: Request, term_id: str, other_term_id: str) -> dict:
     """The real hop chain(s) behind one term↔term Exploration graph edge.
 
     Lets the client graft the actual Table (and, for a HAS_ATTRIBUTE/
@@ -191,7 +204,9 @@ def get_semantic_link_path(term_id: str, other_term_id: str) -> dict:
     of just showing the collapsed `GraphLink.relationship_types` label.
     """
     return {
-        "data": service.fetch_semantic_link_path(term_id, other_term_id, zone_ids=None)
+        "data": service.fetch_semantic_link_path(
+            term_id, other_term_id, zone_ids=resolve_zone_scope(request)
+        )
     }
 
 
@@ -200,6 +215,7 @@ def get_semantic_link_path(term_id: str, other_term_id: str) -> dict:
     response_model=ExplorationRelatedNodesResponse,
 )
 def get_exploration_node_relationships(
+    request: Request,
     node_id: str = Path(
         description="Table id when *layer* is ``data``, Term id when it is ``semantic``."
     ),
@@ -217,7 +233,7 @@ def get_exploration_node_relationships(
         "data": service.fetch_exploration_related_nodes(
             node_id,
             layer,
-            zone_ids=None,
+            zone_ids=resolve_zone_scope(request),
             skip=skip,
             limit=limit,
         )
@@ -225,19 +241,20 @@ def get_exploration_node_relationships(
 
 
 @router.get("/exploration/tables/zones", response_model=TableZonesResponse)
-def list_table_zones() -> dict:
+def list_table_zones(request: Request) -> dict:
     """Return ``{table_id: [zone, ...]}`` for every Table.
 
     Used by the Exploration graph to render Zone chips on every data node
     without a per-node request.
     """
-    return {"data": service.fetch_table_zones_map(zone_ids=None)}
+    return {"data": service.fetch_table_zones_map(zone_ids=resolve_zone_scope(request))}
 
 
 @router.get(
     "/exploration/semantic-graph", response_model=SemanticExplorationGraphResponse
 )
 def get_semantic_exploration_graph(
+    request: Request,
     limit: int = _SEMANTIC_GRAPH_LIMIT_QUERY,
     database_id: str | None = _SEMANTIC_DATABASE_ID_QUERY,
 ) -> dict:
@@ -252,7 +269,7 @@ def get_semantic_exploration_graph(
     """
     return {
         "data": service.fetch_semantic_exploration_graph(
-            zone_ids=None,
+            zone_ids=resolve_zone_scope(request),
             limit=limit,
             database_id=database_id,
         )

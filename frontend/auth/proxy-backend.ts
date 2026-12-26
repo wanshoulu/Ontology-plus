@@ -9,9 +9,10 @@
 // backend share the same `/api/...` path, so we forward the incoming pathname
 // verbatim.
 //
-// Zone scoping is not applied here: zone membership stopped being an
-// authorization boundary, so the backend's own `zone_ids` default (unscoped)
-// is what every proxied call gets.
+// Zone scoping is not applied here: the Python backend scopes its own catalog
+// reads by the caller's zone membership, resolved from the gateway identity
+// headers this proxy forwards (`server.owners.resolve_zone_scope`). The
+// frontend never computes or overrides that scope.
 
 import { buildInternalIdentityHeaders } from '@/lib/internalIdentity';
 import { buildGatewayHeaders } from '@/lib/server/gatewayAuth';

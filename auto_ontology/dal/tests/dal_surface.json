@@ -415,6 +415,7 @@
     "list_zones": "() -> 'list[dict[str, Any]]'",
     "set_zone_enabled": "(zone_id: 'str', enabled: 'bool') -> 'dict[str, Any] | None'",
     "update_zone": "(*, zone_id: 'str', updates: 'dict[str, Any]', item_ids: 'list[str] | None', member_ids: 'list[str] | None' = None) -> 'dict[str, Any] | None'",
-    "zone_covers_table": "()"
+    "zone_covers_table": "()",
+    "zone_ids_for_user": "(user_id: 'str') -> 'list[str]'"
   }
 }

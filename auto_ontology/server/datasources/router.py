@@ -20,7 +20,11 @@ from auto_ontology.server.pql_analyses import service as pql_analyses_dal
 from auto_ontology.server.sql_utils import SqlParseError
 from auto_ontology.dal.owners import edit_subject
 from auto_ontology.server.models import NodeUpdateResult
-from auto_ontology.server.owners import enforce_edit, owner_from_body
+from auto_ontology.server.owners import (
+    enforce_edit,
+    owner_from_body,
+    resolve_zone_scope,
+)
 from auto_ontology.server.responses import (
     CustomAnalysisPageResponse,
     CustomAnalysisResponse,
@@ -88,14 +92,15 @@ def _count_payload(data: object) -> dict:
 
 
 @router.get("/schemas/{db_id}", response_model=SchemasPayload | None)
-def list_schemas_by_database(db_id: str) -> dict:
+def list_schemas_by_database(request: Request, db_id: str) -> dict:
     """Schemas for a database."""
-    result = dal.fetch_schemas_for_database(db_id, zone_ids=None)
+    result = dal.fetch_schemas_for_database(db_id, zone_ids=resolve_zone_scope(request))
     return result
 
 
 @router.get("/tables/{schema_id}", response_model=TableListResponse)
 def list_tables_by_schema(
+    request: Request,
     schema_id: str,
     database_name: str | None = Query(
         default=None,
@@ -107,7 +112,7 @@ def list_tables_by_schema(
 ) -> dict:
     """Tables under a schema (lazy tree)."""
     rows = dal.fetch_tables_for_schema(
-        schema_id, database_name=database_name, zone_ids=None
+        schema_id, database_name=database_name, zone_ids=resolve_zone_scope(request)
     )
     return _count_payload(rows)
 
@@ -155,9 +160,9 @@ def list_columns_by_table(
 
 
 @router.get("/datasources/dbs", response_model=DatabaseListResponse)
-def list_databases() -> dict:
+def list_databases(request: Request) -> dict:
     """Databases in the catalog."""
-    rows = dal.fetch_databases(zone_ids=None)
+    rows = dal.fetch_databases(zone_ids=resolve_zone_scope(request))
     return _count_payload(rows)
 
 
@@ -172,6 +177,7 @@ def list_databases() -> dict:
     dependencies=_CUSTOM_ANALYSIS_ENABLED,
 )
 def list_custom_analyses(
+    request: Request,
     query: str | None = Query(
         default=None,
         description="Case-insensitive substring filter on the analysis name.",
@@ -208,8 +214,9 @@ def list_custom_analyses(
     """
     owner_ids = _csv(filter_owner_ids)
     creator_ids = _csv(filter_creator_ids)
+    zone_ids = resolve_zone_scope(request)
     rows = custom_analyses_dal.list_custom_analyses(
-        zone_ids=None,
+        zone_ids=zone_ids,
         search=query,
         owner_ids=owner_ids,
         creator_ids=creator_ids,
@@ -222,7 +229,10 @@ def list_custom_analyses(
     # asked for everything: a whole unpaged list already is its own total.
     total = (
         custom_analyses_dal.count_custom_analyses(
-            zone_ids=None, search=query, owner_ids=owner_ids, creator_ids=creator_ids
+            zone_ids=zone_ids,
+            search=query,
+            owner_ids=owner_ids,
+            creator_ids=creator_ids,
         )
         if skip or limit is not None
         else len(rows)

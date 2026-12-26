@@ -35,6 +35,7 @@ from auto_ontology.dal.zones import (  # noqa: E402
     list_zones,
     set_zone_enabled,
     update_zone,
+    zone_ids_for_user,
 )
 
 
@@ -405,3 +406,101 @@ def test_a_failed_member_write_rolls_back_the_fields_and_items(
     assert after["owner_id"] == "user-a"
     assert [item["id"] for item in after["items"]] == [catalog["db1"]]
     assert after["members"] == ["user-2"]
+
+
+# --------------------------------------------------------------------------
+# zone_ids_for_user — turning membership into an authorization scope
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture
+def group(catalog):
+    """One viewer group the tests can put accounts into.
+
+    ``zone__member.member_id`` holds a group id without a foreign key, and
+    ``user_group__member`` cascades from ``user_group``, so deleting the group
+    row is the whole cleanup.
+    """
+    group_id = store().query_write(
+        s.user_group.insert()
+        .values(
+            name=f"{catalog['prefix']}-group",
+            description=None,
+            color="#fff",
+            role=s.GroupRole.VIEWER,
+        )
+        .returning(s.user_group.c.id)
+    )[0]["id"]
+    yield group_id
+    store().query_write(s.user_group.delete().where(s.user_group.c.id == group_id))
+
+
+def test_a_direct_member_resolves_to_the_zone(catalog) -> None:
+    zone = create_zone(
+        name=_name(catalog),
+        description=None,
+        color="#fff",
+        item_ids=[catalog["db1"]],
+        member_ids=["scope-user-1"],
+    )
+    assert zone_ids_for_user("scope-user-1") == [zone["id"]]
+    assert zone_ids_for_user("scope-user-stranger") == []
+
+
+def test_membership_through_a_group_resolves(catalog, group) -> None:
+    """The account is nowhere on the zone; the group is, and it carries it in."""
+    store().query_write(
+        s.user_group__member.insert().values(group_id=group, user_id="scope-user-g")
+    )
+    zone = create_zone(
+        name=_name(catalog),
+        description=None,
+        color="#fff",
+        item_ids=[catalog["db1"]],
+        member_ids=[group],
+    )
+    assert zone_ids_for_user("scope-user-g") == [zone["id"]]
+    assert zone_ids_for_user("scope-user-outside") == []
+
+
+def test_double_membership_yields_the_zone_once(catalog, group) -> None:
+    """Direct member and member via a group: one grant, not two rows."""
+    store().query_write(
+        s.user_group__member.insert().values(group_id=group, user_id="scope-user-both")
+    )
+    zone = create_zone(
+        name=_name(catalog),
+        description=None,
+        color="#fff",
+        item_ids=[catalog["db1"]],
+        member_ids=["scope-user-both", group],
+    )
+    assert zone_ids_for_user("scope-user-both") == [zone["id"]]
+
+
+def test_a_disabled_zone_grants_nothing(catalog) -> None:
+    """Stays manageable, stops authorizing — the rule the golden reads pin."""
+    zone = create_zone(
+        name=_name(catalog),
+        description=None,
+        color="#fff",
+        item_ids=[catalog["db1"]],
+        member_ids=["scope-user-off"],
+    )
+    assert zone_ids_for_user("scope-user-off") == [zone["id"]]
+    set_zone_enabled(zone["id"], False)
+    assert zone_ids_for_user("scope-user-off") == []
+    set_zone_enabled(zone["id"], True)
+    assert zone_ids_for_user("scope-user-off") == [zone["id"]]
+
+
+def test_an_unaffiliated_account_gets_an_empty_list(catalog) -> None:
+    """Empty, not None: the DAL reads [] as deny-all, which is the intent."""
+    create_zone(
+        name=_name(catalog),
+        description=None,
+        color="#fff",
+        item_ids=[catalog["db1"]],
+        member_ids=["scope-user-1"],
+    )
+    assert zone_ids_for_user("scope-user-nobody") == []
