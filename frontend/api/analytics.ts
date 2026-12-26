@@ -12,6 +12,6 @@ type ListResponse = ResponseWithError<ListResult>;
 // Analytics rows are written server-side in the chat proxy route; the client
 // only reads the report.
 export const analyticsApi = {
-	list: (params: { skip?: number; limit?: number } = {}): Promise<ListResponse> =>
+	list: (params: { skip?: number; limit?: number; user_id?: string } = {}): Promise<ListResponse> =>
 		requests.get<ListResult>('analytics', params),
 };

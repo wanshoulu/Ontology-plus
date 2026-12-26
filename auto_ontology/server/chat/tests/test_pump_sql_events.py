@@ -226,3 +226,36 @@ def test_no_sql_event_leaves_the_turn_unchanged(
     _run_pump([{"type": "error", "message": "boom"}])
 
     assert persisted[0]["sql_code"] is None
+
+
+def test_result_persists_ok_status_and_duration(
+    persisted: list[dict[str, Any]],
+) -> None:
+    """The audit columns mirror Snowflake's CORTEX_ANALYST_REQUESTS: the run's
+    outcome plus its wall time, so a failed query is distinguishable from a
+    successful one without parsing the stored response."""
+
+    _run_pump(
+        [
+            {"type": "result", "answer": {"response": "ok", "sql_code": "SELECT 1"}},
+        ]
+    )
+
+    assert persisted[0]["status"] == "ok"
+    assert isinstance(persisted[0]["duration_ms"], int)
+    assert persisted[0]["duration_ms"] >= 0
+
+
+def test_error_persists_error_status(
+    persisted: list[dict[str, Any]],
+) -> None:
+    _run_pump(
+        [
+            {"type": "sql", "node": "reconstruct_sql", "sql": "SELECT a"},
+            {"type": "error", "message": "Agent failed: boom"},
+        ]
+    )
+
+    assert persisted[0]["status"] == "error"
+    assert isinstance(persisted[0]["duration_ms"], int)
+    assert persisted[0]["duration_ms"] >= 0

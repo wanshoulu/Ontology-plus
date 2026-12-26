@@ -28,6 +28,20 @@ export const AnalyticsCard = ({ row }: { row: ConversationAnalytics }) => {
 					</h2>
 				</div>
 				<div className="flex shrink-0 items-center gap-3 text-sm text-body">
+					{row.status != null && (
+						<span
+							className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs ${
+								row.status === 'error'
+									? 'bg-error-bg text-error-text'
+									: 'bg-success-bg text-success'
+							}`}
+						>
+							{row.status === 'error' ? '失败' : '成功'}
+						</span>
+					)}
+					{row.duration_ms != null && (
+						<span className="text-secondary">{row.duration_ms} ms</span>
+					)}
 					{row.source != null && row.source !== '' && (
 						<span className="uppercase">{row.source}</span>
 					)}

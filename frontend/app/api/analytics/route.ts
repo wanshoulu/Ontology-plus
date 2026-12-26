@@ -26,9 +26,13 @@ export const GET = withPermission({ analytics: ['read'] })(async (request) => {
 	const skip = parseIntParam(searchParams.get('skip'), 0);
 	const limitParam = searchParams.get('limit');
 	const limit = limitParam != null ? parseIntParam(limitParam, 0) : null;
+	const userId = searchParams.get('user_id');
 
 	const cutoff = new Date(Date.now() - ANALYTICS_DAYS * 24 * 60 * 60 * 1000);
-	const where = { question_timestamp: { gte: cutoff } };
+	const where = {
+		question_timestamp: { gte: cutoff },
+		...(userId != null && userId !== '' ? { user_id: userId } : {}),
+	};
 
 	const total = await prisma.conversationAnalytics.count({ where });
 	// The row stores only `userId`; join the User to resolve the display name.

@@ -17,6 +17,16 @@ export const analyticsRow = z.object({
 	response: z.string().nullable().describe('Null while the answer is still streaming.'),
 	response_timestamp: z.string().meta({ format: 'date-time' }).nullable(),
 	sql: z.string().nullable(),
+	status: z
+		.string()
+		.nullable()
+		.describe(
+			"Run outcome: 'ok' or 'error'; null while streaming or on rows written before auditing existed.",
+		),
+	duration_ms: z
+		.int()
+		.nullable()
+		.describe('Wall time from run start to finalization, in milliseconds; null like `status`.'),
 	user: z.object({
 		id: z.string(),
 		name: z.string(),
@@ -34,6 +44,7 @@ export const openapi: OpenApiRoute = {
 				.int()
 				.optional()
 				.describe('Page size. Omitted returns every row in the window.'),
+			user_id: z.string().optional().describe('Restrict the report to one user.'),
 		}),
 		responses: {
 			200: {

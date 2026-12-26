@@ -101,8 +101,15 @@ model ConversationAnalytics {
   // Catalog database the answer ran against; null until answered and on
   // failed runs.
   target_db          String?   @map("target_db")
+  // Per-query audit fields, mirroring Snowflake's CORTEX_ANALYST_REQUESTS
+  // account usage view: 'ok' | 'error', and wall-clock milliseconds from run
+  // start to finalization. Null while streaming and on rows written before
+  // these columns existed.
+  status             String?   @map("status")
+  duration_ms        Int?      @map("duration_ms")
 
   @@index([user_id])
+  @@index([question_timestamp])
   @@map("conversation_analytics")
   @@schema("frontend")
 }

@@ -13,4 +13,6 @@ export type ConversationAnalytics = {
 	response: string | null;
 	response_timestamp: string | null;
 	sql: string | null;
+	status: string | null;
+	duration_ms: number | null;
 };

@@ -52,6 +52,8 @@ export const analyticsSelect = {
 	response: true,
 	response_timestamp: true,
 	sql: true,
+	status: true,
+	duration_ms: true,
 	user: {
 		select: { id: true, name: true, email: true, role: true, image: true, updatedAt: true },
 	},

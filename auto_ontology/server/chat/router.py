@@ -240,6 +240,10 @@ class _Slot:
     # replaced rather than returned to the pool: whatever failed may have left
     # it in a state the next question, possibly another user's, would inherit.
     worker_failed: bool = False
+    # Monotonic timestamp of slot construction, i.e. of run start. The audit
+    # row records how long the run took to finalize (``duration_ms``), and
+    # ``time.monotonic`` keeps that measurement immune to wall-clock steps.
+    started_at: float = field(default_factory=time.monotonic)
 
 
 # Keyed by authenticated user + conversation_id (or a per-request unique key
@@ -413,14 +417,21 @@ def _pump(slot: _Slot) -> None:
             # in history, matching what the user watched live.
             sql_code = answer.get("sql_code") or slot.last_sql
             target_db = event.get("target_db") or None
+            status = "ok"
         elif event_type == "error":
             response = str(event.get("message") or "")
             sql_code = slot.last_sql
             target_db = None
+            status = "error"
         else:
             return
         if not response and not sql_code:
             return
+
+        # Audit fields, mirroring what Snowflake's CORTEX_ANALYST_REQUESTS
+        # account usage view records per query: outcome plus wall time from
+        # run start to finalization.
+        duration_ms = int((time.monotonic() - slot.started_at) * 1000)
 
         try:
             if slot.conversation_id is not None:
@@ -431,6 +442,8 @@ def _pump(slot: _Slot) -> None:
                     response=response,
                     sql_code=sql_code,
                     target_db=target_db,
+                    status=status,
+                    duration_ms=duration_ms,
                 )
             else:
                 persist_analytics_result(
@@ -439,6 +452,8 @@ def _pump(slot: _Slot) -> None:
                     response=response,
                     sql_code=sql_code,
                     target_db=target_db,
+                    status=status,
+                    duration_ms=duration_ms,
                 )
             persisted = True
         except Exception:  # noqa: BLE001 — persistence must not break SSE

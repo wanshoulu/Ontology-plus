@@ -30,7 +30,18 @@ import type { ConversationAnalytics } from '@/types/analytics';
 import type { SortDirection, SortMenuOption } from '@/types/sortMenu';
 import type { TableColumn } from '@/types/table';
 
-const CSV_HEADERS = ['时间戳', '用户', '来源', '问题', '推理', 'SQL'];
+// Run-outcome labels shared by the table badge and the CSV export; the raw
+// stored values are 'ok'/'error'/null (null = still streaming, or written
+// before auditing existed).
+const STATUS_LABELS: Record<string, string> = { ok: '成功', error: '失败' };
+
+const formatStatus = (status: string | null | undefined): string =>
+	status == null || status === '' ? '—' : (STATUS_LABELS[status] ?? status);
+
+const formatDuration = (durationMs: number | null | undefined): string =>
+	durationMs == null ? '—' : `${durationMs} ms`;
+
+const CSV_HEADERS = ['时间戳', '用户', '来源', '状态', '耗时', '问题', '推理', 'SQL'];
 
 const downloadRows = (analytics: ConversationAnalytics[]) => {
 	const csv = toCsv(
@@ -39,6 +50,8 @@ const downloadRows = (analytics: ConversationAnalytics[]) => {
 			formatDate(row.question_timestamp),
 			row.user.name || row.user.email,
 			row.source ?? '',
+			formatStatus(row.status),
+			row.duration_ms == null ? '' : String(row.duration_ms),
 			row.question ?? '',
 			row.response ?? '',
 			row.sql ?? '',
@@ -87,6 +100,34 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 		className: 'text-body uppercase',
 		cell: (row) => row.source ?? '—',
 		title: (row) => row.source ?? '',
+	},
+	{
+		key: 'status',
+		header: '状态',
+		width: 'w-24',
+		nowrap: true,
+		cell: (row) =>
+			row.status == null ? (
+				<span className="text-secondary">—</span>
+			) : (
+				<span
+					className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs ${
+						row.status === 'error' ? 'bg-error-bg text-error-text' : 'bg-success-bg text-success'
+					}`}
+				>
+					{formatStatus(row.status)}
+				</span>
+			),
+		title: (row) => formatStatus(row.status),
+	},
+	{
+		key: 'duration_ms',
+		header: '耗时',
+		width: 'w-24',
+		nowrap: true,
+		className: 'text-body',
+		cell: (row) => formatDuration(row.duration_ms),
+		title: (row) => formatDuration(row.duration_ms),
 	},
 	{
 		key: 'question',
@@ -337,7 +378,7 @@ export const AnalyticsView = () => {
 								className="h-9 w-[116px] shrink-0"
 							/>
 						</div>
-						<SkeletonTable columns={6} rows={10} />
+						<SkeletonTable columns={8} rows={10} />
 					</div>
 				)}
 

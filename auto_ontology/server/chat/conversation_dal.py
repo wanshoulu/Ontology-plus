@@ -165,12 +165,18 @@ def persist_assistant_result(
     response: str,
     sql_code: str | None,
     target_db: str | None = None,
+    status: str | None = None,
+    duration_ms: int | None = None,
 ) -> None:
     """Persist one final assistant turn and complete its analytics row.
 
     *target_db* is the catalog database the answer was produced against. It is
     left ``None`` for a run that failed, so a stored database means the turn
     holds an answer rather than an error message.
+
+    *status* (``"ok"``/``"error"``) and *duration_ms* (wall time from run start
+    to finalization) are the per-query audit fields, mirroring what Snowflake's
+    ``CORTEX_ANALYST_REQUESTS`` account usage view records.
     """
 
     conversation_str = str(conversation_id)
@@ -193,10 +199,19 @@ def persist_assistant_result(
             cur.execute(
                 f"""
                 UPDATE {FRONTEND_SCHEMA}.conversation_analytics
-                SET response = %s, sql = %s, target_db = %s, response_timestamp = NOW()
+                SET response = %s, sql = %s, target_db = %s,
+                    status = %s, duration_ms = %s, response_timestamp = NOW()
                 WHERE id = %s AND user_id = %s
                 """,
-                (response, sql_code, target_db, analytics_id, user_id),
+                (
+                    response,
+                    sql_code,
+                    target_db,
+                    status,
+                    duration_ms,
+                    analytics_id,
+                    user_id,
+                ),
             )
             cur.execute(
                 f"UPDATE {FRONTEND_SCHEMA}.conversations SET updated_at = NOW() WHERE id = %s",
@@ -268,10 +283,12 @@ def persist_analytics_result(
     response: str,
     sql_code: str | None,
     target_db: str | None = None,
+    status: str | None = None,
+    duration_ms: int | None = None,
 ) -> None:
     """Complete an analytics row for a stateless authenticated request.
 
-    *target_db* follows :func:`persist_assistant_result`.
+    *target_db*, *status* and *duration_ms* follow :func:`persist_assistant_result`.
     """
 
     with psycopg.connect(get_postgres_connection_string(), connect_timeout=3) as conn:
@@ -279,10 +296,19 @@ def persist_analytics_result(
             cur.execute(
                 f"""
                 UPDATE {FRONTEND_SCHEMA}.conversation_analytics
-                SET response = %s, sql = %s, target_db = %s, response_timestamp = NOW()
+                SET response = %s, sql = %s, target_db = %s,
+                    status = %s, duration_ms = %s, response_timestamp = NOW()
                 WHERE id = %s AND user_id = %s
                 """,
-                (response, sql_code, target_db, analytics_id, user_id),
+                (
+                    response,
+                    sql_code,
+                    target_db,
+                    status,
+                    duration_ms,
+                    analytics_id,
+                    user_id,
+                ),
             )
 
 
