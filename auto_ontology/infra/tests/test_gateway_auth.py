@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
@@ -11,10 +13,13 @@ from starlette.websockets import WebSocketDisconnect
 
 from auto_ontology.infra.gateway_auth import (
     GATEWAY_TOKEN_HEADER,
+    INTERNAL_USER_HEADER,
     GatewayAuthMiddleware,
     gateway_headers,
     gateway_token,
+    gateway_token_v2,
     require_gateway_secret,
+    verify_gateway_token,
 )
 
 
@@ -141,6 +146,111 @@ def test_token_matches_the_frontend_derivation(
         gateway_token()
         == "1c25e07888233181080913d6a290a98c88f17ace4cf8b4360fb4a20bf7d88fc1"
     )
+
+
+def test_v2_token_matches_the_frontend_derivation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The same vector is asserted in frontend/lib/server/gatewayAuth.test.ts.
+    # If either side changes the v2 message layout, both tests fail together.
+    monkeypatch.setenv("AUTH_SECRET", "a-long-test-secret")
+    assert (
+        gateway_token_v2("user-1", now=1767140000) == "v2.1767140000."
+        "c0494880275d7d72c54647b2ac78f50ff92ec9e829704eb74bd1975a2e60bf99"
+    )
+
+
+def test_v2_token_passes_with_its_user(client: TestClient) -> None:
+    token = gateway_token_v2("user-1")
+    assert token is not None
+    response = client.get(
+        "/data",
+        headers={GATEWAY_TOKEN_HEADER: token, INTERNAL_USER_HEADER: "user-1"},
+    )
+    assert response.status_code == 200
+
+
+def test_v2_token_for_another_user_is_refused(client: TestClient) -> None:
+    # The whole point of v2: a token leaked from one user's request does not
+    # authenticate a request that claims to be someone else.
+    token = gateway_token_v2("user-1")
+    assert token is not None
+    response = client.get(
+        "/data",
+        headers={GATEWAY_TOKEN_HEADER: token, INTERNAL_USER_HEADER: "user-2"},
+    )
+    assert response.status_code == 401
+
+
+def test_anonymous_v2_token_is_refused_when_a_user_header_rides_along(
+    client: TestClient,
+) -> None:
+    token = gateway_token_v2()
+    assert token is not None
+    response = client.get(
+        "/data",
+        headers={GATEWAY_TOKEN_HEADER: token, INTERNAL_USER_HEADER: "user-1"},
+    )
+    assert response.status_code == 401
+
+
+def test_v2_token_expires(client: TestClient) -> None:
+    stale = gateway_token_v2("user-1", now=int(time.time()) - 3000)
+    assert stale is not None
+    response = client.get(
+        "/data",
+        headers={GATEWAY_TOKEN_HEADER: stale, INTERNAL_USER_HEADER: "user-1"},
+    )
+    assert response.status_code == 401
+
+
+def test_v2_skew_window_is_configurable(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GATEWAY_TOKEN_MAX_SKEW_SECONDS", "7200")
+    stale = gateway_token_v2("user-1", now=int(time.time()) - 3000)
+    assert stale is not None
+    response = client.get(
+        "/data",
+        headers={GATEWAY_TOKEN_HEADER: stale, INTERNAL_USER_HEADER: "user-1"},
+    )
+    assert response.status_code == 200
+
+
+def test_malformed_v2_tokens_are_refused_not_errors(client: TestClient) -> None:
+    for bad in ("v2.", "v2.nots-an-int.deadbeef", "v2.1767140000", "v2..", "v2.1.2.3"):
+        response = client.get("/data", headers={GATEWAY_TOKEN_HEADER: bad})
+        assert response.status_code == 401, bad
+
+
+def test_legacy_token_is_refused_once_the_switch_is_off(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GATEWAY_ALLOW_LEGACY_TOKEN", "0")
+    legacy = gateway_token()
+    assert legacy is not None
+    assert (
+        client.get("/data", headers={GATEWAY_TOKEN_HEADER: legacy}).status_code == 401
+    )
+    # v2 still passes — the switch only retires the constant token.
+    assert client.get("/data", headers=gateway_headers()).status_code == 200
+
+
+def test_verify_rejects_without_a_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("AUTH_SECRET", raising=False)
+    assert verify_gateway_token("v2.1767140000.abcd", "") is False
+    assert verify_gateway_token("", "") is False
+
+
+def test_verify_honors_the_now_override(secret: str) -> None:
+    token = gateway_token_v2("user-1", now=1767140000)
+    assert token is not None
+    assert verify_gateway_token(token, "user-1", now=1767140000) is True
+    assert verify_gateway_token(token, "user-1", now=1767140000 + 301) is False
+    assert verify_gateway_token(token, "user-1", now=1767140000 - 301) is False
+    assert verify_gateway_token(token, "", now=1767140000) is False
 
 
 def test_websocket_without_a_token_is_refused_before_it_is_accepted(

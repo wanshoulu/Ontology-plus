@@ -50,10 +50,12 @@ export async function proxyToBackend(
 	const target = `${PYTHON_API_URL}${incoming.pathname}${incoming.search}`;
 
 	// The gateway token goes on every call, with or without a user: the backend
-	// refuses anything that lacks it.
+	// refuses anything that lacks it. It is bound to the same `userId` this
+	// request names (empty when it names none), so the token and the identity
+	// header are one credential, not two independent claims.
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
-		...buildGatewayHeaders(),
+		...buildGatewayHeaders(userId),
 	};
 	const contentType = req.headers.get('content-type');
 	if (contentType) headers['Content-Type'] = contentType;

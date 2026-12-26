@@ -67,7 +67,7 @@ export const POST = withPermission({ chat: ['use'] })(async (req, { user }) => {
 		Accept: 'text/event-stream',
 		[SOURCE_HEADER]: req.headers.get(SOURCE_HEADER) ?? 'api',
 		...buildInternalIdentityHeaders(user.id),
-		...buildGatewayHeaders(),
+		...buildGatewayHeaders(user.id),
 	};
 
 	const subjectToken = await resolveSubjectToken(user.id);

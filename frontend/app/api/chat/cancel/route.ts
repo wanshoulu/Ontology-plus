@@ -40,7 +40,7 @@ export const POST = withPermission({ conversation: ['write'] })(async (req, { us
 		`${PYTHON_API_URL}/api/chat/cancel?conversation_id=${encodeURIComponent(conversation.id)}`,
 		{
 			method: 'POST',
-			headers: { ...buildInternalIdentityHeaders(user.id), ...buildGatewayHeaders() },
+			headers: { ...buildInternalIdentityHeaders(user.id), ...buildGatewayHeaders(user.id) },
 		},
 	);
 

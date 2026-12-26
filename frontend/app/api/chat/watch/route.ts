@@ -43,7 +43,7 @@ export const GET = withPermission({ conversation: ['read'] })(async (req, { user
 			headers: {
 				Accept: 'text/event-stream',
 				...buildInternalIdentityHeaders(user.id),
-				...buildGatewayHeaders(),
+				...buildGatewayHeaders(user.id),
 			},
 		},
 	);
