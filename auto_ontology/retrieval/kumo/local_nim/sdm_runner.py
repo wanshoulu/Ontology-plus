@@ -462,7 +462,7 @@ class SDMRunner:
             tensors[name] = self._table_tensor.from_columns(
                 _table_columns(table, stypes), stypes=dict(stypes)
             )
-        relationships = [
+        relationships = tuple(
             {
                 "left_table": item["left_table"],
                 "left_columns": tuple(item["left_columns"]),
@@ -470,15 +470,15 @@ class SDMRunner:
                 "right_columns": tuple(item["right_columns"]),
             }
             for item in parsed.relationships
-        ]
-        task_links = [
+        )
+        task_links = tuple(
             {
                 "task_columns": tuple(item["task_columns"]),
                 "table": item["table"],
                 "table_columns": tuple(item["table_columns"]),
             }
             for item in parsed.task_links
-        ]
+        )
         if len(task_links) > 1:
             logger.warning(
                 "SDM consumes exactly one task link; keeping the link to %r "

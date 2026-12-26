@@ -195,7 +195,11 @@ def create_app(runner: SDMRunner | None = None) -> Any:
         return await _guarded(request, _run)
 
     @app.delete("/v1/sessions/{session_id}", status_code=204)
-    def delete_session(session_id: str) -> Response:
+    def delete_session(session_id: str):
+        # No return annotation on purpose: the deployment FastAPI fork treats
+        # any resolvable annotation on a 204 route as a response body and
+        # refuses to build the app. Returning a bare Response stays valid in
+        # every FastAPI version.
         with sessions_lock:
             sessions.pop(session_id, None)
         return Response(status_code=204)
