@@ -174,7 +174,7 @@ class TestStatelessPredictions:
         assert "not supported" in response.json()["error"]["message"]
 
     def test_unexpected_error_maps_500(self):
-        runner = FakeRunner(error=ValueError("boom"))
+        runner = FakeRunner(error=RuntimeError("boom"))
         with TestClient(create_app(runner)) as test_client:
             response = test_client.post(
                 "/v1/predictions",
@@ -189,6 +189,45 @@ class TestStatelessPredictions:
         body = response.json()
         assert body["error"]["type"] == "internal_error"
         assert "boom" in body["error"]["message"]
+
+    def test_engine_value_error_maps_422(self):
+        # The vendored engine rejects single-table payloads (and similar
+        # structurally-valid-but-unprocessable requests) with a bare
+        # ValueError; the shim must surface that as a 422 problem, not a 500.
+        runner = FakeRunner(
+            error=ValueError("'_KumoRelational' requires related tables")
+        )
+        with TestClient(create_app(runner)) as test_client:
+            response = test_client.post(
+                "/v1/predictions",
+                json={
+                    "task": TASK,
+                    "schema": SCHEMA,
+                    "context": CONTEXT,
+                    "predict": PREDICT,
+                },
+            )
+        assert response.status_code == 422
+        body = response.json()
+        assert body["error"]["type"] == "unprocessable_request"
+        assert "requires related tables" in body["error"]["message"]
+
+    def test_engine_key_error_maps_422(self):
+        runner = FakeRunner(error=KeyError("missing_column"))
+        with TestClient(create_app(runner)) as test_client:
+            response = test_client.post(
+                "/v1/predictions",
+                json={
+                    "task": TASK,
+                    "schema": SCHEMA,
+                    "context": CONTEXT,
+                    "predict": PREDICT,
+                },
+            )
+        assert response.status_code == 422
+        body = response.json()
+        assert body["error"]["type"] == "unprocessable_request"
+        assert "missing_column" in body["error"]["message"]
 
     def test_unavailable_runner_maps_503(self):
         runner = FakeRunner(unavailable=True)

@@ -130,6 +130,16 @@ def create_app(runner: SDMRunner | None = None) -> Any:
             )
         except SDMUnavailableError as error:
             return _problem(503, str(error), "unavailable")
+        except (ValueError, KeyError) as error:
+            # The engine rejects structurally-valid payloads for reasons only
+            # it can see (missing related tables, an unknown dtype, a target
+            # column absent from the context tensor, ...). Those are the
+            # caller's request being unprocessable, not a shim fault, so they
+            # surface as 422 with the engine's own message instead of a
+            # misleading 500.
+            return _problem(
+                422, f"{type(error).__name__}: {error}", "unprocessable_request"
+            )
         except Exception as error:  # noqa: BLE001 - protocol surface is 500
             logger.exception("local Kumo Relational shim failed a request")
             return _problem(
