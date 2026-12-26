@@ -30,6 +30,7 @@ const SCHEMA_STEP = '选择模式';
  */
 const SCHEMA_SELECTION_TYPES: ReadonlySet<ConnectionType> = new Set([
 	ConnectionType.DATABRICKS,
+	ConnectionType.POSTGRESQL,
 	ConnectionType.SNOWFLAKE,
 	ConnectionType.KYUUBI,
 	ConnectionType.TRINO,
