@@ -47,6 +47,11 @@ export const SIDE_PANEL_WIDTH = '280px';
 
 export type SidePanelActivity = {
 	kind: 'activity';
+	/**
+	 * Which activity this block shows. Logic branches on this, never on the
+	 * localized `title` string, so rewording the UI cannot change behavior.
+	 */
+	role: 'created' | 'modified';
 	title: string;
 	author: TagAuthor | null;
 	date: string | null;
@@ -96,6 +101,7 @@ export const entitySidePanel = ({
 			? [
 					{
 						kind: 'activity' as const,
+						role: 'created' as const,
 						title: '创建者',
 						author: activity?.created_by_user ?? null,
 						date: activity?.created ?? null,
@@ -106,6 +112,7 @@ export const entitySidePanel = ({
 			? [
 					{
 						kind: 'activity' as const,
+						role: 'modified' as const,
 						title: '最后修改',
 						author: activity.modified_by_user ?? null,
 						date: activity.modified ?? null,
@@ -192,7 +199,7 @@ const PanelBlock = ({
 
 const ActivityBody = ({ bulk }: { bulk: SidePanelActivity }) => {
 	const name = bulk.author?.name || bulk.author?.email || '';
-	const neverModified = bulk.title === '最后修改' && name === '' && bulk.date == null;
+	const neverModified = bulk.role === 'modified' && name === '' && bulk.date == null;
 	if (neverModified) {
 		return <p className="text-sm text-secondary">—</p>;
 	}

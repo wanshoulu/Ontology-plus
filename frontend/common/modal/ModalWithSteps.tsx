@@ -10,6 +10,7 @@ import { Size, ButtonTheme } from '@/enums/button';
 import { Icon, IconName } from '@/common/icons';
 import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
+import { isSaveLabel } from '@/lib/submitIntent';
 import { Modal } from './Modal';
 
 export type StepperFooterAction = {
@@ -147,7 +148,7 @@ export const ModalWithSteps = ({
 						const isPrimary = action.variant !== 'outline';
 						const icon =
 							action.icon ??
-							(isPrimary && (action.label.startsWith('Save') || action.label.startsWith('保存'))
+							(isPrimary && isSaveLabel(action.label)
 								? IconName.Save
 								: undefined);
 						return (

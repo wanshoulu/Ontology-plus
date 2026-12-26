@@ -12,6 +12,7 @@ import { Icon, IconName } from '@/common/icons';
 import { Text } from '@/common/Text';
 import { Spinner } from '@/common/Spinner';
 import { TextVariant } from '@/enums/text';
+import { isCreateLabel, isSaveLabel } from '@/lib/submitIntent';
 
 export type ModalSecondaryAction = {
 	label: string;
@@ -62,8 +63,8 @@ export type ModalCreateNewItemProps = {
  * shows the icon of what it creates, the pop-up's own `icon`.
  */
 const submitIconFor = (label: string, icon?: IconName): IconName | undefined => {
-	if (label.startsWith('Save') || label.startsWith('保存')) return IconName.Save;
-	return /^(Creat|Add|Invit|创建|新建|添加|邀请)/.test(label) ? icon : undefined;
+	if (isSaveLabel(label)) return IconName.Save;
+	return isCreateLabel(label) ? icon : undefined;
 };
 
 /**
