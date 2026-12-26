@@ -369,6 +369,14 @@ one) to point the agent at KumoRFM, then turn predictions on with the
 `kumo_prediction_enabled` feature flag, which is off by default: set
 `KUMO_PREDICTION_ENABLED=true` or a `configurations` row, which takes
 precedence. The URL alone does not enable predictions.
+Without a KumoRFM endpoint you can run the optional local shim in
+[`docker-compose.local-nim.yml`](./docker-compose.local-nim.yml): it serves
+the same prediction API from the open-source
+[NVIDIA Structured Data Models](https://pypi.org/project/structured-data-models/)
+engine on CPU, and repoints the backend at itself. Add
+`-f docker-compose.local-nim.yml` to your `docker compose` commands to enable
+it (list any `docker-compose.override.yml` explicitly too — `-f` files
+replace the automatic override); the first build downloads CPU torch.
 KumoRFM runs at the endpoint you set, outside Auto Ontology: to answer, the
 agent sends it the rows of the tables its search turned up, up to
 `KUMO_MAX_TABLES` (20 by default). A prediction that exceeds its table,

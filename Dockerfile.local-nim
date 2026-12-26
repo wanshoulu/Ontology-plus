@@ -56,6 +56,9 @@ WORKDIR /app
 # the whole app), so it runs as a top-level module here.
 COPY auto_ontology/retrieval/kumo/local_nim/ /app/local_nim/
 
+# License and attribution files (OSRB), same as the other images.
+COPY LICENSE THIRD_PARTY_NOTICES.md CONTAINER_THIRD_PARTY_NOTICES.md OPEN_SOURCE_NOTICE /licenses/
+
 # Fail the build if the lazily-imported SDM runtime deps are missing.
 RUN python -c "import local_nim.wire, local_nim.sdm_runner, local_nim.serving" \
  && python -c "import pandas, sdm.tensor.table" \

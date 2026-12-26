@@ -100,6 +100,28 @@ with `--build-arg WITH_ODBC=true`) installs `pyodbc`, MIT. The image then also
 installs Ubuntu's `unixodbc` package (unixODBC; its libraries are LGPL-2.1),
 used unmodified. Neither is installed by default.
 
+### Optional local Kumo shim (`Dockerfile.local-nim`, not built by default)
+
+The optional `kumo-local-nim` service (`docker-compose.local-nim.yml`) builds a
+separate image, only when you opt in with `-f docker-compose.local-nim.yml`.
+Unlike the images above, it is based on Docker Hub's `python:3.12-slim`
+(Debian-based; CPython under the PSF License plus the Debian base system
+packages under their own licenses), and installs its Python dependencies from
+PyPI at build time — nothing is vendored in this repository:
+
+| Component | Version | License | Project URL |
+| --- | --- | --- | --- |
+| structured-data-models (SDM) | pinned by the `SDM_VERSION` build arg (default 0.4.0) | Apache-2.0 | https://github.com/NVIDIA/structured-data-models |
+| PyTorch (CPU-only wheels) | latest at build time | BSD-3-Clause | https://github.com/pytorch/pytorch |
+| pandas | latest at build time | BSD-3-Clause | https://github.com/pandas-dev/pandas |
+| FastAPI | latest at build time | MIT | https://github.com/fastapi/fastapi |
+| Uvicorn (`uvicorn[standard]`) | latest at build time | BSD-3-Clause | https://github.com/Kludex/uvicorn |
+
+SDM and PyTorch pull their own transitive closures (NumPy, SciPy,
+scikit-learn, PyArrow, Pydantic, Jinja2, NetworkX, SymPy and others) under
+their respective OSI-approved licenses. The shim image ships the same
+`/licenses/` files as the other images.
+
 ### Backend development dependencies (not redistributed)
 
 | Component | Version | License | Project URL |
