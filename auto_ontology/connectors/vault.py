@@ -28,6 +28,44 @@ REQUIRED_VAULT_ENV_VARS = (
     "VAULT_SECRET_ID",
 )
 
+# ``VAULT_REQUIRED`` flips the module's default "a missing Vault means no
+# secret" posture into fail-closed: deployments that must never keep connection
+# credentials in plaintext set it, and both missing configuration and plaintext
+# writes become hard errors. Same falsy vocabulary as the gateway's legacy-token
+# switch: unset, empty, or 0/false/no/off means off.
+_VAULT_REQUIRED_ENV = "VAULT_REQUIRED"
+_FALSY = {"", "0", "false", "no", "off"}
+
+
+def vault_required() -> bool:
+    """Whether this deployment demands fail-closed Vault behaviour."""
+
+    return os.environ.get(_VAULT_REQUIRED_ENV, "").strip().lower() not in _FALSY
+
+
+def require_vault() -> None:
+    """Refuse to run (or to write plaintext) when Vault is required but absent.
+
+    Mirrors ``require_gateway_secret``: entrypoints call it at startup so a
+    misconfigured ``VAULT_REQUIRED=1`` deployment fails to boot instead of
+    silently storing every credential on the catalog row; the connection write
+    paths call it again before any plaintext persist, which also covers scripts
+    and tools that never pass through a startup gate. Deliberately checks
+    configuration, not reachability — a transient Vault outage must not stop the
+    services from restarting, and the write path already raises when a
+    configured Vault cannot be reached, so credentials cannot leak to plaintext
+    at runtime.
+    """
+
+    if vault_required() and not is_vault_configured():
+        raise RuntimeError(
+            "VAULT_REQUIRED is set but Vault is not fully configured; refusing "
+            "to run with plaintext connection credentials. Set all of: "
+            + ", ".join(REQUIRED_VAULT_ENV_VARS)
+            + " (the warning above lists any that are missing), or unset "
+            "VAULT_REQUIRED to allow unencrypted connections."
+        )
+
 
 def is_vault_configured() -> bool:
     """Return True if the user provided all required Vault env vars.

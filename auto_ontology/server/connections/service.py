@@ -36,6 +36,7 @@ from auto_ontology.connectors.registry import (
 from auto_ontology.connectors.vault import (
     delete_secrets,
     is_vault_configured,
+    require_vault,
     write_secret,
 )
 from auto_ontology.server.ingestion.proxy import trigger_ingest, trigger_reset
@@ -505,6 +506,11 @@ def create_connection(
     vault_configured = is_vault_configured()
     if vault_configured:
         write_secret(database_name, connection)
+    else:
+        # Fail-closed guard for deployments that demand Vault (VAULT_REQUIRED):
+        # never persist credentials in plaintext, even on paths that bypassed
+        # the startup gate. No-op unless Vault is required and unconfigured.
+        require_vault()
     insert_connection(
         connection=json.dumps(connection) if not vault_configured else "",
         database_name=database_name,
@@ -569,6 +575,7 @@ def update_connection(
         # configured, so there is only ever one copy of them.
         insert_connection(connection="", database_name=database_name)
     else:
+        require_vault()  # see create_connection: no plaintext under VAULT_REQUIRED
         insert_connection(
             connection=json.dumps(updated),
             database_name=database_name,
@@ -599,6 +606,7 @@ def set_sso_federation(*, database_name: str, enabled: bool) -> dict[str, Any]:
     if is_vault_configured():
         write_secret(database_name, updated)
     else:
+        require_vault()  # see create_connection: no plaintext under VAULT_REQUIRED
         insert_connection(
             connection=json.dumps(updated),
             database_name=database_name,

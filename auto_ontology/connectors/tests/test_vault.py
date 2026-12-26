@@ -60,3 +60,52 @@ def test_without_vault_nothing_is_stored(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(vault, "is_vault_configured", lambda: False)
 
     assert not vault.has_secret("sales")
+
+
+# --- VAULT_REQUIRED: the fail-closed switch ---------------------------------
+
+
+def test_require_vault_is_a_no_op_when_not_asked_for(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Unset VAULT_REQUIRED keeps the historical optional-Vault behaviour."""
+
+    monkeypatch.delenv("VAULT_REQUIRED", raising=False)
+    monkeypatch.setattr(vault, "is_vault_configured", lambda: False)
+
+    vault.require_vault()  # must not raise
+
+
+@pytest.mark.parametrize("value", ["0", "false", "NO", "off", "", "  "])
+def test_falsy_values_leave_vault_optional(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("VAULT_REQUIRED", value)
+    monkeypatch.setattr(vault, "is_vault_configured", lambda: False)
+
+    assert not vault.vault_required()
+    vault.require_vault()  # must not raise
+
+
+@pytest.mark.parametrize("value", ["1", "true", "YES", "on"])
+def test_require_vault_refuses_an_unconfigured_vault(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    """A deployment that demands Vault must not boot — or persist plaintext —
+    with a partially configured or absent one."""
+
+    monkeypatch.setenv("VAULT_REQUIRED", value)
+    monkeypatch.setattr(vault, "is_vault_configured", lambda: False)
+
+    assert vault.vault_required()
+    with pytest.raises(RuntimeError, match="VAULT_REQUIRED"):
+        vault.require_vault()
+
+
+def test_require_vault_passes_when_vault_is_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("VAULT_REQUIRED", "1")
+    monkeypatch.setattr(vault, "is_vault_configured", lambda: True)
+
+    vault.require_vault()  # must not raise

@@ -33,6 +33,7 @@ from auto_ontology.infra.gateway_auth import (  # noqa: E402
     GatewayAuthMiddleware,
     require_gateway_secret,
 )
+from auto_ontology.connectors.vault import require_vault  # noqa: E402
 from auto_ontology.server.chat.router import router as chat_router  # noqa: E402
 from auto_ontology.server.chat.worker import get_pool, shutdown_pool  # noqa: E402
 from auto_ontology.server.connections.router import router as connections_router  # noqa: E402
@@ -67,6 +68,9 @@ async def lifespan(_app: FastAPI):
     # documented commands: `python -m auto_ontology.server` and `uvicorn ... --factory`.
     require_current_schema()
     require_gateway_secret()
+    # Fail closed on VAULT_REQUIRED deployments: booting without a fully
+    # configured Vault would silently store every new credential in plaintext.
+    require_vault()
 
     # Kick off the chat worker pool's initial warm spawn at boot. The pool
     # itself is lazy on first use, but eagerly initialising here means the

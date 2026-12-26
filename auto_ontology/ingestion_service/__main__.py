@@ -56,6 +56,7 @@ from auto_ontology.infra.gateway_auth import (  # noqa: E402
     GatewayAuthMiddleware,
     require_gateway_secret,
 )
+from auto_ontology.connectors.vault import require_vault  # noqa: E402
 from auto_ontology.ingestion_service.router import router  # noqa: E402
 from auto_ontology.ingestion_service.semantic_scheduler import SemanticScheduler  # noqa: E402
 from auto_ontology.version import get_app_version  # noqa: E402
@@ -73,6 +74,10 @@ async def lifespan(app: FastAPI):
     # empty catalog hours later.
     require_current_schema()
     require_gateway_secret()
+    # Same fail-closed gate as the API server: this service triggers ingests
+    # that read connection credentials, and under VAULT_REQUIRED a missing
+    # Vault must stop the service, not degrade it to plaintext.
+    require_vault()
 
     # uvicorn owns SIGINT/SIGTERM; each scheduler exposes a stop() that unwinds
     # its in-flight wait promptly on shutdown. Schedulers are stored on
