@@ -40,8 +40,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # already satisfied and never re-resolves a multi-GB CUDA wheel from PyPI.
 RUN pip install --no-cache-dir torch --index-url "${TORCH_INDEX_URL}"
 
+# pandas is a soft SDM dependency: sdm.tensor.table.TableTensor.from_columns
+# imports it lazily at prediction time, so it must be present in the image.
 RUN pip install --no-cache-dir \
         "structured-data-models==${SDM_VERSION}" \
+        pandas \
         fastapi \
         "uvicorn[standard]" \
         --index-url "${PIP_INDEX_URL}"
@@ -53,7 +56,9 @@ WORKDIR /app
 # the whole app), so it runs as a top-level module here.
 COPY auto_ontology/retrieval/kumo/local_nim/ /app/local_nim/
 
-RUN python -c "import local_nim.wire, local_nim.sdm_runner" \
+# Fail the build if the lazily-imported SDM runtime deps are missing.
+RUN python -c "import local_nim.wire, local_nim.sdm_runner, local_nim.serving" \
+ && python -c "import pandas, sdm.tensor.table" \
  && groupadd --system --gid 1000 kumo \
  && useradd --system --uid 1000 --gid kumo --home /app --shell /usr/sbin/nologin kumo
 

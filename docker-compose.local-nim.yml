@@ -8,6 +8,12 @@
 #   docker compose -f docker-compose.yml -f docker-compose.local-nim.yml \
 #       up -d --build
 #
+# Passing explicit -f files disables the automatic docker-compose.override.yml;
+# deployments that keep one (e.g. port hardening) must list it in the chain:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#       -f docker-compose.local-nim.yml up -d --build
+#
 # The shim publishes no host port on purpose: it answers only inside the
 # compose network, where the endpoint policy (kumo/endpoint_policy.py) already
 # trusts dot-free service names. The backend is repointed at it via
