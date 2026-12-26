@@ -2,10 +2,18 @@
 # All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Local compatibility gateway from the relational SDK to API Catalog."""
+"""Local compatibility gateway from the relational SDK to API Catalog.
+
+The gateway proxies to a public Catalog endpoint by design, so it is gated
+twice: it needs an explicit ``NVIDIA_API_KEY`` and an explicit
+``KUMO_CATALOG_UPSTREAM_URL``. It no longer hardcodes an upstream — a
+deployment that does not name one gets a 503 problem document instead of
+silent traffic to a baked-in URL.
+"""
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -13,9 +21,16 @@ import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
 
-_DEFAULT_UPSTREAM = (
-    "https://ai.api.nvidia.com/v1/structured-data/nvidia/kumo-relational/predictions"
-)
+
+def _problem(status: int, title: str, detail: str) -> Response:
+    """A NIM-style RFC 9457 problem document."""
+    return Response(
+        content=json.dumps(
+            {"type": "about:blank", "title": title, "status": status, "detail": detail}
+        ),
+        status_code=status,
+        media_type="application/problem+json",
+    )
 
 
 def catalog_payload(body: dict[str, Any]) -> dict[str, Any]:
@@ -57,12 +72,20 @@ def create_app() -> FastAPI:
         api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
         if not api_key:
             raise HTTPException(status_code=503, detail="NVIDIA_API_KEY is not set")
+        upstream = os.environ.get("KUMO_CATALOG_UPSTREAM_URL", "").strip()
+        if not upstream:
+            return _problem(
+                503,
+                "Service Unavailable",
+                "KUMO_CATALOG_UPSTREAM_URL is not set; the gateway has no "
+                "hardcoded upstream. Set it to the Catalog predictions URL "
+                "this deployment should proxy to.",
+            )
         try:
             body = catalog_payload(await request.json())
         except ValueError as error:
             raise HTTPException(status_code=400, detail="Invalid JSON body") from error
 
-        upstream = os.environ.get("KUMO_CATALOG_UPSTREAM_URL", _DEFAULT_UPSTREAM)
         timeout = httpx.Timeout(
             float(os.environ.get("KUMO_CATALOG_TIMEOUT_SECONDS", "300"))
         )

@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+# All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Optional overlay: serve Kumo Relational predictions from the bundled
+# open-source SDM model instead of the closed NVIDIA NIM container.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local-nim.yml \
+#       up -d --build
+#
+# The shim publishes no host port on purpose: it answers only inside the
+# compose network, where the endpoint policy (kumo/endpoint_policy.py) already
+# trusts dot-free service names. The backend is repointed at it via
+# KUMO_RFM_API_URL; no API key is needed (KUMO_RFM_API_KEY is cleared).
+#
+# Index mirrors for restricted networks are build args, e.g. in .env:
+#   KUMO_LOCAL_NIM_PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/
+
+services:
+  kumo-local-nim:
+    build:
+      context: .
+      dockerfile: Dockerfile.local-nim
+      args:
+        TORCH_INDEX_URL: ${KUMO_LOCAL_NIM_TORCH_INDEX:-https://download.pytorch.org/whl/cpu}
+        PIP_INDEX_URL: ${KUMO_LOCAL_NIM_PIP_INDEX:-https://pypi.org/simple}
+        SDM_VERSION: ${KUMO_LOCAL_NIM_SDM_VERSION:-0.4.0}
+    image: kumo-local-nim:latest
+    environment:
+      # '1' + KUMO_LOCAL_NIM_CHECKPOINT (mounted path) to serve a trained
+      # checkpoint instead of per-request random-init training.
+      KUMO_LOCAL_NIM_PRETRAINED: ${KUMO_LOCAL_NIM_PRETRAINED:-0}
+      KUMO_LOCAL_NIM_CHECKPOINT: ${KUMO_LOCAL_NIM_CHECKPOINT:-}
+      KUMO_LOCAL_NIM_NUM_HOPS: ${KUMO_LOCAL_NIM_NUM_HOPS:-1}
+      KUMO_LOCAL_NIM_NUM_ESTIMATORS: ${KUMO_LOCAL_NIM_NUM_ESTIMATORS:-}
+      KUMO_LOCAL_NIM_MAX_SESSIONS: ${KUMO_LOCAL_NIM_MAX_SESSIONS:-16}
+      # CPU-only torch; threads default to the container's share.
+      OMP_NUM_THREADS: ${KUMO_LOCAL_NIM_OMP_THREADS:-4}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/v1/health/ready', timeout=4).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+
+  auto-ontology:
+    environment:
+      KUMO_RFM_API_URL: http://kumo-local-nim:8000
+      KUMO_RFM_API_KEY: ""
+    depends_on:
+      kumo-local-nim:
+        condition: service_healthy

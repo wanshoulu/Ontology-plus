@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+# All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# ---------------------------------------------------------------------------
+# Local Kumo Relational NIM shim (open-source SDM, CPU-only torch)
+# ---------------------------------------------------------------------------
+# Build:
+#
+#   docker build -f Dockerfile.local-nim -t kumo-local-nim:latest .
+#
+# Or via the compose override (recommended; it also repoints the backend):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local-nim.yml \
+#       up -d --build kumo-local-nim
+#
+# The image is intentionally separate from the backend image: the SDM stack
+# (torch CPU wheels ~ hundreds of MB) has no business riding along in the
+# API/ingestion containers, and the shim is an optional deployment.
+#
+# Index mirrors for restricted networks:
+#
+#   docker build -f Dockerfile.local-nim \
+#       --build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu \
+#       --build-arg PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+#       -t kumo-local-nim:latest .
+# ---------------------------------------------------------------------------
+
+FROM python:3.12-slim
+
+# SDM 0.4.x supports CPython >=3.10,<3.13; keep this base in that window.
+ARG SDM_VERSION=0.4.0
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+ARG PIP_INDEX_URL=https://pypi.org/simple
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# CPU-only torch FIRST so the SDM install below finds its torch requirement
+# already satisfied and never re-resolves a multi-GB CUDA wheel from PyPI.
+RUN pip install --no-cache-dir torch --index-url "${TORCH_INDEX_URL}"
+
+RUN pip install --no-cache-dir \
+        "structured-data-models==${SDM_VERSION}" \
+        fastapi \
+        "uvicorn[standard]" \
+        --index-url "${PIP_INDEX_URL}"
+
+WORKDIR /app
+
+# The shim package is dependency-free inside the repo: wire.py/sdm_runner.py/
+# serving.py import nothing from the parent kumo package (whose __init__ pulls
+# the whole app), so it runs as a top-level module here.
+COPY auto_ontology/retrieval/kumo/local_nim/ /app/local_nim/
+
+RUN python -c "import local_nim.wire, local_nim.sdm_runner" \
+ && groupadd --system --gid 1000 kumo \
+ && useradd --system --uid 1000 --gid kumo --home /app --shell /usr/sbin/nologin kumo
+
+USER kumo
+
+EXPOSE 8000
+
+# start-period covers the torch import + first ensure_loaded on slow disks.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/v1/health/ready', timeout=4).status == 200 else 1)"
+
+CMD ["python", "-m", "local_nim"]

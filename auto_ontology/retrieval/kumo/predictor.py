@@ -36,6 +36,7 @@ from auto_ontology.retrieval.kumo.budget import (
     Spend,
 )
 from auto_ontology.retrieval.kumo.column_reference import build_column_reference
+from auto_ontology.retrieval.kumo.endpoint_policy import assert_endpoint_allowed
 from auto_ontology.retrieval.kumo.graph_cache import (
     BuildTimedOut,
     CacheKey,
@@ -105,6 +106,7 @@ def _ensure_init() -> Any:
         url = os.environ.get("KUMO_RFM_API_URL")
         if not url:
             raise RuntimeError("KUMO_RFM_API_URL is not set")
+        assert_endpoint_allowed(url, purpose="KUMO_RFM_API_URL")
         api_key = os.environ.get("KUMO_RFM_API_KEY") or None
 
         from kumo_relational_client import RelationalClient
