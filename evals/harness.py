@@ -180,7 +180,9 @@ def agent_sql_from(outcome: dict[str, Any]) -> str | None:
     """
     answer = protocol.result_answer(outcome.get("events") or [])
     if isinstance(answer, dict):
-        sql = answer.get("sql")
+        # The deployed result event carries the final SQL in `sql_code`
+        # (observed on the live SSE stream); accept `sql` as an alias.
+        sql = answer.get("sql_code") or answer.get("sql")
         if isinstance(sql, str) and sql.strip():
             return sql
     statements = protocol.sql_statements(outcome.get("events") or [])
