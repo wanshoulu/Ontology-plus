@@ -58,10 +58,33 @@ def _install() -> None:
         from langchain_core.messages import AIMessage
         from langchain_core.outputs import ChatGeneration, ChatResult
     except Exception:  # pragma: no cover - langchain missing: nothing to patch
+        import traceback
+
+        print("[eval-stub] langchain import failed:", file=sys.stderr)
+        traceback.print_exc()
         return
     try:
         from auto_ontology.utils import llm_invoke
+    except ModuleNotFoundError:
+        # At interpreter start the app directory is not on sys.path yet
+        # (uvicorn adds the workdir later). Add it — the same directory the
+        # server process itself runs from — and retry once.
+        for candidate in (os.getcwd(), "/app"):
+            if candidate and candidate not in sys.path:
+                sys.path.append(candidate)
+        try:
+            from auto_ontology.utils import llm_invoke
+        except Exception:  # pragma: no cover - app not importable here
+            import traceback
+
+            print("[eval-stub] llm_invoke import failed:", file=sys.stderr)
+            traceback.print_exc()
+            return
     except Exception:  # pragma: no cover - app not importable here
+        import traceback
+
+        print("[eval-stub] llm_invoke import failed:", file=sys.stderr)
+        traceback.print_exc()
         return
 
     class _StubToolModel(BaseChatModel):

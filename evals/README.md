@@ -69,14 +69,27 @@ docker compose $CF restart auto-ontology   # sitecustomize 只在解释器启动
 全链路自测（默认只跑 agg-001 一题；`--only` 可选题）：
 
 ```bash
+# 注意：worker 在启动时模块级构建并缓存 LLM 客户端
+# （retrieval/text_to_sql/main.py:52-62），所以种子 stub 文件必须在
+# restart 之前写入；跑完删文件再 restart 还原真实客户端。
+# 两次 restart 各 ~30s 服务闪断，选低峰窗口。
+docker compose $CF exec -T auto-ontology python -c "
+import json; open('/tmp/chat_stub_tool.json', 'w').write(json.dumps(
+    {'name': 'submit', 'args': {'sql': 'SELECT 1', 'response': 'seed'}}))" < /dev/null
+docker compose $CF restart auto-ontology   # 等 healthy
 docker compose $CF exec -T auto-ontology python -m evals.harness --stub-chain < /dev/null
+docker compose $CF exec -T auto-ontology rm -f /tmp/chat_stub_tool.json < /dev/null
+docker compose $CF restart auto-ontology   # 还原
 ```
 
 覆盖：HTTP → 网关签名身份 → ReAct loop → submit 校验 → 真实 SQL 执行 →
 SSE 解析 → 执行匹配判分 → 事实包含 → P0-1 审计行核对。全程不调用任何
-LLM，欠费/断网均可跑。stub 只发一次 `submit`（不检索），因此
+LLM，欠费/断网均可跑。stub 文件被 worker 缓存的 stub 模型**每次调用时
+重读**，harness 逐题改写文件即可逐题换 gold SQL，无需再次重启。
+stub 只发一次 `submit`（不检索），因此
 answer-synthesis（默认关）与 evidence-conflict（仅对携带 evidence 的
-episode 触发）等旁路 LLM 调用天然不在链路上。
+episode 触发）等旁路 LLM 调用天然不在链路上；`resolve_follow_up` 对无
+history 的请求直接短路（follow_up.py:47），也不会碰到 LLM。
 
 ## 注意
 
