@@ -50,11 +50,16 @@ docker compose $CF exec -T auto-ontology python -m evals.harness --arm B --only 
 
 `evals/stub/sitecustomize.py` 在解释器启动时给 **backend 容器**的
 `llm_invoke` 工厂打补丁：当 `/tmp/chat_stub_tool.json`（或
-`$CHAT_STUB_TOOL_FILE`）存在时，`get_llm_client` /
-`get_non_reasoning_llm_client` 返回一个脚本化模型，把文件里的 tool call
-原样发出（`{"name": "submit", "args": {"sql": ..., "response": ...}}`）；
+`$CHAT_STUB_TOOL_FILE`）存在时，`get_llm_client` / `get_non_reasoning_llm_client` 返回一个脚本化模型，按
+轮次重放文件里的 tool call 脚本（格式：`{"calls": [{"name": "retrieve",
+"args": {"query": "sales.customers"}}, {"name": "submit", "args": {"sql":
+..., "response": ...}}, ...]}`，单 call 的 `{"name", "args"}` 也兼容）；
 文件不存在时与原生行为完全一致。生产代码零改动；只补 backend 容器
 （ingestion 的语义编译不受影响）；删除该文件并重启即还原。
+注意 ReAct loop 的反幻觉门：**submit 引用的表必须先 retrieve 过**
+（"Not in view" 拒绝），所以 harness 自动为 gold SQL 的每张表生成一次
+精确名 retrieve，再跟两次相同 submit（fanout/空结果拒绝对同一 SQL 只触发
+一次）。
 
 安装（幂等；**容器 recreate 后需重跑**，restart 不用）：
 

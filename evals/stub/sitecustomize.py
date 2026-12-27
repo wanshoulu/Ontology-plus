@@ -100,9 +100,32 @@ def _install() -> None:
             return self
 
         def _generate(self, messages, stop=None, run_manager=None, **kwargs):  # noqa: ANN001, ANN201
+            # Echo the incoming trajectory tail: when the loop refuses a
+            # scripted submit, the refusal observation is the last message —
+            # printing it is the only way to see WHY from docker logs.
+            tail = messages[-1:] if messages else []
+            for index, message in enumerate(tail):
+                content = repr(str(getattr(message, "content", message))[:1200])
+                print(
+                    f"[eval-stub] msg[-{len(tail) - index}] "
+                    f"{type(message).__name__}: {content}",
+                    file=sys.stderr,
+                )
             spec = json.loads(_stub_path().read_text(encoding="utf-8"))
-            name = spec.get("name") or "submit"
-            args = spec.get("args")
+            # Script format: {"calls": [{name, args}, ...]} replays one call
+            # per model turn (indexed by how many AIMessages the episode
+            # already contains), repeating the last entry once the script is
+            # exhausted. A bare {name, args} object is a one-call script.
+            if isinstance(spec, dict) and isinstance(spec.get("calls"), list):
+                calls = [c for c in spec["calls"] if isinstance(c, dict)]
+            else:
+                calls = [spec]
+            if not calls:
+                raise ValueError(f"{_stub_path()}: empty call script")
+            turn = sum(1 for m in messages if isinstance(m, AIMessage))
+            call_spec = calls[min(turn, len(calls) - 1)]
+            name = call_spec.get("name") or "submit"
+            args = call_spec.get("args")
             if not isinstance(args, dict):
                 raise ValueError(
                     f"{_stub_path()}: expected {{'name': ..., 'args': {{...}}}}"

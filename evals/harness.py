@@ -497,14 +497,21 @@ def stub_chain(
             gold_sql = question["gold_sql"]
             facts = (expectations.get(qid) or {}).get("facts") or []
             response_text = " ".join(str(fact) for fact in facts) or "Stubbed."
+            # The loop refuses a submit whose tables were never retrieved
+            # ("Not in view"), so script one exact-name retrieve per table
+            # first. Fanout/empty-result refusals fire once per SQL, so a
+            # repeated submit pushes through them.
+            calls: list[dict[str, Any]] = [
+                {"name": "retrieve", "args": {"query": table}}
+                for table in sorted(protocol.tables_in_sql(gold_sql))
+            ]
+            submit_call = {
+                "name": "submit",
+                "args": {"sql": gold_sql, "response": response_text},
+            }
+            calls.extend([submit_call, submit_call])
             STUB_FILE.write_text(
-                json.dumps(
-                    {
-                        "name": "submit",
-                        "args": {"sql": gold_sql, "response": response_text},
-                    },
-                    ensure_ascii=False,
-                ),
+                json.dumps({"calls": calls}, ensure_ascii=False),
                 encoding="utf-8",
             )
             try:
