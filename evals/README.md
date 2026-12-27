@@ -96,6 +96,12 @@ answer-synthesis（默认关）与 evidence-conflict（仅对携带 evidence 的
 episode 触发）等旁路 LLM 调用天然不在链路上；`resolve_follow_up` 对无
 history 的请求直接短路（follow_up.py:47），也不会碰到 LLM。
 
+**Stub 模式的两个已知绕过**（都是欠费环境的产物，文档化而非隐藏）：
+① 查询 embedding 用 sha256 确定性假向量顶替（`retriever.embed_query`）；
+② 向量库为空时 `retrieve` 连精确表名都命不中，in-view 反幻觉门
+（`run_sql.tables_not_shown`）在 stub 激活期间放行。该门自身由 react
+单测（1500+）与实跑 LLM 的双臂评测覆盖，stub-chain 只验证传输与判分链。
+
 ## 注意
 
 - **臂切换是运行时配置**（`frontend.configurations` upsert，`is_flag_enabled`

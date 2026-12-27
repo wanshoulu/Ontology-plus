@@ -211,6 +211,31 @@ def _install() -> None:
         print("[eval-stub] retriever patch failed:", file=sys.stderr)
         traceback.print_exc()
 
+    # In-view gate: with an empty vector store (the embedding provider is the
+    # arrearaged one, so semantic compilation stored nothing) ``retrieve``
+    # matches nothing — not even exact table names — and every submit would be
+    # refused with "Not in view". While the stub is active the gate is lifted;
+    # this is a documented stub-chain limitation: the gate itself is covered
+    # by the react unit tests and by live-LLM eval runs.
+    try:
+        from auto_ontology.retrieval.text_to_sql.react import run_sql as _run_sql
+
+        original_tns = _run_sql.tables_not_shown
+        if not getattr(original_tns, "_eval_stub_wrapped", False):
+
+            def _stub_tns(statement, ctx, catalog):
+                if _stub_active():
+                    return []
+                return original_tns(statement, ctx, catalog)
+
+            _stub_tns._eval_stub_wrapped = True
+            _run_sql.tables_not_shown = _stub_tns
+    except Exception:  # pragma: no cover - keep the rest of the stub working
+        import traceback
+
+        print("[eval-stub] run_sql patch failed:", file=sys.stderr)
+        traceback.print_exc()
+
     print(
         f"[eval-stub] llm_invoke factories patched; stub file {_stub_path()} "
         "(inactive until it exists)",
