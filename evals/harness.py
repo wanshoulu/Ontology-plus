@@ -417,13 +417,11 @@ def selftest(base_url: str, user_id: str, target_db: str) -> int:
         set_arm("A")
         after = get_arm()
         check("arm flip", after == "false", f"before={before} after={after}")
-        if before is not None:
-            with _connect_app() as conn, conn.cursor() as cursor:
-                cursor.execute(
-                    protocol.arm_upsert_sql(),
-                    (protocol.GROUNDING_FLAG_KEY, before),
-                )
-            conn.commit()
+        # Always land on B (the product default), regardless of `before`:
+        # a stale A left by a crashed run must not survive the selftest.
+        # (set_arm commits inside its own `with conn:` block — a commit
+        # after the block would hit an already-closed connection.)
+        set_arm("B")
     except Exception as error:  # noqa: BLE001
         check("arm flip", False, repr(error))
 
@@ -470,8 +468,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
     parser.add_argument("--expectations", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--out", type=Path, default=Path("eval-results.json"))
-    parser.add_argument("--report", type=Path, default=Path("eval-report.md"))
+    # /tmp defaults: the container workdir (/app) is not writable by the
+    # runtime user, and results are meant to be copied out anyway.
+    parser.add_argument("--out", type=Path, default=Path("/tmp/eval-results.json"))
+    parser.add_argument("--report", type=Path, default=Path("/tmp/eval-report.md"))
     parser.add_argument("--skip-audit", action="store_true")
     parser.add_argument(
         "--paraphrases",
