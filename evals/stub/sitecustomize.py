@@ -37,9 +37,11 @@ Scope and safety:
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import os
+import struct
 import sys
 from pathlib import Path
 
@@ -50,6 +52,26 @@ _call_ids = itertools.count(1)
 
 def _stub_path() -> Path:
     return Path(os.environ.get(_STUB_ENV) or _DEFAULT_STUB_PATH)
+
+
+def _fake_vector(text: str, dim: int) -> list[float]:
+    """Deterministic unit-ish vector seeded from *text* (no provider call).
+
+    Retrieval quality is irrelevant while the stub is active — the vector
+    only has to be dimension-compatible so the pgvector query runs instead
+    of raising, letting the exact-name paths of ``retrieve`` do the work.
+    """
+    seed = hashlib.sha256(text.encode("utf-8")).digest()
+    raw = bytearray()
+    counter = 0
+    while len(raw) < dim * 2:
+        raw.extend(hashlib.sha256(seed + struct.pack(">I", counter)).digest())
+        counter += 1
+    values = [
+        int.from_bytes(raw[i : i + 2], "big") / 65535.0 for i in range(0, dim * 2, 2)
+    ]
+    norm = sum(v * v for v in values) ** 0.5 or 1.0
+    return [v / norm for v in values]
 
 
 def _install() -> None:
@@ -161,6 +183,33 @@ def _install() -> None:
             return wrapped
 
         setattr(llm_invoke, factory_name, _wrapper())
+
+    # Query embedding: ``retrieve`` embeds through retriever.embed_query, so
+    # without this the anti-hallucination in-view gate can never be satisfied
+    # offline (the embedding endpoint is the same arrearaged provider).
+    try:
+        from auto_ontology.utils import retriever as _retriever
+
+        original_embed = _retriever.embed_query
+        if not getattr(original_embed, "_eval_stub_wrapped", False):
+
+            def _stub_embed(text, params=None):
+                if not _stub_active():
+                    return original_embed(text, params)
+                if not (text or "").strip():
+                    return None
+                dim = getattr(params, "dimensions", None) or int(
+                    os.environ.get("EMBED_DIMENSIONS", "1024")
+                )
+                return _fake_vector(text, dim)
+
+            _stub_embed._eval_stub_wrapped = True
+            _retriever.embed_query = _stub_embed
+    except Exception:  # pragma: no cover - keep the chat stub even without it
+        import traceback
+
+        print("[eval-stub] retriever patch failed:", file=sys.stderr)
+        traceback.print_exc()
 
     print(
         f"[eval-stub] llm_invoke factories patched; stub file {_stub_path()} "
