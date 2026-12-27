@@ -217,7 +217,15 @@ def _uncovered_physical_hits(
     Foreign-key columns get no attribute and all-key link tables no Term, so
     the semantic search alone could never land on them.
     """
-    physical = [_PHYSICAL_LABELS[lb] for lb in labels if lb in _PHYSICAL_LABELS]
+    # With grounding off, ``resolve_kinds`` hands in the physical labels
+    # directly (Labels.TABLE/COLUMN are values, not keys, of the map); they
+    # pass through so the schema-only arm keeps its vector search over tables
+    # and columns instead of falling back to substring matches alone.
+    physical = [
+        _PHYSICAL_LABELS.get(lb, lb)
+        for lb in labels
+        if lb in _PHYSICAL_LABELS or lb in _PHYSICAL_SEARCH_K
+    ]
     if not physical:
         return []
     hits = list(
@@ -229,10 +237,18 @@ def _uncovered_physical_hits(
             per_label_k={label: _PHYSICAL_SEARCH_K[label] for label in physical},
         )
     )
-    covered_columns, covered_tables = fetch_semantic_coverage(
-        [str(h["id"]) for h in hits if h.get("label") == Labels.COLUMN],
-        [str(h["id"]) for h in hits if h.get("label") == Labels.TABLE],
-    )
+    if is_flag_enabled("ontology_grounding_enabled"):
+        covered_columns, covered_tables = fetch_semantic_coverage(
+            [str(h["id"]) for h in hits if h.get("label") == Labels.COLUMN],
+            [str(h["id"]) for h in hits if h.get("label") == Labels.TABLE],
+        )
+    else:
+        # Schema-only arm of the evaluation (P1-1): the cull below assumes a
+        # covered row is still reachable through the Term/ColumnAttribute hit
+        # that covers it — with grounding off that route is closed, so
+        # culling would hide parts of the physical schema from the agent and
+        # make the contrast unfair rather than merely ungrounded.
+        covered_columns, covered_tables = set(), set()
     covered = {Labels.COLUMN: covered_columns, Labels.TABLE: covered_tables}
     kept: list[dict] = []
     counts = dict.fromkeys(physical, 0)
@@ -300,7 +316,9 @@ def _name_hits(ctx: ToolContext, query: str, labels: list[str]) -> list[dict]:
     """
     semantic = set(labels)
     physical = semantic | {
-        _PHYSICAL_LABELS[lb] for lb in labels if lb in _PHYSICAL_LABELS
+        _PHYSICAL_LABELS.get(lb, lb)
+        for lb in labels
+        if lb in _PHYSICAL_LABELS or lb in _PHYSICAL_SEARCH_K
     }
     query_quoted = [name.lower() for name in _quoted_names(query)]
     episode_quoted: list[str] = []
@@ -317,7 +335,14 @@ def _name_hits(ctx: ToolContext, query: str, labels: list[str]) -> list[dict]:
         for word in _identifier_words(query)
         if not any(word.lower() in name for name in quoted)
     ]
-    searches += [([[name]], False, _QUOTED_NAME_TYPES) for name in episode_quoted]
+    # A quoted name is searched against term and attribute names too — but not
+    # in the schema-only arm, where no term may surface through any route.
+    quoted_types = (
+        _QUOTED_NAME_TYPES
+        if is_flag_enabled("ontology_grounding_enabled")
+        else set(_PHYSICAL_LABELS.values())
+    )
+    searches += [([[name]], False, quoted_types) for name in episode_quoted]
     schema_ids = (
         fetch_schema_ids_for_database(ctx.database_name) if ctx.database_name else []
     )
@@ -1168,8 +1193,11 @@ def retrieve(ctx: ToolContext, query: str, kinds: list[str] | None = None) -> st
     if not query:
         return "Error: query is empty. Say what you are looking for."
     labels = resolve_kinds(kinds)
+    grounded = is_flag_enabled("ontology_grounding_enabled")
     hits = _merge_hits(
-        _meaning_hits(ctx, query, labels),
+        # The meaning search is the ontology's own index: terms, attributes,
+        # definitions, saved analyses. The schema-only arm never consults it.
+        *([_meaning_hits(ctx, query, labels)] if grounded else []),
         _uncovered_physical_hits(ctx, query, labels),
         _name_hits(ctx, query, labels),
     )

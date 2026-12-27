@@ -332,8 +332,9 @@ def search_hits(
 ) -> list[dict[str, Any]]:
     """The catalog and semantic hits :func:`information` shows for *query*."""
     labels = resolve_kinds(kinds)
+    grounded = is_flag_enabled("ontology_grounding_enabled")
     return _merge_hits(
-        _meaning_hits(ctx, query, labels),
+        *([_meaning_hits(ctx, query, labels)] if grounded else []),
         _uncovered_physical_hits(ctx, query, labels),
         _name_hits(ctx, query, labels),
     )
