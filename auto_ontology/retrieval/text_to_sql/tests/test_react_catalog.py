@@ -1084,8 +1084,14 @@ def test_unknown_kinds_search_everything() -> None:
 
 
 def _custom_analysis_flag(monkeypatch: pytest.MonkeyPatch, on: bool) -> None:
+    # Toggle only custom_analysis_enabled; other flags keep their registry
+    # defaults — notably ontology_grounding_enabled defaults on, and its
+    # schema-only arm would swallow the CUSTOM_ANALYSIS label under test.
     monkeypatch.setattr(
-        tool, "is_flag_enabled", lambda key: on and key == "custom_analysis_enabled"
+        tool,
+        "is_flag_enabled",
+        lambda key: key == "ontology_grounding_enabled"
+        or (on and key == "custom_analysis_enabled"),
     )
 
 
