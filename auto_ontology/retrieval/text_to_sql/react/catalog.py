@@ -146,6 +146,13 @@ def resolve_kinds(kinds: list[str] | None) -> list[str]:
     so the agent is never shown one (asking for ``analysis`` alone falls back to
     everything else).
     """
+    if not is_flag_enabled("ontology_grounding_enabled"):
+        # The schema-only arm of the evaluation harness (P1-1): without
+        # grounding the agent may still search physical tables and columns by
+        # name and meaning, but terms, column/SQL attributes and saved custom
+        # analyses never reach it — neither through ``retrieve`` nor through
+        # the information view, which resolves its labels here as well.
+        return [Labels.TABLE, Labels.COLUMN]
     labels = [
         label for kind in (kinds or []) for label in KIND_LABELS.get(kind.lower(), [])
     ]

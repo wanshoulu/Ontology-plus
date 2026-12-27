@@ -1,0 +1,334 @@
+# 中文黄金问题集 v1 — WideWorldImporters（服务器 wideworldimporters 库）
+#
+# 用途：P1-1 评测回归闭环。harness 把每条 question 发给部署后端（A 臂
+# schema-only / B 臂本体接地），拿回系统生成的 SQL 与答案，然后：
+#   1. 确定性 verifier：在同一个库执行 gold_sql 与系统 SQL，对比结果集
+#      （排序无关、数值按 scale 归一），不用 LLM judge；
+#   2. 事实包含检查：expected.facts 里的关键值必须出现在自然语言答案里
+#      （仅单值/短列表题启用）。
+# expected.results / expected.facts 由 `python -m evals.capture` 在服务器上
+# 执行 gold_sql 自动填充，勿手写。
+#
+# 字段说明：
+#   id          稳定标识（勿改，回归对照用）
+#   category    simple_aggregate | topn | join_filter | temporal | zh_semantics | subquery
+#   question    发给系统的主问法（中文）
+#   paraphrases 可选多问法（Genie 风格；每个问法单独计分）
+#   gold_sql    地面真值 SQL（postgres 方言，可直接对 wideworldimporters 执行）
+#   facts_mode  none | contains —— 是否做答案文本事实包含检查
+#   require_tables 可选：系统生成的 SQL 必须引用这些表（sqlglot 解析核对；
+#               用于结果集无法区分的"选对表"结构考察，如 zh-001）
+#   notes       出题意图 / 双臂差异点
+
+version: 1
+dataset: wideworldimporters
+database: wideworldimporters
+
+questions:
+  # ── A. 简单聚合 ─────────────────────────────────────────────
+  - id: agg-001
+    category: simple_aggregate
+    question: "系统里一共有多少个客户？"
+    paraphrases:
+      - "客户总数是多少？"
+    gold_sql: "SELECT count(*) AS customer_count FROM sales.customers"
+    facts_mode: contains
+    notes: "最基础的单表计数；'客户'应落到 sales.customers（663），不应误入 website.customers。"
+
+  - id: agg-002
+    category: simple_aggregate
+    question: "2016 年一共开了多少张发票？"
+    gold_sql: >-
+      SELECT count(*) AS invoice_count FROM sales.invoices
+      WHERE invoicedate >= DATE '2016-01-01' AND invoicedate < DATE '2017-01-01'
+    facts_mode: contains
+    notes: "单表时间范围过滤；invoicedate 是 date 类型。"
+
+  - id: agg-003
+    category: simple_aggregate
+    question: "所有发票行加起来的不含税总销售额是多少？"
+    gold_sql: "SELECT sum(extendedprice) AS total_revenue FROM sales.invoicelines"
+    facts_mode: contains
+    notes: "'销售额/营收'术语应映射到 invoicelines.extendedprice（不含税）；考术语接地。"
+
+  - id: agg-004
+    category: simple_aggregate
+    question: "仓库里一共有多少种商品？"
+    gold_sql: "SELECT count(*) AS item_count FROM warehouse.stockitems"
+    facts_mode: contains
+    notes: "'商品/产品'→warehouse.stockitems（227）。"
+
+  # ── B. Top-N 与分组聚合 ─────────────────────────────────────
+  - id: topn-001
+    category: topn
+    question: "开票数量最多的销售员是谁？"
+    gold_sql: >-
+      SELECT p.fullname, count(*) AS invoice_count
+      FROM sales.invoices i
+      JOIN application.people p ON p.personid = i.salespersonpersonid
+      GROUP BY p.fullname
+      ORDER BY count(*) DESC, p.fullname
+      LIMIT 1
+    facts_mode: contains
+    notes: "'销售员'→people.issalesperson 语义（经 salespersonpersonid 连接）；两表 join+分组排序。"
+
+  - id: topn-002
+    category: topn
+    question: "按不含税销售额排，最畅销的前 10 个商品是哪些？"
+    gold_sql: >-
+      SELECT s.stockitemname, sum(il.extendedprice) AS revenue
+      FROM sales.invoicelines il
+      JOIN warehouse.stockitems s ON s.stockitemid = il.stockitemid
+      GROUP BY s.stockitemname
+      ORDER BY sum(il.extendedprice) DESC, s.stockitemname
+      LIMIT 10
+    facts_mode: none
+    notes: "经典 Top-N；join+聚合+排序，tie-break 用名称保证确定性。"
+
+  - id: topn-003
+    category: topn
+    question: "每个州的客户数量是多少？按数量从高到低排。"
+    gold_sql: >-
+      SELECT sp.stateprovincename, count(*) AS customer_count
+      FROM sales.customers c
+      JOIN application.cities ci ON ci.cityid = c.postalcityid
+      JOIN application.stateprovinces sp ON sp.stateprovinceid = ci.stateprovinceid
+      GROUP BY sp.stateprovincename
+      ORDER BY count(*) DESC, sp.stateprovincename
+    facts_mode: none
+    notes: "三表 join；客户所在城市取 postalcityid（也可 deliverycityid——gold 用 postal，verifier 只认 gold）。"
+
+  - id: topn-004
+    category: topn
+    question: "哪个客户类别的客户最多？"
+    gold_sql: >-
+      SELECT cc.customercategoryname, count(*) AS customer_count
+      FROM sales.customers c
+      JOIN sales.customercategories cc ON cc.customercategoryid = c.customercategoryid
+      GROUP BY cc.customercategoryname
+      ORDER BY count(*) DESC, cc.customercategoryname
+      LIMIT 1
+    facts_mode: contains
+    notes: "枚举维度聚合。"
+
+  - id: topn-005
+    category: topn
+    question: "冷藏商品目前库存总量是多少件？"
+    gold_sql: >-
+      SELECT sum(h.quantityonhand) AS chiller_units
+      FROM warehouse.stockitems s
+      JOIN warehouse.stockitemholdings h ON h.stockitemid = s.stockitemid
+      WHERE s.ischillerstock = true
+    facts_mode: contains
+    notes: "'冷藏'→ischillerstock 布尔过滤；'库存'→stockitemholdings.quantityonhand，考两个术语。"
+
+  - id: topn-006
+    category: topn
+    question: "2015 年每个月的订单量是多少？"
+    gold_sql: >-
+      SELECT to_char(date_trunc('month', orderdate), 'YYYY-MM') AS month,
+             count(*) AS order_count
+      FROM sales.orders
+      WHERE orderdate >= DATE '2015-01-01' AND orderdate < DATE '2016-01-01'
+      GROUP BY 1 ORDER BY 1
+    facts_mode: none
+    notes: "按月分桶时间聚合。"
+
+  # ── C. 多表连接 + 过滤 ──────────────────────────────────────
+  - id: join-001
+    category: join_filter
+    question: "客户 Tailspin Toys (Head Office) 的主要联系人是谁？"
+    gold_sql: >-
+      SELECT p.fullname
+      FROM sales.customers c
+      JOIN application.people p ON p.personid = c.primarycontactpersonid
+      WHERE c.customername = 'Tailspin Toys (Head Office)'
+    facts_mode: contains
+    notes: "实体名精确过滤+join 取人；'主要联系人'→primarycontactpersonid。"
+
+  - id: join-002
+    category: join_filter
+    question: "德克萨斯州（TX）有多少个客户？"
+    gold_sql: >-
+      SELECT count(*) AS customer_count
+      FROM sales.customers c
+      JOIN application.cities ci ON ci.cityid = c.postalcityid
+      JOIN application.stateprovinces sp ON sp.stateprovinceid = ci.stateprovinceid
+      WHERE sp.stateprovincecode = 'TX'
+    facts_mode: contains
+    notes: "中文州名→州代码映射（德克萨斯→TX），考语义接地。"
+
+  - id: join-003
+    category: join_filter
+    question: "供应商 Fabrikam, Inc. 一共有多少张采购订单？"
+    gold_sql: >-
+      SELECT count(po.purchaseorderid) AS po_count
+      FROM purchasing.suppliers s
+      LEFT JOIN purchasing.purchaseorders po ON po.supplierid = s.supplierid
+      WHERE s.suppliername = 'Fabrikam, Inc.'
+    facts_mode: contains
+    notes: "供应商维度计数（Fabrikam 1055 张，非零有区分度）；LEFT JOIN 保证零单供应商也返回 0。"
+
+  - id: join-004
+    category: join_filter
+    question: "还没完成拣货的订单有多少个？"
+    gold_sql: "SELECT count(*) AS unpicked_orders FROM sales.orders WHERE pickingcompletedwhen IS NULL"
+    facts_mode: contains
+    notes: "NULL 语义过滤；'拣货'→pickingcompletedwhen。"
+
+  - id: join-005
+    category: join_filter
+    question: "有多少种商品的现有库存低于再订货水平？"
+    gold_sql: >-
+      SELECT count(*) AS below_reorder
+      FROM warehouse.stockitemholdings h
+      WHERE h.quantityonhand < h.reorderlevel
+    facts_mode: contains
+    notes: "'再订货水平'→reorderlevel，同表两列比较。"
+
+  - id: join-006
+    category: join_filter
+    question: "贷记单（信用票据）一共有多少张？"
+    gold_sql: "SELECT count(*) AS credit_notes FROM sales.invoices WHERE iscreditnote = true"
+    facts_mode: contains
+    notes: "'贷记单/credit note'→iscreditnote 布尔。"
+
+  # ── D. 时间过滤与对比 ───────────────────────────────────────
+  - id: time-001
+    category: temporal
+    question: "2016 年 1 月和 2 月的不含税销售额分别是多少？"
+    gold_sql: >-
+      SELECT to_char(date_trunc('month', i.invoicedate), 'YYYY-MM') AS month,
+             sum(il.extendedprice) AS revenue
+      FROM sales.invoices i
+      JOIN sales.invoicelines il ON il.invoiceid = i.invoiceid
+      WHERE i.invoicedate >= DATE '2016-01-01' AND i.invoicedate < DATE '2016-03-01'
+      GROUP BY 1 ORDER BY 1
+    facts_mode: none
+    notes: "收入需 join invoices 取日期（invoicelines 自身无日期列）——考 schema 理解。"
+
+  - id: time-002
+    category: temporal
+    question: "2015 年四个季度的不含税销售额各是多少？"
+    gold_sql: >-
+      SELECT 'Q' || extract(quarter FROM i.invoicedate)::text AS quarter,
+             sum(il.extendedprice) AS revenue
+      FROM sales.invoices i
+      JOIN sales.invoicelines il ON il.invoiceid = i.invoiceid
+      WHERE i.invoicedate >= DATE '2015-01-01' AND i.invoicedate < DATE '2016-01-01'
+      GROUP BY 1 ORDER BY 1
+    facts_mode: none
+    notes: "季度分桶。"
+
+  - id: time-003
+    category: temporal
+    question: "2015 年 12 月 20 日到 12 月 31 日之间下了多少个订单？"
+    gold_sql: >-
+      SELECT count(*) AS order_count FROM sales.orders
+      WHERE orderdate BETWEEN DATE '2015-12-20' AND DATE '2015-12-31'
+    facts_mode: contains
+    notes: "闭区间日期过滤（BETWEEN 含端点）。"
+
+  - id: time-004
+    category: temporal
+    question: "2016 日历年（2016-01-01 至 2016-12-31）的不含税总销售额是多少？"
+    gold_sql: >-
+      SELECT sum(il.extendedprice) AS revenue_2016
+      FROM sales.invoices i
+      JOIN sales.invoicelines il ON il.invoiceid = i.invoiceid
+      WHERE i.invoicedate >= DATE '2016-01-01' AND i.invoicedate < DATE '2017-01-01'
+    facts_mode: contains
+    notes: "年度 KPI；'日历年'显式给出边界避免财年歧义。"
+
+  - id: time-005
+    category: temporal
+    question: "哪个月开出的发票最多？"
+    gold_sql: >-
+      SELECT to_char(date_trunc('month', invoicedate), 'YYYY-MM') AS month,
+             count(*) AS invoice_count
+      FROM sales.invoices
+      GROUP BY 1 ORDER BY count(*) DESC, month LIMIT 1
+    facts_mode: contains
+    notes: "全表按月聚合取峰值。"
+
+  # ── E. 中文语义 / 歧义压测（双臂差异化重点）────────────────
+  - id: zh-001
+    category: zh_semantics
+    question: "网站客户表里一共有多少条记录？"
+    gold_sql: "SELECT count(*) AS website_customer_count FROM website.customers"
+    facts_mode: contains
+    require_tables: ["website.customers"]
+    notes: "歧义压测：两张 customers 行数恰好都是 663，结果集无法区分选表对错，故加 require_tables 结构校验——系统 SQL 必须引用 website.customers；schema-only 臂易落到 sales.customers。"
+
+  - id: zh-002
+    category: zh_semantics
+    question: "全部发票行的总利润是多少？"
+    gold_sql: "SELECT sum(lineprofit) AS total_profit FROM sales.invoicelines"
+    facts_mode: contains
+    notes: "'利润'→lineprofit（区别于 extendedprice 营收）；考营收/利润术语区分。"
+
+  - id: zh-003
+    category: zh_semantics
+    question: "公司有多少名销售员？"
+    gold_sql: "SELECT count(*) AS salespeople FROM application.people WHERE issalesperson = true"
+    facts_mode: contains
+    notes: "'销售员'→issalesperson（区别于 isemployee 员工）；中文近义词辨析。"
+
+  - id: zh-004
+    category: zh_semantics
+    question: "目前库存量最大的商品是什么？库存多少件？"
+    gold_sql: >-
+      SELECT s.stockitemname, h.quantityonhand
+      FROM warehouse.stockitemholdings h
+      JOIN warehouse.stockitems s ON s.stockitemid = h.stockitemid
+      ORDER BY h.quantityonhand DESC, s.stockitemname
+      LIMIT 1
+    facts_mode: contains
+    notes: "'目前库存'→stockitemholdings.quantityonhand（区别于 stockitemtransactions 流水）。"
+
+  - id: zh-005
+    category: zh_semantics
+    question: "名字以 New 开头的城市里一共有多少个客户？分别列出这些城市和对应客户数。"
+    gold_sql: >-
+      SELECT ci.cityname, count(*) AS customer_count
+      FROM sales.customers c
+      JOIN application.cities ci ON ci.cityid = c.postalcityid
+      WHERE ci.cityname LIKE 'New %'
+      GROUP BY ci.cityname
+      ORDER BY count(*) DESC, ci.cityname
+    facts_mode: contains
+    notes: "原人口题不可用：有客户城市的 latestrecordedpopulation 全为 NULL（top5 探测确认）。改为字符串模式题：中文'以 New 开头'→LIKE 'New %'，join+分组，6 城各 1 客户。"
+
+  # ── F. 子查询 / 聚合再过滤 ──────────────────────────────────
+  - id: sub-001
+    category: subquery
+    question: "金额最大的一张发票是哪张？不含税金额是多少？"
+    gold_sql: >-
+      SELECT il.invoiceid, sum(il.extendedprice) AS invoice_total
+      FROM sales.invoicelines il
+      GROUP BY il.invoiceid
+      ORDER BY sum(il.extendedprice) DESC, il.invoiceid
+      LIMIT 1
+    facts_mode: contains
+    notes: "按发票聚合再取最大。"
+
+  - id: sub-002
+    category: subquery
+    question: "信用额度高于平均信用额度的客户有多少个？（只统计有信用额度的客户）"
+    gold_sql: >-
+      SELECT count(*) AS above_avg
+      FROM sales.customers
+      WHERE creditlimit IS NOT NULL
+        AND creditlimit > (SELECT avg(creditlimit) FROM sales.customers WHERE creditlimit IS NOT NULL)
+    facts_mode: contains
+    notes: "相关子查询/聚合过滤；题干显式排除 NULL 消除歧义。"
+
+  - id: sub-003
+    category: subquery
+    question: "有多少种商品的建议零售价高于单价？"
+    gold_sql: >-
+      SELECT count(*) AS marked_up
+      FROM warehouse.stockitems
+      WHERE recommendedretailprice > unitprice
+    facts_mode: contains
+    notes: "同表两列比较计数；'建议零售价'→recommendedretailprice。"

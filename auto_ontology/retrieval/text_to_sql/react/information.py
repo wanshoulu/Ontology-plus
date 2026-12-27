@@ -33,6 +33,7 @@ from auto_ontology.dal.terms import (
     fetch_column_attributes_by_term_id,
     fetch_term_table_pairs,
 )
+from auto_ontology.infra.feature_flags import is_flag_enabled
 from auto_ontology.retrieval.text_to_sql.react import config, jsonb_render
 from auto_ontology.retrieval.text_to_sql.react.context import ToolContext
 from auto_ontology.retrieval.text_to_sql.react.catalog import (
@@ -296,7 +297,9 @@ def _table_line(table: dict[str, Any]) -> str:
 
 
 def _list_all(ctx: ToolContext, kinds: list[str] | None) -> str:
-    if "term" in [k.lower() for k in kinds or []]:
+    if is_flag_enabled("ontology_grounding_enabled") and "term" in [
+        k.lower() for k in kinds or []
+    ]:
         lines = sorted(
             (_term_line(t) for t in _database_terms(ctx).values()), key=str.casefold
         )

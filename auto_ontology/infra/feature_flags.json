@@ -167,6 +167,14 @@
       "category": "Conversations - retrieval",
       "default": true,
       "description": "在构建历史对话记忆时为其撰写带日期的笔记，并允许代理在检索前先列出其主题、大纲和笔记。"
+    },
+    {
+      "key": "ontology_grounding_enabled",
+      "name": "本体接地检索",
+      "group": "Retrieval",
+      "category": "Structured - Retrieval",
+      "default": true,
+      "description": "检索时向代理提供术语、列属性、认证定义与自定义分析等语义层内容。关闭后代理只能检索物理表与列，用于评测的 schema-only 对照臂。"
     }
   ]
 }

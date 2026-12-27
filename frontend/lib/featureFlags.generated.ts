@@ -28,6 +28,7 @@ export const FEATURE_FLAG_DEFAULTS = {
 	conversation_enabled: false,
 	app_conversation_enabled: false,
 	conversation_briefing_enabled: true,
+	ontology_grounding_enabled: true,
 };
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAG_DEFAULTS;
@@ -165,5 +166,11 @@ export const FEATURE_FLAG_DETAILS: Record<FeatureFlagKey, FeatureFlagDetails> = 
 		group: "Retrieval",
 		category: "Conversations - retrieval",
 		description: "\u5728\u6784\u5efa\u5386\u53f2\u5bf9\u8bdd\u8bb0\u5fc6\u65f6\u4e3a\u5176\u64b0\u5199\u5e26\u65e5\u671f\u7684\u7b14\u8bb0\uff0c\u5e76\u5141\u8bb8\u4ee3\u7406\u5728\u68c0\u7d22\u524d\u5148\u5217\u51fa\u5176\u4e3b\u9898\u3001\u5927\u7eb2\u548c\u7b14\u8bb0\u3002",
+	},
+	ontology_grounding_enabled: {
+		name: "\u672c\u4f53\u63a5\u5730\u68c0\u7d22",
+		group: "Retrieval",
+		category: "Structured - Retrieval",
+		description: "\u68c0\u7d22\u65f6\u5411\u4ee3\u7406\u63d0\u4f9b\u672f\u8bed\u3001\u5217\u5c5e\u6027\u3001\u8ba4\u8bc1\u5b9a\u4e49\u4e0e\u81ea\u5b9a\u4e49\u5206\u6790\u7b49\u8bed\u4e49\u5c42\u5185\u5bb9\u3002\u5173\u95ed\u540e\u4ee3\u7406\u53ea\u80fd\u68c0\u7d22\u7269\u7406\u8868\u4e0e\u5217\uff0c\u7528\u4e8e\u8bc4\u6d4b\u7684 schema-only \u5bf9\u7167\u81c2\u3002",
 	},
 };
