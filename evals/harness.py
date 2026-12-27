@@ -46,6 +46,9 @@ DEFAULT_TARGET_DB = "wideworldimporters"
 CHAT_PATH = "/api/chat/completions"
 #: Seeded admin account on the evaluation server.
 DEFAULT_USER_ID = "b55310da-96ed-4558-82f4-1e5381703142"
+#: Where evals/stub/sitecustomize.py expects the scripted tool call. The
+#: harness must run inside the backend container to share this path.
+STUB_FILE = Path(os.environ.get("CHAT_STUB_TOOL_FILE", "/tmp/chat_stub_tool.json"))
 
 
 # --------------------------------------------------------------------------
@@ -458,6 +461,103 @@ def selftest(base_url: str, user_id: str, target_db: str) -> int:
     return 0 if not failures else 1
 
 
+def stub_chain(
+    base_url: str,
+    user_id: str,
+    target_db: str,
+    timeout: float,
+    golden: Path,
+    expectations_path: Path,
+    only: set[str] | None,
+) -> int:
+    """Full-chain self-test with zero LLM quota.
+
+    Requires ``evals/stub/sitecustomize.py`` installed in the backend
+    container (see README). Scripts the ReAct model into ``submit``-ing each
+    question's gold SQL, then runs the ordinary scoring chain — real HTTP +
+    gateway auth + SSE parse + execution match + facts + the P0-1 audit row
+    — against the live deployment. Exits 0 only when every check passes.
+    """
+    failures: list[str] = []
+
+    def check(name: str, ok: bool, detail: str = "") -> None:
+        print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}", file=sys.stderr)
+        if not ok:
+            failures.append(name)
+
+    if not only:
+        only = {"agg-001"}  # one canned question keeps the chain test fast
+    questions, _ = _load_questions(golden, only)
+    expectations = _load_expectations(expectations_path)
+    wwi_conn = _connect_wwi(target_db)
+    app_conn = _connect_app()
+    try:
+        for question in questions:
+            qid = question["id"]
+            gold_sql = question["gold_sql"]
+            facts = (expectations.get(qid) or {}).get("facts") or []
+            response_text = " ".join(str(fact) for fact in facts) or "Stubbed."
+            STUB_FILE.write_text(
+                json.dumps(
+                    {
+                        "name": "submit",
+                        "args": {"sql": gold_sql, "response": response_text},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            try:
+                outcome = ask(
+                    base_url, question["question"], target_db, user_id, timeout
+                )
+                check(
+                    f"{qid} http",
+                    outcome["status"] == "ok",
+                    f"http={outcome.get('http')} "
+                    f"{str(outcome.get('error_detail'))[:140]}",
+                )
+                if outcome["status"] != "ok":
+                    continue
+                agent_sql = agent_sql_from(outcome)
+                check(f"{qid} sql present", bool(agent_sql), str(agent_sql)[:140])
+                verification = verify_question(
+                    wwi_conn, question, expectations.get(qid), agent_sql
+                )
+                check(
+                    f"{qid} exec match",
+                    verification.get("exec_match") is True,
+                    str(verification.get("error_detail"))[:160],
+                )
+                answer = protocol.result_answer(outcome.get("events") or [])
+                answer_text = protocol.extract_answer_text(answer)
+                if question.get("facts_mode") == "contains" and facts:
+                    missing = protocol.facts_present(answer_text, facts)
+                    check(f"{qid} facts", not missing, f"missing={missing}")
+                # The analytics row finalizes around stream end; poll briefly.
+                audit: dict[str, Any] = {}
+                for _ in range(6):
+                    audit = check_audit(app_conn, user_id, question["question"])
+                    if audit.get("audit_ok"):
+                        break
+                    time.sleep(2)
+                check(
+                    f"{qid} audit",
+                    audit.get("audit_ok") is True,
+                    str(audit.get("audit_detail"))[:160],
+                )
+            finally:
+                STUB_FILE.unlink(missing_ok=True)
+    finally:
+        wwi_conn.close()
+        app_conn.close()
+    print(
+        f"STUB-CHAIN {'OK' if not failures else 'FAILED: ' + ','.join(failures)}",
+        file=sys.stderr,
+    )
+    return 0 if not failures else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arm", choices=["A", "B", "both"], default="both")
@@ -483,10 +583,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--selftest", action="store_true", help="infra check, no LLM calls"
     )
+    parser.add_argument(
+        "--stub-chain",
+        action="store_true",
+        help="full-chain scoring test via the scripted-LLM stub, no quota",
+    )
     args = parser.parse_args(argv)
 
     if args.selftest:
         return selftest(args.base_url, args.user_id, args.target_db)
+    if args.stub_chain:
+        only = set(args.only.split(",")) if args.only else None
+        return stub_chain(
+            args.base_url,
+            args.user_id,
+            args.target_db,
+            args.timeout,
+            args.golden,
+            args.expectations,
+            only,
+        )
 
     only = set(args.only.split(",")) if args.only else None
     questions, data = _load_questions(args.golden, only)

@@ -46,6 +46,38 @@ docker compose $CF exec -T auto-ontology python -m evals.harness --arm B --only 
 环境变量覆盖：`EVAL_BASE_URL`（默认 `http://127.0.0.1:3001`，容器内直连）、
 `EVAL_USER_ID`（默认服务器 admin UUID）、`EVAL_WWI_DB`（默认 `wideworldimporters`）。
 
+## Stub 模式（无 LLM 配额时的全链路自测）
+
+`evals/stub/sitecustomize.py` 在解释器启动时给 **backend 容器**的
+`llm_invoke` 工厂打补丁：当 `/tmp/chat_stub_tool.json`（或
+`$CHAT_STUB_TOOL_FILE`）存在时，`get_llm_client` /
+`get_non_reasoning_llm_client` 返回一个脚本化模型，把文件里的 tool call
+原样发出（`{"name": "submit", "args": {"sql": ..., "response": ...}}`）；
+文件不存在时与原生行为完全一致。生产代码零改动；只补 backend 容器
+（ingestion 的语义编译不受影响）；删除该文件并重启即还原。
+
+安装（幂等；**容器 recreate 后需重跑**，restart 不用）：
+
+```bash
+# 先确认没有已存在的 sitecustomize
+docker compose $CF exec -T auto-ontology python -c "import sitecustomize" < /dev/null
+docker compose $CF cp evals/stub/sitecustomize.py \
+    auto-ontology:/opt/venv/lib/python3.12/site-packages/sitecustomize.py
+docker compose $CF restart auto-ontology   # sitecustomize 只在解释器启动时加载
+```
+
+全链路自测（默认只跑 agg-001 一题；`--only` 可选题）：
+
+```bash
+docker compose $CF exec -T auto-ontology python -m evals.harness --stub-chain < /dev/null
+```
+
+覆盖：HTTP → 网关签名身份 → ReAct loop → submit 校验 → 真实 SQL 执行 →
+SSE 解析 → 执行匹配判分 → 事实包含 → P0-1 审计行核对。全程不调用任何
+LLM，欠费/断网均可跑。stub 只发一次 `submit`（不检索），因此
+answer-synthesis（默认关）与 evidence-conflict（仅对携带 evidence 的
+episode 触发）等旁路 LLM 调用天然不在链路上。
+
 ## 注意
 
 - **臂切换是运行时配置**（`frontend.configurations` upsert，`is_flag_enabled`
