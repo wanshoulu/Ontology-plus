@@ -111,9 +111,16 @@ def get_arm() -> str | None:
 # --------------------------------------------------------------------------
 
 def _gateway_headers(user_id: str) -> dict[str, str]:
-    from auto_ontology.infra.gateway_auth import gateway_headers
+    from auto_ontology.infra.gateway_auth import (
+        INTERNAL_USER_HEADER,
+        gateway_headers,
+    )
 
-    return gateway_headers(user_id)
+    # gateway_headers() only mints the HMAC token (the v2 token binds
+    # user_id, but the id itself travels in its own header — exactly what
+    # frontend/lib/internalIdentity.ts adds on the Next.js hop). Compose
+    # both so resolve_internal_user sees the identity.
+    return {INTERNAL_USER_HEADER: user_id, **gateway_headers(user_id)}
 
 
 def ask(
@@ -396,7 +403,7 @@ def selftest(base_url: str, user_id: str, target_db: str) -> int:
         check(
             "gateway headers",
             bool(headers.get("x-auto-ontology-user-id"))
-            and any(k.startswith("x-gateway") for k in headers),
+            and any(k.startswith("x-auto-ontology-gateway") for k in headers),
             ",".join(sorted(headers)),
         )
     except Exception as error:  # noqa: BLE001
