@@ -9,6 +9,7 @@ vs **B 臂**（`true`，本体接地——术语/列属性/SQL 属性/meaning �
 | 路径 | 说明 |
 |---|---|
 | `golden/wwi_zh.yaml` | 手写黄金题集（29 题 × 6 类：simple_aggregate / topn / join_filter / temporal / zh_semantics / subquery）。字段见文件头注释。**不要**往里写 expected。 |
+| `golden/bank_corp_zh.yaml` | 银行**对公营销**场景黄金题集（8 题：有效户计数/逾期借据/授信使用率TopN/交易流水TopN/存款流失/支行汇总/活动漏斗/交叉销售名单），跑在 `bankcorp` 库（`fixtures/bankcorp_seed.sql` 建库：corp schema 11 表，确定性种子，钩子数见文件头注释）。用法：`--golden evals/golden/bank_corp_zh.yaml --target-db bankcorp` + 对应 capture。 |
 | `golden/wwi_zh.expected.json` | 机器生成的期望值 sidecar（gold 结果集 + 事实串），由 `evals.capture` 产出。 |
 | `protocol.py` | 纯函数（stdlib-only）：SSE 解析、行归一、结果集对比、require_tables 结构校验、事实包含、臂切换 SQL、报告渲染。 |
 | `capture.py` | 对库执行全部 gold_sql，写 sidecar。 |
