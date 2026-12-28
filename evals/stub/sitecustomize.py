@@ -112,16 +112,29 @@ def _install() -> None:
     class _StubToolModel(BaseChatModel):
         """Answers every call with the tool call scripted in the stub file."""
 
+        # Tools the episode bound (pydantic field so model_copy can carry
+        # them); only used by the real-client fallback below.
+        bound_tools: object = None
+
         @property
         def _llm_type(self) -> str:
             return "eval-stub"
 
         def bind_tools(self, tools, **kwargs):  # noqa: ANN001, ANN201
             # The ReAct loop binds its tool schemas; the scripted answer is
-            # the same regardless, so binding is a no-op passthrough.
-            return self
+            # the same regardless. Keep the tools only so the real-client
+            # fallback can re-bind them after the stub file is removed.
+            return self.model_copy(update={"bound_tools": list(tools)})
 
         def _generate(self, messages, stop=None, run_manager=None, **kwargs):  # noqa: ANN001, ANN201
+            if not _stub_active():
+                # Stub file removed after the eval run: workers still hold
+                # this instance, so fall through to a fresh real client —
+                # the patched deployment self-heals without another restart.
+                real = _ORIGINAL_FACTORY()
+                bound = real.bind_tools(self.bound_tools) if self.bound_tools else real
+                reply = bound.invoke(messages, stop=stop)
+                return ChatResult(generations=[ChatGeneration(message=reply)])
             # Echo the incoming trajectory tail: when the loop refuses a
             # scripted submit, the refusal observation is the last message —
             # printing it is the only way to see WHY from docker logs.
@@ -167,6 +180,10 @@ def _install() -> None:
 
     def _stub_active() -> bool:
         return _stub_path().exists()
+
+    # Captured before wrapping: the self-healing fallback in _StubToolModel
+    # must build a stock client, never the wrapper itself.
+    _ORIGINAL_FACTORY = getattr(llm_invoke, "get_llm_client")
 
     for factory_name in ("get_llm_client", "get_non_reasoning_llm_client"):
         original = getattr(llm_invoke, factory_name, None)

@@ -55,7 +55,9 @@ docker compose $CF exec -T auto-ontology python -m evals.harness --arm B --only 
 "args": {"query": "sales.customers"}}, {"name": "submit", "args": {"sql":
 ..., "response": ...}}, ...]}`，单 call 的 `{"name", "args"}` 也兼容）；
 文件不存在时与原生行为完全一致。生产代码零改动；只补 backend 容器
-（ingestion 的语义编译不受影响）；删除该文件并重启即还原。
+（ingestion 的语义编译不受影响）；删除该文件即还原——stub 模型带**自愈
+回退**：文件消失后，被 worker 缓存的 stub 实例会现场构建真实客户端转发，
+无需重启（重启一次可回到完全原生路径）。
 注意 ReAct loop 的反幻觉门：**submit 引用的表必须先 retrieve 过**
 （"Not in view" 拒绝），所以 harness 自动为 gold SQL 的每张表生成一次
 精确名 retrieve，再跟两次相同 submit（fanout/空结果拒绝对同一 SQL 只触发
@@ -76,15 +78,15 @@ docker compose $CF restart auto-ontology   # sitecustomize 只在解释器启动
 ```bash
 # 注意：worker 在启动时模块级构建并缓存 LLM 客户端
 # （retrieval/text_to_sql/main.py:52-62），所以种子 stub 文件必须在
-# restart 之前写入；跑完删文件再 restart 还原真实客户端。
-# 两次 restart 各 ~30s 服务闪断，选低峰窗口。
+# restart 之前写入；跑完删文件即可——stub 实例的自愈回退会现场构建
+# 真实客户端，无需第二次 restart（介意残留补丁路径可再 restart 一次）。
+# restart ~30s 服务闪断，选低峰窗口。
 docker compose $CF exec -T auto-ontology python -c "
 import json; open('/tmp/chat_stub_tool.json', 'w').write(json.dumps(
     {'name': 'submit', 'args': {'sql': 'SELECT 1', 'response': 'seed'}}))" < /dev/null
 docker compose $CF restart auto-ontology   # 等 healthy
 docker compose $CF exec -T auto-ontology python -m evals.harness --stub-chain < /dev/null
 docker compose $CF exec -T auto-ontology rm -f /tmp/chat_stub_tool.json < /dev/null
-docker compose $CF restart auto-ontology   # 还原
 ```
 
 覆盖：HTTP → 网关签名身份 → ReAct loop → submit 校验 → 真实 SQL 执行 →

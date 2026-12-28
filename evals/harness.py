@@ -55,6 +55,7 @@ STUB_FILE = Path(os.environ.get("CHAT_STUB_TOOL_FILE", "/tmp/chat_stub_tool.json
 # Connections
 # --------------------------------------------------------------------------
 
+
 def _app_conninfo() -> str:
     from auto_ontology.infra.postgres import get_postgres_connection_string
 
@@ -83,6 +84,7 @@ def _connect_wwi(dbname: str):
 # Arm switching
 # --------------------------------------------------------------------------
 
+
 def set_arm(arm: str) -> None:
     value = protocol.ARM_VALUES[arm]
     with _connect_app() as conn:
@@ -93,18 +95,14 @@ def set_arm(arm: str) -> None:
         conn.commit()
     actual = get_arm()
     if actual != value:
-        raise RuntimeError(
-            f"arm flip failed: wrote {value!r}, read back {actual!r}"
-        )
+        raise RuntimeError(f"arm flip failed: wrote {value!r}, read back {actual!r}")
     print(f"[arm {arm}] {protocol.GROUNDING_FLAG_KEY}={value}", file=sys.stderr)
 
 
 def get_arm() -> str | None:
     with _connect_app() as conn:
         with conn.cursor() as cursor:
-            cursor.execute(
-                protocol.arm_read_sql(), (protocol.GROUNDING_FLAG_KEY,)
-            )
+            cursor.execute(protocol.arm_read_sql(), (protocol.GROUNDING_FLAG_KEY,))
             row = cursor.fetchone()
     return row[0] if row else None
 
@@ -112,6 +110,7 @@ def get_arm() -> str | None:
 # --------------------------------------------------------------------------
 # Asking the deployed system
 # --------------------------------------------------------------------------
+
 
 def _gateway_headers(user_id: str) -> dict[str, str]:
     from auto_ontology.infra.gateway_auth import (
@@ -196,6 +195,7 @@ def agent_sql_from(outcome: dict[str, Any]) -> str | None:
 # Verification
 # --------------------------------------------------------------------------
 
+
 def _run_sql(conn, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
     with conn.cursor() as cursor:
         cursor.execute(sql)
@@ -257,9 +257,7 @@ def verify_question(
     return result
 
 
-def check_audit(
-    app_conn, user_id: str, question_text: str
-) -> dict[str, Any]:
+def check_audit(app_conn, user_id: str, question_text: str) -> dict[str, Any]:
     """P0-1 audit trail: the stateless analytics row for this question."""
     sql = (
         "SELECT status, target_db, sql IS NOT NULL, duration_ms "
@@ -271,8 +269,11 @@ def check_audit(
         cursor.execute(sql, (user_id, question_text))
         row = cursor.fetchone()
     if row is None:
-        return {"audit_checked": True, "audit_ok": False,
-                "audit_detail": "no analytics row"}
+        return {
+            "audit_checked": True,
+            "audit_ok": False,
+            "audit_detail": "no analytics row",
+        }
     status, target_db, has_sql, duration = row
     ok = status == "ok" and bool(has_sql) and target_db == DEFAULT_TARGET_DB
     return {
@@ -290,6 +291,7 @@ def check_audit(
 # --------------------------------------------------------------------------
 # Runner
 # --------------------------------------------------------------------------
+
 
 def _load_questions(
     golden_path: Path, only: set[str] | None
@@ -447,9 +449,7 @@ def selftest(base_url: str, user_id: str, target_db: str) -> int:
     # 5. analytics table readable
     try:
         with _connect_app() as conn, conn.cursor() as cursor:
-            cursor.execute(
-                "SELECT count(*) FROM frontend.conversation_analytics"
-            )
+            cursor.execute("SELECT count(*) FROM frontend.conversation_analytics")
             check("analytics table", cursor.fetchone()[0] >= 0)
     except Exception as error:  # noqa: BLE001
         check("analytics table", False, repr(error))
@@ -485,9 +485,11 @@ def stub_chain(
         if not ok:
             failures.append(name)
 
-    if not only:
-        only = {"agg-001"}  # one canned question keeps the chain test fast
     questions, _ = _load_questions(golden, only)
+    if not only:
+        # One canned question keeps the chain test fast; take the first of
+        # whatever golden set is in play rather than a hard-coded WWI id.
+        questions = questions[:1]
     expectations = _load_expectations(expectations_path)
     wwi_conn = _connect_wwi(target_db)
     app_conn = _connect_app()
@@ -568,11 +570,13 @@ def stub_chain(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arm", choices=["A", "B", "both"], default="both")
+    parser.add_argument("--only", default=None, help="comma-separated question ids")
     parser.add_argument(
-        "--only", default=None, help="comma-separated question ids"
+        "--base-url", default=os.environ.get("EVAL_BASE_URL", DEFAULT_BASE_URL)
     )
-    parser.add_argument("--base-url", default=os.environ.get("EVAL_BASE_URL", DEFAULT_BASE_URL))
-    parser.add_argument("--user-id", default=os.environ.get("EVAL_USER_ID", DEFAULT_USER_ID))
+    parser.add_argument(
+        "--user-id", default=os.environ.get("EVAL_USER_ID", DEFAULT_USER_ID)
+    )
     parser.add_argument("--target-db", default=DEFAULT_TARGET_DB)
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)

@@ -1,0 +1,135 @@
+# 银行对公营销场景黄金问题集 v1 — bankcorp（服务器 bankcorp 库，corp schema）
+#
+# 用法同 wwi_zh.yaml：capture 生成 expected sidecar，harness 双臂跑测。
+# 数据为确定性合成（bank_seed.sql）：400 对公客户 / 4800 存款月快照 /
+# 510 授信 / 1500 借据 / 12000 流水 / 8 营销活动 / 1200 触达。
+#
+# 字段说明见 wwi_zh.yaml 头注释。
+
+version: 1
+dataset: bankcorp
+database: bankcorp
+
+questions:
+  # ── A. 简单聚合 ─────────────────────────────────────────────
+  - id: bk-001
+    category: simple_aggregate
+    question: "制造业目前有多少户有效对公客户？"
+    paraphrases:
+      - "制造业的有效对公客户数量是多少？"
+    gold_sql: >-
+      SELECT count(*) AS customer_count
+      FROM corp.customers c JOIN corp.industries i USING (industry_code)
+      WHERE i.industry_name = '制造业' AND c.is_active
+    facts_mode: contains
+    require_tables: [corp.customers, corp.industries]
+    notes: "'有效户'→is_active=true；行业名要经 industries 维表翻译。"
+
+  - id: bk-002
+    category: simple_aggregate
+    question: "现在逾期的贷款借据有多少笔？逾期总金额是多少？"
+    gold_sql: >-
+      SELECT count(*) AS overdue_count, sum(amount) AS overdue_amount
+      FROM corp.loan_drawdowns WHERE status = '逾期'
+    facts_mode: contains
+    notes: "逾期口径=借据 status='逾期'；单表聚合。"
+
+  # ── B. TopN ────────────────────────────────────────────────
+  - id: bk-003
+    category: topn
+    question: "按授信使用率排，使用率最高的前 10 家对公客户是哪些？给出客户名称和使用率。"
+    gold_sql: >-
+      SELECT c.customer_name,
+             round(sum(f.used_amount) / sum(f.approved_amount), 4) AS utilization
+      FROM corp.credit_facilities f JOIN corp.customers c USING (customer_id)
+      WHERE f.status = '生效'
+      GROUP BY c.customer_id, c.customer_name
+      ORDER BY utilization DESC, c.customer_name
+      LIMIT 10
+    facts_mode: none
+    require_tables: [corp.credit_facilities, corp.customers]
+    notes: "授信使用率=sum(used)/sum(approved)，只算生效额度；客户维度聚合再排序。"
+
+  - id: bk-004
+    category: topn
+    question: "2026 年 11 月 28 日到 12 月 27 日，付款交易金额合计最高的前 10 家对公客户是哪些？"
+    gold_sql: >-
+      SELECT c.customer_name, sum(t.amount) AS total_outflow
+      FROM corp.transactions t JOIN corp.customers c USING (customer_id)
+      WHERE t.direction = '付'
+        AND t.txn_date BETWEEN DATE '2026-11-28' AND DATE '2026-12-27'
+      GROUP BY c.customer_id, c.customer_name
+      ORDER BY total_outflow DESC, c.customer_name
+      LIMIT 10
+    facts_mode: none
+    require_tables: [corp.transactions, corp.customers]
+    notes: "'付款/出账'→direction='付'；固定日期窗保证双臂可比。"
+
+  # ── C. 时间语义 ─────────────────────────────────────────────
+  - id: bk-005
+    category: temporal
+    question: "2026 年 10 月到 12 月，存款余额下降超过 20% 的制造业对公客户有哪些？给出客户名称、10 月余额和 12 月余额。"
+    gold_sql: >-
+      SELECT c.customer_name, d10.balance AS oct_balance, d12.balance AS dec_balance
+      FROM corp.deposits d10
+      JOIN corp.deposits d12 USING (customer_id)
+      JOIN corp.customers c ON c.customer_id = d10.customer_id
+      JOIN corp.industries i ON i.industry_code = c.industry_code
+      WHERE d10.snapshot_month = DATE '2026-10-01'
+        AND d12.snapshot_month = DATE '2026-12-01'
+        AND i.industry_name = '制造业'
+        AND d12.balance < d10.balance * 0.8
+      ORDER BY c.customer_name
+    facts_mode: none
+    require_tables: [corp.deposits, corp.customers, corp.industries]
+    notes: "存款流失预警题：同一表两个月快照自连接；种子保证恰有 15 户命中。"
+
+  - id: bk-006
+    category: temporal
+    question: "2026 年 12 月快照里，各支行的对公存款余额合计是多少？按余额从高到低排。"
+    gold_sql: >-
+      SELECT b.branch_name, sum(d.balance) AS total_deposit
+      FROM corp.deposits d
+      JOIN corp.customers c USING (customer_id)
+      JOIN corp.branches b ON b.branch_id = c.branch_id
+      WHERE d.snapshot_month = DATE '2026-12-01'
+      GROUP BY b.branch_name
+      ORDER BY total_deposit DESC
+    facts_mode: none
+    require_tables: [corp.deposits, corp.customers, corp.branches]
+    notes: "机构维度存款汇总：deposit→customer→branch 三表连接。"
+
+  # ── D. 营销活动 ─────────────────────────────────────────────
+  - id: bk-007
+    category: join_filter
+    question: "「四季度供应链金融专项营销」活动的响应率和转化率分别是多少？"
+    gold_sql: >-
+      SELECT count(*) AS contacted,
+             sum(r.responded::int) AS responded_count,
+             round(avg(r.responded::int::numeric), 4) AS response_rate,
+             round(avg(r.converted::int::numeric), 4) AS conversion_rate
+      FROM corp.campaign_responses r
+      JOIN corp.campaigns ca USING (campaign_id)
+      WHERE ca.campaign_name = '四季度供应链金融专项营销'
+    facts_mode: contains
+    require_tables: [corp.campaign_responses, corp.campaigns]
+    notes: "活动名精确匹配；响应率=responded 占比、转化率=converted 占比。"
+
+  # ── E. 交叉销售（子查询/否定存在） ───────────────────────────
+  - id: bk-008
+    category: subquery
+    question: "2026 年 12 月存款余额超过 5 亿、但没有任何生效授信的大型客户有哪些？"
+    gold_sql: >-
+      SELECT c.customer_name
+      FROM corp.deposits d
+      JOIN corp.customers c USING (customer_id)
+      WHERE d.snapshot_month = DATE '2026-12-01'
+        AND d.balance > 500000000
+        AND c.customer_scale = '大型'
+        AND NOT EXISTS (
+          SELECT 1 FROM corp.credit_facilities f
+          WHERE f.customer_id = c.customer_id AND f.status = '生效')
+      ORDER BY c.customer_name
+    facts_mode: none
+    require_tables: [corp.deposits, corp.customers, corp.credit_facilities]
+    notes: "典型交叉销售名单：高存款零授信；NOT EXISTS 负连接。"
