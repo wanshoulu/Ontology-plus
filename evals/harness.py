@@ -257,7 +257,12 @@ def verify_question(
     return result
 
 
-def check_audit(app_conn, user_id: str, question_text: str) -> dict[str, Any]:
+def check_audit(
+    app_conn,
+    user_id: str,
+    question_text: str,
+    expected_db: str = DEFAULT_TARGET_DB,
+) -> dict[str, Any]:
     """P0-1 audit trail: the stateless analytics row for this question."""
     sql = (
         "SELECT status, target_db, sql IS NOT NULL, duration_ms "
@@ -275,7 +280,7 @@ def check_audit(app_conn, user_id: str, question_text: str) -> dict[str, Any]:
             "audit_detail": "no analytics row",
         }
     status, target_db, has_sql, duration = row
-    ok = status == "ok" and bool(has_sql) and target_db == DEFAULT_TARGET_DB
+    ok = status == "ok" and bool(has_sql) and target_db == expected_db
     return {
         "audit_checked": True,
         "audit_ok": ok,
@@ -375,7 +380,7 @@ def run_arm(
                             answer_text, facts
                         )
                     if app_conn is not None:
-                        record.update(check_audit(app_conn, user_id, prompt))
+                        record.update(check_audit(app_conn, user_id, prompt, target_db))
                 else:
                     record["exec_match"] = None
                 records.append(record)
@@ -546,7 +551,9 @@ def stub_chain(
                 # The analytics row finalizes around stream end; poll briefly.
                 audit: dict[str, Any] = {}
                 for _ in range(6):
-                    audit = check_audit(app_conn, user_id, question["question"])
+                    audit = check_audit(
+                        app_conn, user_id, question["question"], target_db
+                    )
                     if audit.get("audit_ok"):
                         break
                     time.sleep(2)
