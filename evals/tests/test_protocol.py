@@ -74,6 +74,35 @@ class TestComparison:
         assert protocol.norm_scalar(None) is None
         assert protocol.norm_scalar(True) is True
 
+    # -- M1 column-semantics decision: strict positional match ------------
+
+    def test_extra_column_fails(self):
+        # Genie rule: "returned columns nobody asked for" is Bad, even when
+        # every gold column is present with the right values.
+        gold = [[1, "a"]]
+        agent = [[1, "a", "extra"]]
+        assert not protocol.compare_results(gold, agent, ordered=False)
+
+    def test_missing_column_fails(self):
+        gold = [[1, "a"]]
+        assert not protocol.compare_results(gold, [[1]], ordered=False)
+
+    def test_permuted_columns_fail(self):
+        # Positional comparison: same values, swapped order is a different
+        # answer shape and must not pass.
+        gold = [[1, "a"]]
+        assert not protocol.compare_results(gold, [["a", 1]], ordered=False)
+
+    def test_row_count_difference_fails(self):
+        gold = [[1], [2]]
+        assert not protocol.compare_results(gold, [[1], [2], [3]], ordered=False)
+        assert not protocol.compare_results(gold, [[1]], ordered=False)
+
+    def test_numeric_tolerance_within_six_places(self):
+        gold = [[1.0000004]]
+        assert protocol.compare_results(gold, [[1.0]], ordered=False)
+        assert not protocol.compare_results([[1.001]], [[1.0]], ordered=False)
+
 
 class TestRequireTables:
     def test_qualified_names_detected(self):

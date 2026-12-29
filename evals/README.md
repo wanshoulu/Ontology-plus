@@ -21,6 +21,15 @@ vs **B 臂**（`true`，本体接地——术语/列属性/SQL 属性/meaning �
 1. **执行匹配（主指标）**：agent 最终 SQL 与 gold SQL 在同一库各自执行，
    结果集归一后对比（Decimal→float 六位、日期→ISO；gold 带 ORDER BY 则按序比，
    否则多重集合比）。
+
+   **列集口径（M1 决策，2026-12）**：严格位置匹配——列数、列序、值必须与
+   gold 完全一致；**额外列、缺列、列序调换都判错**（对齐 Genie Chat 判分
+   "额外列=Bad"：企业 BI 最常见的静默失败就是口径漂移多带列；我们的 gold
+   SQL 手工编写、列集最小，严格是可达的）。明确**不采用** Spider 2.0-Lite
+   的"必需列包含、额外列不罚"宽松口径——两种口径分数不可比、调优方向相反，
+   只选一个写死在这里。列**名**不比较（别名无害）。若未来发现严格口径误杀
+   正确答案，补救是加一个"必需列包含"**诊断性第二指标**（只报告不进门禁），
+   而不是放松主指标。测试见 `tests/test_protocol.py::TestComparison`。
 2. **require_tables（结构校验）**：结果集无法区分选表对错的题（如 zh-001
    两张 customers 行数相同），用 sqlglot 解析 agent SQL 核对必须引用的表。
 3. **事实包含**：`facts_mode: contains` 的题，sidecar 里 gold 首行标量串必须

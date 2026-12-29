@@ -175,7 +175,27 @@ def compare_results(
     *,
     ordered: bool,
 ) -> bool:
-    """Deterministic gold-vs-agent result-set comparison."""
+    """Deterministic gold-vs-agent result-set comparison.
+
+    Scoring decision (2026-12, M1): **strict positional match** — the agent
+    frame must have exactly the gold's columns, in the gold's order, with
+    equal normalised values. Extra columns, missing columns and permuted
+    columns all fail. Rationale: in enterprise BI the dominant silent failure
+    is scope drift — Genie's TPC-H baseline lost 5/5 graded questions to
+    "returned columns nobody asked for", and our gold SQL is hand-written to
+    a minimal column set, so strictness is achievable. This aligns with the
+    Genie Chat grading rules (extra column = Bad) and deliberately rejects
+    the Spider 2.0-Lite leniency ("required-column containment, extra
+    columns not penalised"): the two conventions give different scores and
+    point tuning in different directions, so the choice is made once, here.
+    Column *names* are never compared (aliases differ harmlessly); cells are
+    compared after :func:`norm_scalar` (Decimal/float rounded to 6 places,
+    dates to ISO). When *ordered* is False rows compare as a multiset.
+
+    If strictness is ever found to false-fail correct answers, the remedy is
+    a diagnostic *second* metric (required-column containment), never
+    loosening this one — the gate stays strict.
+    """
     gold = norm_rows(gold_rows)
     agent = norm_rows(agent_rows)
     if ordered:
