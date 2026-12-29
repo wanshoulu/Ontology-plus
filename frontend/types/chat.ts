@@ -10,6 +10,9 @@ export type ChatMessage = {
 	sqlResponse?: string;
 	thoughts?: string;
 	timestamp: number;
+	/** Catalog database the answer ran against (live turns only; history
+	 * reloads leave it undefined — the persistence layer does not store it). */
+	targetDb?: string | null;
 };
 
 export type ChatRequest = {

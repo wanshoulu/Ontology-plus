@@ -196,3 +196,45 @@ class TestReporting:
         assert "# P1-1 双臂 NL2SQL 评测报告" in report
         assert "## 总分" in report and "## 双臂分歧明细" in report
         assert "q1" in report and "✅" in report and "❌" in report
+
+
+class TestLeakCheck:
+    def test_clean_set_has_no_violations(self):
+        analyses = [
+            {"name": "月度营收汇总", "description": "按月统计各产品线收入"},
+            {"name": "top customers", "description": "revenue ranking query"},
+        ]
+        assert protocol.leak_check(["各城市有多少客户？"], analyses) == []
+
+    def test_exact_question_saved_as_analysis_is_a_leak(self):
+        analyses = [{"name": "各城市有多少客户", "description": ""}]
+        found = protocol.leak_check(["各城市有多少客户？"], analyses)
+        assert len(found) == 1
+        assert found[0]["field"] == "name"
+        assert found[0]["analysis"] == "各城市有多少客户"
+
+    def test_question_embedded_in_description_is_a_leak(self):
+        # Punctuation/case-insensitive containment, both directions: the
+        # description *contains* the question even with extra wrapper text.
+        analyses = [
+            {"name": "sales helper", "description": "Run: how many customers are there? (WWI)"},
+        ]
+        found = protocol.leak_check(["How many customers are there?"], analyses)
+        assert len(found) == 1 and found[0]["field"] == "description"
+
+    def test_analysis_name_inside_question_is_a_leak(self):
+        # Reverse containment: a terse saved name fully inside the question.
+        analyses = [{"name": "逾期借据", "description": None}]
+        found = protocol.leak_check(["现在逾期的借据有多少笔？"], analyses)
+        assert len(found) == 1 and found[0]["field"] == "name"
+
+    def test_blank_inputs_are_skipped(self):
+        analyses = [{"name": "", "description": "   "}, {"name": None, "description": None}]
+        assert protocol.leak_check(["", "   ", "真实问题"], analyses) == []
+
+    def test_every_hit_is_reported(self):
+        analyses = [
+            {"name": "各城市有多少客户", "description": "各城市有多少客户数"},
+        ]
+        found = protocol.leak_check(["各城市有多少客户？"], analyses)
+        assert len(found) == 2  # name and description each flagged

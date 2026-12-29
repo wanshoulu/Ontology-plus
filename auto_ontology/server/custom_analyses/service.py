@@ -110,6 +110,30 @@ def _embed_analysis(analysis_id: str) -> None:
     )
 
 
+def _embed_analysis_best_effort(analysis_id: str) -> bool:
+    """Embed, but never fail the caller's write over it.
+
+    The embedding provider is an external API: an outage or an exhausted
+    quota must not roll back (or 500) a save the catalog already accepted —
+    the analysis row and its Sql link are the source of truth, the vector
+    index is a derived recall accelerator. A missed embedding only means the
+    analysis is invisible to semantic recall until it is embedded again:
+    re-saving it (PUT) or a bulk ``embed_custom_analyses`` pass picks it up.
+    """
+    try:
+        _embed_analysis(analysis_id)
+        return True
+    except Exception:  # noqa: BLE001 — any provider failure degrades, never blocks
+        logger.warning(
+            "CustomAnalysis %s saved but could not be embedded; it will not "
+            "appear in semantic recall until re-embedded (re-save it or run a "
+            "bulk embed pass)",
+            analysis_id,
+            exc_info=True,
+        )
+        return False
+
+
 def _persist_analysis_with_sql(
     analysis_node: CatalogNode,
     sql: str,
@@ -197,7 +221,7 @@ def create_custom_analysis(
         row.update(fetch_audit(tables.custom_analysis, row["id"]))
 
     if embed:
-        _embed_analysis(row["id"])
+        _embed_analysis_best_effort(row["id"])
 
     return row
 
@@ -259,10 +283,20 @@ def update_custom_analysis(
         record_edited(tables.custom_analysis, analysis_id, modified_by)
         row.update(fetch_audit(tables.custom_analysis, analysis_id))
 
-    from auto_ontology.vdb import get_semantic_vdb
+    # Best-effort like create: a provider outage must not 500 a successful
+    # edit — the graph write is committed and authoritative either way. The
+    # stale vector, if the delete failed too, is replaced on the next embed.
+    try:
+        from auto_ontology.vdb import get_semantic_vdb
 
-    get_semantic_vdb().delete_by_id(analysis_id)
-    _embed_analysis(analysis_id)
+        get_semantic_vdb().delete_by_id(analysis_id)
+    except Exception:  # noqa: BLE001
+        logger.warning(
+            "CustomAnalysis %s: could not drop its stale embedding",
+            analysis_id,
+            exc_info=True,
+        )
+    _embed_analysis_best_effort(analysis_id)
 
     return row
 
@@ -277,8 +311,18 @@ def delete_custom_analysis(analysis_id: str) -> dict[str, str] | None:
 
     delete_custom_analysis_node(analysis_id)
 
-    from auto_ontology.vdb import get_semantic_vdb
+    # Best-effort: the node is already gone — failing the request here would
+    # report an error for a delete that succeeded, and a dangling vector is
+    # harmless (recall resolves it to nothing) until the next index rebuild.
+    try:
+        from auto_ontology.vdb import get_semantic_vdb
 
-    get_semantic_vdb().delete_by_id(analysis_id)
+        get_semantic_vdb().delete_by_id(analysis_id)
+    except Exception:  # noqa: BLE001
+        logger.warning(
+            "CustomAnalysis %s deleted but its embedding could not be dropped",
+            analysis_id,
+            exc_info=True,
+        )
 
     return {"id": analysis_id}

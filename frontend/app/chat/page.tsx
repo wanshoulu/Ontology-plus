@@ -7,6 +7,7 @@ import { Suspense } from 'react';
 import { SkeletonBlock, SkeletonRows } from '@/common/Skeleton';
 import { ChatView } from '@/components/chatPage';
 import { SkeletonVariant } from '@/enums/skeleton';
+import { getAnalysisFlags } from '@/lib/server/analysisFlags';
 
 // ChatView reads `useSearchParams()`, so during static prerender Next.js
 // requires the subtree to be wrapped in a Suspense boundary. The fallback
@@ -30,10 +31,15 @@ const ChatFallback = () => (
 	</div>
 );
 
-export default function ChatPage() {
+export default async function ChatPage() {
+	// The answer actions' "save as verified query" only exists while the
+	// custom-analysis feature is on (same flag that gates /analysis and the
+	// backend's /custom-analyses routes). Read it server-side like the other
+	// pages do; ChatView stays flag-driven without a client fetch.
+	const { customAnalysisEnabled } = await getAnalysisFlags();
 	return (
 		<Suspense fallback={<ChatFallback />}>
-			<ChatView />
+			<ChatView customAnalysisEnabled={customAnalysisEnabled} />
 		</Suspense>
 	);
 }

@@ -26,6 +26,7 @@ __all__ = [
     "extract_answer_text",
     "gold_is_ordered",
     "is_done",
+    "leak_check",
     "norm_rows",
     "norm_scalar",
     "parse_sse",
@@ -507,3 +508,52 @@ def _mark(value: Any) -> str:
     if value is False:
         return "❌"
     return "—"
+
+
+# --------------------------------------------------------------------------
+# Verified-query leak guard
+# --------------------------------------------------------------------------
+
+#: Punctuation that carries no matching signal in either language.
+_LEAK_STRIP = re.compile(r"[\s？?。．.!！，,、；;：:“”\"'‘’（）()\[\]【】]+")
+
+
+def _leak_norm(text: str) -> str:
+    return _LEAK_STRIP.sub("", (text or "").lower())
+
+
+def leak_check(
+    questions: Iterable[str],
+    analyses: Iterable[dict[str, Any]],
+) -> list[dict[str, str]]:
+    """Golden questions must not already exist as saved analyses.
+
+    ``analyses`` rows are ``{"name": ..., "description": ...}`` (the fields
+    the semantic index embeds). A violation is any analysis whose normalized
+    name or description contains a normalized golden question — or vice
+    versa: substring containment in both directions, so a saved query whose
+    description merely *embeds* the eval question also counts. Such an
+    analysis would be recalled for that question almost verbatim and the
+    run would measure copy-paste instead of the grounding arm.
+
+    Returns a list of ``{"question", "analysis", "field"}`` violations;
+    empty means the eval set is clean.
+    """
+    violations: list[dict[str, str]] = []
+    haystacks: list[tuple[str, str, str]] = []
+    for row in analyses:
+        ident = str(row.get("name") or "")
+        for field in ("name", "description"):
+            norm = _leak_norm(str(row.get(field) or ""))
+            if norm:
+                haystacks.append((ident or norm, field, norm))
+    for question in questions:
+        qnorm = _leak_norm(question)
+        if not qnorm:
+            continue
+        for ident, field, norm in haystacks:
+            if qnorm in norm or norm in qnorm:
+                violations.append(
+                    {"question": question, "analysis": ident, "field": field}
+                )
+    return violations

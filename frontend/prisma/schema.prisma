@@ -114,6 +114,33 @@ model ConversationAnalytics {
   @@schema("frontend")
 }
 
+/// Per-answer 👍/👎 feedback (P1-2 M2). One row per submission; re-clicking a
+/// thumb posts another row — the UI keeps the latest vote per message locally.
+/// Denormalised snapshots (question/answer/sql/target_db) make the row
+/// self-contained for curation even after the conversation is deleted.
+model ChatFeedback {
+  id           String   @id @default(uuid()) @db.Uuid
+  user_id      String   @map("user_id")
+  user         User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  /// 'up' or 'down'.
+  rating       String   @map("rating")
+  /// Optional free-text comment (👎 detail).
+  comment      String?  @map("comment")
+  conversation_id String? @map("conversation_id")
+  message_id   String?  @map("message_id")
+  /// Snapshot of the turn being rated.
+  question     String?  @map("question")
+  answer       String?  @map("answer")
+  sql          String?  @map("sql")
+  target_db    String?  @map("target_db")
+  created_at   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([user_id])
+  @@index([created_at])
+  @@map("chat_feedback")
+  @@schema("frontend")
+}
+
 // Auto generated from https://better-auth.com/docs/concepts/database#generating-schema
 model User {
   id                 String                  @id
@@ -134,6 +161,7 @@ model User {
   ssoproviders       SsoProvider[]
   conversations      Conversation[]
   analytics          ConversationAnalytics[]
+  chatFeedback       ChatFeedback[]
   apiKeys            Apikey[]
   oauthClients       OauthClient[]
   oauthTokens        OauthAccessToken[]

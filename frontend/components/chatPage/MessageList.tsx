@@ -20,6 +20,10 @@ type MessageListProps = {
 	/** SQL the running agent has produced but not finished executing. */
 	liveSql?: string | null;
 	messageListLoading?: boolean;
+	/** Live conversation thread, for the answer actions (feedback/save). */
+	conversationId?: string | null;
+	/** Server-page `custom_analysis_enabled` flag, for the save action. */
+	canSaveAnalyses?: boolean;
 };
 
 export const MessageList = ({
@@ -28,6 +32,8 @@ export const MessageList = ({
 	steps,
 	liveSql,
 	messageListLoading = false,
+	conversationId = null,
+	canSaveAnalyses = false,
 }: MessageListProps) => {
 	const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -72,9 +78,29 @@ export const MessageList = ({
 	return (
 		<div className="flex-1 overflow-y-auto">
 			<div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-				{messages.map((msg) => (
-					<MessageBubble key={msg.id} message={msg} />
-				))}
+				{messages.map((msg, index) => {
+					// The question an assistant answer replies to is the last user
+					// message before it — answers persist as two bubbles (Message 1
+					// + charts), and both walk back to the same question.
+					let question: string | null = null;
+					if (msg.role === 'assistant') {
+						for (let i = index - 1; i >= 0; i -= 1) {
+							if (messages[i].role === 'user') {
+								question = messages[i].content;
+								break;
+							}
+						}
+					}
+					return (
+						<MessageBubble
+							key={msg.id}
+							message={msg}
+							question={question}
+							conversationId={conversationId}
+							canSaveAnalyses={canSaveAnalyses}
+						/>
+					);
+				})}
 				{isLoading && <ThinkingMessage steps={steps} liveSql={liveSql} />}
 				<div ref={bottomRef} />
 			</div>

@@ -21,7 +21,13 @@ import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { SemanticNotReady } from './SemanticNotReady';
 
-export const ChatView = () => {
+export type ChatViewProps = {
+	/** Server-page `custom_analysis_enabled` flag — gates the "save as verified
+	 * query" action on answers (the role check happens in MessageBubble). */
+	customAnalysisEnabled?: boolean;
+};
+
+export const ChatView = ({ customAnalysisEnabled = false }: ChatViewProps = {}) => {
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -260,6 +266,8 @@ export const ChatView = () => {
 							steps={steps}
 							liveSql={liveSql}
 							messageListLoading={messageListLoading}
+							conversationId={activeConvId}
+							canSaveAnalyses={customAnalysisEnabled}
 						/>
 
 						<ChatInput
