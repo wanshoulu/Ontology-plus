@@ -453,6 +453,42 @@ def test_no_answer_is_reported_as_unconstructable(
     assert pipeline.route_react(result) == "unconstructable_sql_response"
 
 
+def test_a_model_outage_says_the_service_is_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An unreachable model is a service outage, not a question the data
+    cannot answer: the fallback must not tell the user to rephrase."""
+
+    monkeypatch.setattr(
+        agent_module, "run_episode", lambda *a, **k: _episode(None, "model_error")
+    )
+
+    result = agent_module.ReactSQLAgent().execute(_state())
+
+    explanation = result["path_state"]["unconstructable_explanation"]
+    assert result["decision"] == "unconstructable"
+    assert result["path_state"]["react_end_reason"] == "model_error"
+    assert explanation == agent_module._MODEL_ERROR
+    assert "换一种说法" not in explanation
+
+
+def test_a_question_the_data_cannot_answer_keeps_the_rephrase_hint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only an outage gets the service message; a genuine no-answer keeps
+    pointing the user at their wording."""
+
+    monkeypatch.setattr(
+        agent_module, "run_episode", lambda *a, **k: _episode(None, "no_submission")
+    )
+
+    result = agent_module.ReactSQLAgent().execute(_state())
+
+    explanation = result["path_state"]["unconstructable_explanation"]
+    assert explanation == agent_module._UNANSWERED
+    assert "换一种说法" in explanation
+
+
 def test_the_pipeline_has_only_the_agent_and_its_two_outcomes() -> None:
     assert set(pipeline.create_steps()) == {
         "react_sql_agent",

@@ -45,6 +45,11 @@ _UNANSWERED = (
     "请尝试换一种说法，或指明你指的是哪张表或哪个指标。"
 )
 
+_MODEL_ERROR = (
+    "模型服务暂时不可用（例如配额不足、账户欠费或网络故障），本次未能作答。"
+    "请稍后重试；若持续出现，请联系管理员检查模型 API 配置与账户状态。"
+)
+
 _NO_ASSUMPTIONS = "除问题本身所述外，无需额外假设。"
 _SNAPSHOT = (
     "该 SQL 不读取任何表：它陈述的是早前查询在当前数据中得到的结果，"
@@ -183,8 +188,11 @@ class ReactSQLAgent(BaseAgent):
         path_state["sql_is_snapshot"] = bool(submission and submission.snapshot)
         if submission is None:
             self.logger.info("ReAct episode ended without an answer: %s", result.reason)
+            # A model outage must not read as a question the data cannot
+            # answer: rephrasing will not help when the model is unreachable.
+            fallback = _MODEL_ERROR if result.reason == "model_error" else _UNANSWERED
             path_state["unconstructable_explanation"] = (
-                ctx.prediction_refusal or _UNANSWERED
+                ctx.prediction_refusal or fallback
             )
             path_state["custom_analyses_used"] = custom_analyses_used(
                 ctx, None, dialect
