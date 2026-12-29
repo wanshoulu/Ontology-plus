@@ -15,6 +15,7 @@ vs **B 臂**（`true`，本体接地——术语/列属性/SQL 属性/meaning �
 | `capture.py` | 对库执行全部 gold_sql，写 sidecar。 |
 | `harness.py` | 跑测 CLI：翻臂 → 逐题发问（真实网关签名身份）→ 判分 → 审计核对 → JSON + Markdown 报告。退出时**总是**恢复 B 臂。 |
 | `tests/test_protocol.py` | 离线单测（无 I/O）。 |
+| `check_leak_guard.py` | 防泄漏守卫：golden 问题 vs 已存 CustomAnalysis（VQR 召回集）的归一化双向子串检测——**golden 题永不进召回集**，否则评测测的是复制粘贴不是接地能力。违规 exit 1；进 CI / 每轮评测前跑。 |
 
 ## 判分口径
 

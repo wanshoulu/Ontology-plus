@@ -70,6 +70,8 @@ def test_best_effort_embed_reports_success(embed: MagicMock) -> None:
     embed.assert_called_once_with("analysis-9")
 
 
+@patch("auto_ontology.server.custom_analyses.service.get_schemas")
+@patch("auto_ontology.server.custom_analyses.service.get_dialects")
 @patch("auto_ontology.server.custom_analyses.service._embed_analysis_best_effort")
 @patch("auto_ontology.server.custom_analyses.service.fetch_audit")
 @patch("auto_ontology.server.custom_analyses.service.record_created")
@@ -87,6 +89,8 @@ def test_create_survives_an_embedding_outage(
     _record: MagicMock,
     _audit: MagicMock,
     embed: MagicMock,
+    _dialects: MagicMock,
+    _schemas: MagicMock,
 ) -> None:
     """The write is the source of truth: create returns the row even when the
     embed step (an external API) is down — see _embed_analysis_best_effort."""

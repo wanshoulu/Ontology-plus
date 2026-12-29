@@ -223,9 +223,11 @@ class TestLeakCheck:
         assert len(found) == 1 and found[0]["field"] == "description"
 
     def test_analysis_name_inside_question_is_a_leak(self):
-        # Reverse containment: a terse saved name fully inside the question.
+        # Reverse containment: a terse saved name fully inside the question
+        # (note: substring, not fuzzy — "逾期借据" matches only when literally
+        # contained, e.g. not through "逾期的借据").
         analyses = [{"name": "逾期借据", "description": None}]
-        found = protocol.leak_check(["现在逾期的借据有多少笔？"], analyses)
+        found = protocol.leak_check(["现在逾期借据有多少笔？"], analyses)
         assert len(found) == 1 and found[0]["field"] == "name"
 
     def test_blank_inputs_are_skipped(self):

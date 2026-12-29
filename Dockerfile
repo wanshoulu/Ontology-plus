@@ -128,6 +128,9 @@ WORKDIR /app
 COPY --from=builder /opt/python /opt/python
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=auto_ontology:auto_ontology auto_ontology/ ./auto_ontology/
+# Eval harness (golden sets, capture, A/B runner, leak guard): operational
+# tooling that runs inside this image against the live stack.
+COPY --chown=auto_ontology:auto_ontology evals/ ./evals/
 COPY --chown=auto_ontology:auto_ontology pyproject.toml ./
 # Fail the image build if the generated permission resource is absent or invalid.
 RUN python -c "from auto_ontology.server.users.permissions import permissions_for_role; assert 'group:read' in permissions_for_role('admin')"
