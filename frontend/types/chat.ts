@@ -13,6 +13,10 @@ export type ChatMessage = {
 	/** Catalog database the answer ran against (live turns only; history
 	 * reloads leave it undefined — the persistence layer does not store it). */
 	targetDb?: string | null;
+	/** Set only for system failures such as a model outage: the text is a
+	 * user-visible outage notice, not an answer (live turns only, same caveat
+	 * as targetDb). Gates answer-level UI such as 👍/👎 feedback. */
+	errorKind?: string;
 };
 
 export type ChatRequest = {
@@ -67,6 +71,9 @@ export type ResultEvent = {
 		sql_code?: string;
 		sql_response_from_db?: SqlResult;
 		thoughts?: string;
+		/** Backend marks system failures here ("model_error") so the UI and
+		 * analytics can treat the turn as failed rather than answered. */
+		error_kind?: string;
 	};
 	/** Catalog database the run was scoped to, or null when it had none. */
 	target_db?: string | null;

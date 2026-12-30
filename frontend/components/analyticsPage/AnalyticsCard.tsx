@@ -31,12 +31,12 @@ export const AnalyticsCard = ({ row }: { row: ConversationAnalytics }) => {
 					{row.status != null && (
 						<span
 							className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs ${
-								row.status === 'error'
+								row.status !== 'ok'
 									? 'bg-error-bg text-error-text'
 									: 'bg-success-bg text-success'
 							}`}
 						>
-							{row.status === 'error' ? '失败' : '成功'}
+							{row.status === 'ok' ? '成功' : '失败'}
 						</span>
 					)}
 					{row.duration_ms != null && (

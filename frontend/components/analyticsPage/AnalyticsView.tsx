@@ -30,10 +30,16 @@ import type { ConversationAnalytics } from '@/types/analytics';
 import type { SortDirection, SortMenuOption } from '@/types/sortMenu';
 import type { TableColumn } from '@/types/table';
 
-// Run-outcome labels shared by the table badge and the CSV export; the raw
-// stored values are 'ok'/'error'/null (null = still streaming, or written
-// before auditing existed).
-const STATUS_LABELS: Record<string, string> = { ok: '成功', error: '失败' };
+// Turn status as the router recorded it, shared by the table badge and the
+// CSV export. Anything other than "ok" is a failed turn: "error" (agent/stream
+// failure) or "model_error" (LLM outage that streamed a user-visible notice
+// instead of an answer). null = still streaming, or written before auditing
+// existed.
+const STATUS_LABELS: Record<string, string> = {
+	ok: '成功',
+	error: '失败',
+	model_error: '失败（模型不可用）',
+};
 
 const formatStatus = (status: string | null | undefined): string =>
 	status == null || status === '' ? '—' : (STATUS_LABELS[status] ?? status);
@@ -112,7 +118,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 			) : (
 				<span
 					className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs ${
-						row.status === 'error' ? 'bg-error-bg text-error-text' : 'bg-success-bg text-success'
+						row.status !== 'ok' ? 'bg-error-bg text-error-text' : 'bg-success-bg text-success'
 					}`}
 				>
 					{formatStatus(row.status)}

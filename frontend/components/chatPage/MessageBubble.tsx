@@ -136,8 +136,11 @@ export const MessageBubble = ({
 	// ---- Answer actions (P1-2 M2): 👍/👎 feedback + save as verified query ----
 	// Only on Message 1 — the answer bubble. Message 2 (chart/table) and user
 	// bubbles get no actions; a fallback/error bubble with no SQL still accepts
-	// feedback (that is exactly what 👎 is for) but offers nothing to save.
-	const isAnswerBubble = !isUser && !showCharts;
+	// feedback (that is exactly what 👎 is for) but offers nothing to save. The
+	// one exception: system failures (model outage, `errorKind`) are not
+	// answers to rate — 👍/👎 on an outage notice is noise, not a quality
+	// signal, so those bubbles get no actions either.
+	const isAnswerBubble = !isUser && !showCharts && !message.errorKind;
 	const { data: session } = useSession();
 	const canSave = Boolean(
 		canSaveAnalyses &&

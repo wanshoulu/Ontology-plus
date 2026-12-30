@@ -108,6 +108,7 @@ export const useChat = () => {
 				sqlResponse?: string;
 				thoughts?: string;
 				targetDb?: string | null;
+				errorKind?: string;
 			},
 		) => {
 			const assistantMsg: ChatMessage = {
@@ -118,6 +119,7 @@ export const useChat = () => {
 				sqlResponse: extras?.sqlResponse,
 				thoughts: extras?.thoughts,
 				targetDb: extras?.targetDb,
+				errorKind: extras?.errorKind,
 				timestamp: Date.now(),
 			};
 			setMessages((prev) => [...prev, assistantMsg]);
@@ -136,6 +138,7 @@ export const useChat = () => {
 					sql: msg.sql,
 					thoughts: msg.thoughts,
 					targetDb,
+					errorKind: msg.errorKind,
 				});
 		},
 		[appendAssistantMessage],

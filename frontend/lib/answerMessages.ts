@@ -25,6 +25,8 @@ export type AgentAnswer = {
 	sql_code?: string | null;
 	sql_response_from_db?: unknown;
 	thoughts?: string | null;
+	/** Backend sets this only on system failures ("model_error"). */
+	error_kind?: string | null;
 };
 
 export type AnswerMessage = {
@@ -32,6 +34,9 @@ export type AnswerMessage = {
 	sql?: string;
 	sqlResponse?: string;
 	thoughts?: string;
+	/** Passed through from `error_kind` so answer-level UI (feedback) can be
+	 * suppressed on system failures. */
+	errorKind?: string;
 };
 
 const hasChartFence = (content: string): boolean =>
@@ -62,7 +67,12 @@ export const buildSqlAnswerMessage = (answer: AgentAnswer): AnswerMessage | null
 	const prose = stripChartFences(response ?? '');
 
 	if (prose || sqlCode) {
-		return { content: prose, sql: sqlCode ?? undefined, thoughts: thoughts ?? undefined };
+		return {
+			content: prose,
+			sql: sqlCode ?? undefined,
+			thoughts: thoughts ?? undefined,
+			errorKind: answer.error_kind ?? undefined,
+		};
 	}
 
 	// Nothing to say and no executed result for Message 2 to fall back on —
