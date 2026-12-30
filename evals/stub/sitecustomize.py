@@ -15,8 +15,12 @@ Stub file: ``$CHAT_STUB_TOOL_FILE`` (default ``/tmp/chat_stub_tool.json``)::
 
     {"name": "submit", "args": {"sql": "SELECT ...", "response": "..."}}
 
-Every model call answers with that one tool call. The eval harness writes
-the file per question (the gold SQL), exercises the real chain — HTTP →
+Every model call answers with that one tool call — **but only while the
+backend container also runs with ``CHAT_STUB_ENABLED=1``** (set it in the
+same step that installs this file; see ``evals/README.md``). The env guard
+means a stub file left behind by a crashed eval cannot capture real user
+traffic on a deployment that never opted in. The eval harness writes the
+file per question (the gold SQL), exercises the real chain — HTTP →
 gateway auth → ReAct loop → submit validation → SQL execution → SSE →
 analytics audit → harness scoring — and deletes it afterwards.
 
@@ -179,7 +183,12 @@ def _install() -> None:
             return ChatResult(generations=[ChatGeneration(message=message)])
 
     def _stub_active() -> bool:
-        return _stub_path().exists()
+        # Two independent switches must both be on: the operator set
+        # CHAT_STUB_ENABLED=1 in the backend container (eval runs only — see
+        # evals/README.md) *and* the stub file exists. A file left behind by a
+        # crashed eval on a deployment that never opted in stays inert, so
+        # real user traffic can never be captured by a stale script.
+        return os.environ.get("CHAT_STUB_ENABLED") == "1" and _stub_path().exists()
 
     # Captured before wrapping: the self-healing fallback in _StubToolModel
     # must build a stock client, never the wrapper itself.
@@ -255,7 +264,7 @@ def _install() -> None:
 
     print(
         f"[eval-stub] llm_invoke factories patched; stub file {_stub_path()} "
-        "(inactive until it exists)",
+        f"(active only with CHAT_STUB_ENABLED=1, and while the file exists)",
         file=sys.stderr,
     )
 

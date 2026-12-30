@@ -60,15 +60,17 @@ docker compose $CF exec -T auto-ontology python -m evals.harness --arm B --only 
 ## Stub 模式（无 LLM 配额时的全链路自测）
 
 `evals/stub/sitecustomize.py` 在解释器启动时给 **backend 容器**的
-`llm_invoke` 工厂打补丁：当 `/tmp/chat_stub_tool.json`（或
-`$CHAT_STUB_TOOL_FILE`）存在时，`get_llm_client` / `get_non_reasoning_llm_client` 返回一个脚本化模型，按
+`llm_invoke` 工厂打补丁：仅当容器以 `CHAT_STUB_ENABLED=1` 启动 **且**
+`/tmp/chat_stub_tool.json`（或 `$CHAT_STUB_TOOL_FILE`）存在时，
+`get_llm_client` / `get_non_reasoning_llm_client` 返回一个脚本化模型，按
 轮次重放文件里的 tool call 脚本（格式：`{"calls": [{"name": "retrieve",
 "args": {"query": "sales.customers"}}, {"name": "submit", "args": {"sql":
 ..., "response": ...}}, ...]}`，单 call 的 `{"name", "args"}` 也兼容）；
-文件不存在时与原生行为完全一致。生产代码零改动；只补 backend 容器
-（ingestion 的语义编译不受影响）；删除该文件即还原——stub 模型带**自愈
-回退**：文件消失后，被 worker 缓存的 stub 实例会现场构建真实客户端转发，
-无需重启（重启一次可回到完全原生路径）。
+其余情况与原生行为完全一致。**双开关缺一不可**：没有环境变量的部署上，
+评测中断残留的 stub 文件完全惰性，绝无可能劫持真实用户流量。生产代码
+零改动；只补 backend 容器（ingestion 的语义编译不受影响）；删除该文件
+即还原——stub 模型带**自愈回退**：文件消失后，被 worker 缓存的 stub
+实例会现场构建真实客户端转发，无需重启（重启一次可回到完全原生路径）。
 注意 ReAct loop 的反幻觉门：**submit 引用的表必须先 retrieve 过**
 （"Not in view" 拒绝），所以 harness 自动为 gold SQL 的每张表生成一次
 精确名 retrieve，再跟两次相同 submit（fanout/空结果拒绝对同一 SQL 只触发
@@ -77,6 +79,10 @@ docker compose $CF exec -T auto-ontology python -m evals.harness --arm B --only 
 安装（幂等；**容器 recreate 后需重跑**，restart 不用）：
 
 ```bash
+# 第 0 步：让 backend 以 stub 模式 recreate（docker-compose.yml 已内置
+# CHAT_STUB_ENABLED 透传；.env 或 shell 二选一）。跑完全套后 `up -d`
+# 一次（不带变量）recreate 回惰性，残留文件从此无害。
+CHAT_STUB_ENABLED=1 docker compose $CF up -d auto-ontology
 # 先确认没有已存在的 sitecustomize
 docker compose $CF exec -T auto-ontology python -c "import sitecustomize" < /dev/null
 docker compose $CF cp evals/stub/sitecustomize.py \
@@ -98,6 +104,8 @@ import json; open('/tmp/chat_stub_tool.json', 'w').write(json.dumps(
 docker compose $CF restart auto-ontology   # 等 healthy
 docker compose $CF exec -T auto-ontology python -m evals.harness --stub-chain < /dev/null
 docker compose $CF exec -T auto-ontology rm -f /tmp/chat_stub_tool.json < /dev/null
+# 收尾：撤掉 stub 模式（不带变量 recreate；此后即使文件意外残留也完全惰性）
+docker compose $CF up -d auto-ontology
 ```
 
 覆盖：HTTP → 网关签名身份 → ReAct loop → submit 校验 → 真实 SQL 执行 →

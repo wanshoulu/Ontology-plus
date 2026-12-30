@@ -60,6 +60,11 @@ services:
       # In-network port; POSTGRES_PORT in .env is the host-side mapping.
       POSTGRES_PORT: "5432"
       INGESTION_SERVICE_URL: http://ingestion-service:3002
+      # Eval-stub opt-in (see evals/README.md): blank in production, so a
+      # leftover /tmp/chat_stub_tool.json can never capture real user traffic.
+      # Set CHAT_STUB_ENABLED=1 (shell or .env) and `up -d` to recreate the
+      # backend into stub mode for a stub-chain eval run.
+      CHAT_STUB_ENABLED: ${CHAT_STUB_ENABLED:-}
     depends_on:
       postgres:
         condition: service_started
