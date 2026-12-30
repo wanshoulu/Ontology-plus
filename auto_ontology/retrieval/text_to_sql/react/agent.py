@@ -194,6 +194,11 @@ class ReactSQLAgent(BaseAgent):
             path_state["unconstructable_explanation"] = (
                 ctx.prediction_refusal or fallback
             )
+            # Machine-readable marker so analytics can tell an outage from an
+            # unanswerable question: only when the fallback text (not a
+            # prediction refusal) is what the user will see.
+            if result.reason == "model_error" and not ctx.prediction_refusal:
+                path_state["error_kind"] = "model_error"
             path_state["custom_analyses_used"] = custom_analyses_used(
                 ctx, None, dialect
             )

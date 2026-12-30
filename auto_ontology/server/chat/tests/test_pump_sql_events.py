@@ -259,3 +259,27 @@ def test_error_persists_error_status(
     assert persisted[0]["status"] == "error"
     assert isinstance(persisted[0]["duration_ms"], int)
     assert persisted[0]["duration_ms"] >= 0
+
+
+def test_model_error_result_persists_model_error_status(
+    persisted: list[dict[str, Any]],
+) -> None:
+    """A model outage streams as a user-visible ``result`` carrying
+    ``error_kind``; the audit row must record a failed turn, not an answered
+    one (the analytics page renders any non-``ok`` status as a failure)."""
+
+    _run_pump(
+        [
+            {
+                "type": "result",
+                "answer": {
+                    "response": "模型服务暂时不可用……",
+                    "sql_code": "",
+                    "error_kind": "model_error",
+                },
+            },
+        ]
+    )
+
+    assert persisted[0]["status"] == "model_error"
+    assert persisted[0]["duration_ms"] >= 0

@@ -297,6 +297,12 @@ def stream_agent_response(
         # database marks an answered turn. The agent reaches that step both
         # when it gives up and when it raises.
         answered = last_step != UNCONSTRUCTABLE_STEP
+        # A model outage reaches the user as a normal-looking result; the
+        # marker keeps downstream consumers (analytics status, UI) able to
+        # record and treat it as a failed turn rather than an answered one.
+        error_kind = final_path_state.get("error_kind") or None
+        if error_kind and isinstance(answer, dict):
+            answer["error_kind"] = error_kind
         yield {
             "type": "result",
             "answer": answer,

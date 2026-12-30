@@ -426,7 +426,9 @@ def _pump(slot: _Slot) -> None:
             # in history, matching what the user watched live.
             sql_code = answer.get("sql_code") or slot.last_sql
             target_db = event.get("target_db") or None
-            status = "ok"
+            # A model outage streams as a user-visible result, but it is a
+            # failed turn: record it as one instead of counting it answered.
+            status = "model_error" if answer.get("error_kind") == "model_error" else "ok"
         elif event_type == "error":
             response = str(event.get("message") or "")
             sql_code = slot.last_sql

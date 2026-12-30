@@ -472,6 +472,28 @@ def test_a_model_outage_says_the_service_is_unavailable(
     assert "换一种说法" not in explanation
 
 
+def test_a_model_outage_marks_the_turn_with_error_kind(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The outage also carries a machine-readable marker so analytics can
+    record the turn as failed; an unanswerable question must not carry it."""
+
+    monkeypatch.setattr(
+        agent_module, "run_episode", lambda *a, **k: _episode(None, "model_error")
+    )
+
+    result = agent_module.ReactSQLAgent().execute(_state())
+
+    assert result["path_state"]["error_kind"] == "model_error"
+
+    monkeypatch.setattr(
+        agent_module, "run_episode", lambda *a, **k: _episode(None, "no_submission")
+    )
+    result = agent_module.ReactSQLAgent().execute(_state())
+
+    assert "error_kind" not in result["path_state"]
+
+
 def test_a_question_the_data_cannot_answer_keeps_the_rephrase_hint(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
