@@ -148,7 +148,7 @@ const GlobalSearchBody = ({
 			// Nothing typed yet: the AO "Global Search" empty state, vertically centred.
 			<div className="flex h-full items-center justify-center py-[100px]">
 				<NoResults
-					message="搜索数据对象、语义对象、标签、你的项目、# 及更多..."
+					message="搜索数据对象、语义对象、术语、表、标签等更多..."
 					className="!gap-5 !pb-0"
 				/>
 			</div>
