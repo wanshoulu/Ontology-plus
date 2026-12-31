@@ -31,7 +31,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from sqlalchemy import distinct, func, or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from auto_ontology.dal import schema as s
@@ -125,13 +125,11 @@ def row_filters_for(user_id: str) -> list[dict[str, Any]]:
     """
     statement = (
         select(
-            distinct(
-                s.row_filter.c.database,
-                s.row_filter.c.schema_name,
-                s.row_filter.c.table_name,
-                s.row_filter.c.column_name,
-                s.row_filter.c.allowed_values,
-            )
+            s.row_filter.c.database,
+            s.row_filter.c.schema_name,
+            s.row_filter.c.table_name,
+            s.row_filter.c.column_name,
+            s.row_filter.c.allowed_values,
         )
         .select_from(
             s.row_filter__member.join(
@@ -149,6 +147,11 @@ def row_filters_for(user_id: str) -> list[dict[str, Any]]:
                 ),
             )
         )
+        # A distinct *method*, not the distinct() function: the function form
+        # takes exactly one expression, and five columns crashed the first
+        # real query (an account in one filter via both itself and a group
+        # matched twice without it).
+        .distinct()
     )
     return [
         {
