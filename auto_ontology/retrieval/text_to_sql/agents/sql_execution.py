@@ -171,12 +171,14 @@ def _deduplicate_result_columns(df: Any) -> Any:
 def _run_sql(
     sql: str,
     connector: SQLDatabase | None,
+    row_filters: list[dict[str, Any]] | None = None,
 ) -> QueryResponse:
     """Execute SQL against the supplied ``connector``.
 
     Caller is responsible for picking the right connector for ``sql``
     (e.g. by matching ``relevant_tables[*].database_name`` against
-    ``connector.database_name``).
+    ``connector.database_name``). *row_filters* is the asking account's
+    row-scope rules; ``execute_chat_sql`` applies them to the statement.
     """
     if connector is None:
         return QueryResponse(
@@ -185,7 +187,7 @@ def _run_sql(
     dialect = getattr(connector, "dialect", "")
     executed_sql = _sanitize_sql_for_dialect(sql, dialect)
     try:
-        df = execute_chat_sql(connector, executed_sql)
+        df = execute_chat_sql(connector, executed_sql, row_filters=row_filters)
         return response_for_frame(sql, connector, df)
     except Exception as e:
         logger.exception("SQL execution failed (injected connector)")

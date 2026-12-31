@@ -236,6 +236,30 @@ class Zone(ApiModel):
     items: list[ZoneItem | str] | None = None
 
 
+class RowFilter(ApiModel):
+    """One row-scope rule: which values of one column stay visible.
+
+    ``schema_name`` is null when the rule matches the table however the query
+    qualifies it; ``values`` is the fixed list the column's value must be in,
+    the same list the SQL filter pass rewrites queries with. Named
+    ``schema_name``, not ``schema``, for the reason ``HealthResponse``
+    documents: the plain name shadows a ``BaseModel`` attribute and would
+    warn on every import.
+    """
+
+    id: str
+    name: str | None = None
+    description: str | None = None
+    enabled: bool | None = None
+    owner_id: str | None = None
+    database: str | None = None
+    schema_name: str | None = None
+    table: str | None = None
+    column: str | None = None
+    values: list[Any] = []
+    members: list[str] = []
+
+
 # ---------------------------------------------------------------------------
 # Users and groups
 # ---------------------------------------------------------------------------

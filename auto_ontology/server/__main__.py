@@ -44,6 +44,7 @@ from auto_ontology.server.datasources.router import router as datasources_router
 from auto_ontology.server.exploration.router import router as exploration_router  # noqa: E402
 from auto_ontology.server.health.router import router as health_router  # noqa: E402
 from auto_ontology.server.rules.router import router as rules_router  # noqa: E402
+from auto_ontology.server.row_filters.router import router as row_filters_router  # noqa: E402
 from auto_ontology.server.semantic_compilation.router import (  # noqa: E402
     router as semantic_compilation_router,
 )
@@ -126,6 +127,7 @@ def create_app() -> FastAPI:
         semantic_compilation_router, prefix="/api", tags=["semantic-compilation"]
     )
     app.include_router(zones_router, prefix="/api", tags=["zones"])
+    app.include_router(row_filters_router, prefix="/api", tags=["row-filters"])
     app.include_router(users_router, prefix="/api", tags=["users"])
     app.include_router(tags_router, prefix="/api", tags=["tags"])
     app.include_router(rules_router, prefix="/api", tags=["rules"])

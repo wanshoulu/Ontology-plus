@@ -240,12 +240,20 @@ class ToolContext:
     ``memory_owner`` is the user the episode answers for. Conversation memory
     is read from their transcripts alone, and an episode answering for no one
     reads none.
+
+    ``row_filters`` is the asking account's row-scope rules, as
+    ``dal.row_filters.row_filters_for`` returns them, or ``None`` when nobody
+    is scoped (anonymous ask, admin, or no rules assigned). They ride the
+    context so every tool that runs SQL — exploration, submit, siblings,
+    probes — hands them to ``execute_chat_sql``, the one place they are
+    enforced.
     """
 
     connectors: list[SQLDatabase]
     database_name: str | None = None
     database_chosen: bool = True
     memory_owner: str | None = None
+    row_filters: list[dict[str, Any]] | None = None
     calculation_answers: bool = True
     information_answers: bool = False
     information_retrieved: bool = False

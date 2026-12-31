@@ -82,7 +82,7 @@ def _run_loop(
     )
 
     in_q = _FakeQueue(
-        [(worker_module._MSG_ASK, ("q", None, None, None, [], evidence, user_id))]
+        [(worker_module._MSG_ASK, ("q", None, None, None, None, [], evidence, user_id))]
     )
     worker_module._worker_loop(in_q, _FakeQueue())
     return captured

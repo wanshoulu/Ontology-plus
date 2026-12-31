@@ -103,7 +103,7 @@ from auto_ontology.server.chat.conversation_dal import (
 )
 from auto_ontology.server.chat.worker import PrewarmedWorker, get_pool
 from auto_ontology.server.identity import resolve_internal_user
-from auto_ontology.server.owners import zone_scope_for
+from auto_ontology.server.owners import row_scope_for, zone_scope_for
 from auto_ontology.utils.llm_invoke import get_llm_client, get_non_reasoning_llm_client
 from auto_ontology.server.responses import ChatCancelResponse
 
@@ -616,6 +616,10 @@ async def chat_completions(
     target_db = await asyncio.to_thread(
         _resolve_chat_target_db, request.target_db, zone_ids=zone_ids
     )
+    # Row filters ride the same path as zones: resolved here from the
+    # forwarded identity, never from the request body, and handed to the
+    # worker so every SQL the agent runs is scoped to the caller's rows.
+    row_filters = await asyncio.to_thread(row_scope_for, user_id)
     key = (
         f"{user_id}:{request.conversation_id}"
         if request.conversation_id is not None
@@ -700,6 +704,7 @@ async def chat_completions(
         prediction=request.prediction,
         target_db=target_db,
         subject_token=subject_token,
+        row_filters=row_filters,
         conversation_history=conversation_history,
         evidence=request.evidence,
         user_id=user_id,

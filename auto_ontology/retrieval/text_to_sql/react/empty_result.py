@@ -242,6 +242,7 @@ def _rejection(
         max_calls=_MAX_PROBES,
         max_rows=_SAMPLE_VALUES + 1,
         total_timeout_s=get_sql_query_timeout_seconds(),
+        row_filters=ctx.row_filters,
     )
     lines = [_probe(executor, f, f.table, dialect) for f in probed if f.table]
     if not any(entry["ok"] for entry in executor.log):

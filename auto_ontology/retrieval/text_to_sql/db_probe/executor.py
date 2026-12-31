@@ -127,6 +127,9 @@ class ProbeExecutor:
     max_calls: int = DB_PROBE_MAX_CALLS
     max_rows: int = DB_PROBE_MAX_ROWS
     total_timeout_s: float | None = None
+    # The asking account's row-scope rules, handed to every probe so samples
+    # come from rows the account may see (``execute_chat_sql`` applies them).
+    row_filters: list[dict[str, Any]] | None = None
     calls: int = field(default=0, init=False)
     log: list[dict[str, Any]] = field(default_factory=list, init=False)
     _deadline: float | None = field(default=None, init=False)
@@ -204,6 +207,7 @@ class ProbeExecutor:
                 bounded_sql,
                 kind="probe SQL",
                 timeout_s=remaining_s,
+                row_filters=self.row_filters,
             )
         except Exception as exc:  # noqa: BLE001 — probes must never break the pipeline
             entry["error"] = str(exc)

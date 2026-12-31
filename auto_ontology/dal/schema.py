@@ -1536,6 +1536,68 @@ zone_target = Table(
     ),
 )
 
+# ROW_FILTER: one rule scoping which *rows* of one table the assigned accounts
+# may read — rows where ``column_name`` takes a value from ``allowed_values``.
+# Zones already scope *which objects* are visible; a row filter scopes what is
+# inside them, and like a zone it grants nothing until a member is attached.
+#
+# The target is written as names, not catalog ids, on purpose: the rule matches
+# what SQL *says* (``retrieval.text_to_sql.row_filtering`` compares it against
+# the parsed statement and the connector's ``database_name``), and it must
+# survive a catalog entry being dropped and re-added with a new id. A rule for
+# a database that no longer exists simply matches no connector and grants
+# nothing — an orphan, not a leak.
+#
+# ``allowed_values`` rather than ``values`` — the SQL keyword reads badly as a
+# column name everywhere it is hand-written. The API still calls it ``values``;
+# ``dal.row_filters`` translates.
+row_filter = Table(
+    "row_filter",
+    METADATA,
+    _id(),
+    # Uniqueness is case-insensitive on the trimmed name, expressed as a
+    # unique index below rather than a UNIQUE column, exactly as user_group
+    # does it; zones cannot do even this much because their names are only
+    # unique per database.
+    Column("name", Text, nullable=False),
+    Column("description", Text, nullable=True),
+    # A disabled row filter still exists and is still administrable; it just
+    # scopes nothing, the same deal a disabled zone gets.
+    Column("enabled", Boolean, nullable=False, server_default=text("true")),
+    # The connector's database name (``catalog_database.name``).
+    Column("database", Text, nullable=False),
+    # Null means "any schema": match the table however the query qualifies it.
+    Column("schema_name", Text, nullable=True),
+    Column("table_name", Text, nullable=False),
+    Column("column_name", Text, nullable=False),
+    Column("allowed_values", JSONB, nullable=False),
+    # The admin who created the rule, written once on create, as zones do.
+    _owner_id(),
+    Index(
+        "uq_row_filter_name_lower",
+        text("lower(TRIM(BOTH FROM name))"),
+        unique=True,
+    ),
+)
+
+# Who a row filter scopes: the accounts and groups assigned to it. Same shape
+# as ``zone__member`` — one column holds either id, so no foreign key on
+# ``member_id``; a deleted account or group leaves its id behind, which reads
+# as an assignment the client can no longer resolve and an admin can clear.
+# ``member_id`` is indexed (unlike ``zone__member``) because the resolution
+# query runs on every chat ask, not only on a management page.
+row_filter__member = Table(
+    "row_filter__member",
+    METADATA,
+    Column(
+        "filter_id",
+        Text,
+        ForeignKey(row_filter.c.id, ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("member_id", Text, primary_key=True),
+)
+
 # ---------------------------------------------------------------------------
 # Tags
 # ---------------------------------------------------------------------------
@@ -1993,6 +2055,10 @@ Index("ix_zone_target_table_id", zone_target.c.table_id)
 # "The groups of this account". The primary key of ``user_group__member`` leads
 # with ``group_id`` and so cannot serve it.
 Index("ix_user_group__member_user_id", user_group__member.c.user_id)
+
+# "The row filters of this account", the same read for the same reason: the
+# primary key of ``row_filter__member`` leads with ``filter_id``.
+Index("ix_row_filter__member_member_id", row_filter__member.c.member_id)
 
 # "The tags on this object", which every detail page asks for its own kind. The
 # unique constraints on tag_target lead with `tag_id` and so cannot serve it.

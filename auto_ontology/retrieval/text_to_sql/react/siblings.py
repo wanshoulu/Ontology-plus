@@ -132,6 +132,7 @@ def _row_count(ctx: ToolContext, table: dict) -> int | None:
             f"SELECT COUNT(*) FROM {name}",
             kind="ReAct sibling row count",
             timeout_s=config.sibling_count_timeout_s(),
+            row_filters=ctx.row_filters,
         )
         ctx.row_counts[key] = int(frame.iat[0, 0])
     except Exception:  # noqa: BLE001 — a missing count only drops a detail

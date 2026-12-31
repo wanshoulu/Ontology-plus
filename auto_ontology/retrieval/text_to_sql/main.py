@@ -139,6 +139,7 @@ def _build_state(payload: AgentRequest) -> AgentState:
         "information": sources["information"],
         "conversation": sources["conversation"],
         "memory_owner": payload.get("user_id"),
+        "row_filters": payload.get("row_filters"),
         "calculation_only": bool(payload.get("calculation_only")),
         "connectors": connectors,
         "messages": [HumanMessage(content=processing_question)],

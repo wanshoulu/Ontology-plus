@@ -526,6 +526,7 @@ def run_sql(ctx: ToolContext, sql: str) -> str:
             connector,
             _sanitize_sql_for_dialect(sql, dialect or ""),
             kind="ReAct agent SQL",
+            row_filters=ctx.row_filters,
         )
     except Exception as error:  # noqa: BLE001 — the model must see the failure
         logger.info("ReAct run_sql failed: %s", error)

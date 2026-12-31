@@ -254,7 +254,7 @@ def submit(
                     "Accepted without running it: no budget left for a query.",
                     submission,
                 )
-            db_response = _run_sql(sql, connector)
+            db_response = _run_sql(sql, connector, ctx.row_filters)
         if db_response.error:
             return (
                 f"Not accepted. The database returned an error: {db_response.error}",

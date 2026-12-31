@@ -17,9 +17,12 @@ is refused: there is no one to authorize.
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import HTTPException, Request
 
 from auto_ontology.dal import groups as groups_dal
+from auto_ontology.dal import row_filters as row_filters_dal
 from auto_ontology.dal import zones as zones_dal
 from auto_ontology.dal.owners import EditSubject
 from auto_ontology.dal.schema import GroupRole
@@ -133,6 +136,21 @@ def resolve_zone_scope(request: Request) -> list[str] | None:
     scope, exactly as ``require_admin`` does not trust a client-named role.
     """
     return zone_scope_for(resolve_internal_user(request, required=False))
+
+
+def row_scope_for(user_id: str | None) -> list[dict[str, Any]] | None:
+    """The row filters that scope this account's SQL reads, or ``None``.
+
+    ``None`` means unscoped, and the same two callers get it as in
+    :func:`zone_scope_for`: an admin, and traffic the gateway named no user
+    for. An account in no filter gets ``[]``, which the filter pass reads as
+    "no rules apply", not deny-all: a rule is a grant of specific values, so
+    no rule means nothing to restrict — unlike zones, whose membership is
+    the whole grant.
+    """
+    if not user_id or postgres_dal.is_admin(user_id):
+        return None
+    return row_filters_dal.row_filters_for(user_id)
 
 
 def enforce_edit(request: Request, subject: EditSubject) -> None:

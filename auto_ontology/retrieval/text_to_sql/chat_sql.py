@@ -2,14 +2,15 @@
 # All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Run the SQL a chat turn issues: logged, and capped in time.
+"""Run the SQL a chat turn issues: logged, capped in time, row-scoped.
 
-Both behaviours deliberately live here rather than in the connectors. A
-connector's ``execute`` is the chokepoint for *all* SQL — ingestion
-introspection and column profiling included — where neither behaviour is
-wanted: logging there buries a question's few statements under hundreds of
-housekeeping queries, and a short timeout would break metadata scans over a
-large ``information_schema``, which legitimately take minutes.
+All three behaviours deliberately live here rather than in the connectors.
+A connector's ``execute`` is the chokepoint for *all* SQL — ingestion
+introspection and column profiling included — where none of them is wanted:
+logging there buries a question's few statements under hundreds of
+housekeeping queries, a short timeout would break metadata scans over a
+large ``information_schema`` (which legitimately take minutes), and row
+filters must not touch SQL the pipeline runs for itself.
 
 Only agent-issued SQL reaches the calls here.
 """
@@ -27,6 +28,10 @@ from sqlglot.errors import SqlglotError
 from sqlglot.tokens import TokenType
 
 from auto_ontology.infra.feature_flags import get_sql_query_timeout_seconds
+from auto_ontology.retrieval.text_to_sql.row_filtering import (
+    RowFilterError,
+    apply_row_filters,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -232,6 +237,7 @@ def execute_chat_sql(
     *,
     kind: str = "chat SQL",
     timeout_s: float | None = None,
+    row_filters: list[dict[str, Any]] | None = None,
 ) -> pd.DataFrame:
     """Log and run one agent-issued statement, capped in time.
 
@@ -251,6 +257,12 @@ def execute_chat_sql(
     connector, and also runs read-only on connectors advertising
     ``supports_read_only``: the SQL is model-written, and no parse-level check
     can see what a function it calls does.
+
+    *row_filters* are the asking account's row-scope rules (``None`` or empty
+    scopes nothing). They are applied here, the one chokepoint, so every
+    caller — exploration, the submitted answer, sibling counts, db probes —
+    gets them; the rewritten statement is what gets logged, because it is
+    what gets run.
     """
     dialect = getattr(connector, "dialect", None)
     try:
@@ -264,6 +276,26 @@ def execute_chat_sql(
             truncate_sql(sql),
         )
         raise
+    if row_filters:
+        database = getattr(connector, "database_name", None)
+        applicable = [
+            rule
+            for rule in row_filters
+            if str(rule.get("database", "")).lower() == (database or "").lower()
+        ]
+        try:
+            sql = apply_row_filters(
+                sql, dialect if isinstance(dialect, str) else None, applicable
+            )
+        except RowFilterError as exc:
+            logger.warning(
+                "[%s] Refused %s (row filter could not be applied: %s):\n%s",
+                database or "unknown",
+                kind,
+                exc,
+                truncate_sql(sql),
+            )
+            raise
     log_chat_sql(connector, sql, kind=kind)
 
     kwargs: dict[str, Any] = {}

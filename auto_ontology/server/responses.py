@@ -39,6 +39,7 @@ from auto_ontology.server.models import (
     IdRef,
     PqlAnalysis,
     PublicConnection,
+    RowFilter,
     Rule,
     SchemaSummary,
     SemanticExplorationGraph,
@@ -105,6 +106,8 @@ __all__ = [
     "PagedListResponse",
     "PqlAnalysisPageResponse",
     "PqlAnalysisResponse",
+    "RowFilterListResponse",
+    "RowFilterResponse",
     "RulePageResponse",
     "RuleResponse",
     "SchemasPayload",
@@ -297,6 +300,10 @@ IdResponse = DataResponse[IdRef]
 # Zones
 ZoneResponse = DataResponse[Zone]
 ZoneListResponse = ListResponse[Zone]
+
+# Row filters
+RowFilterResponse = DataResponse[RowFilter]
+RowFilterListResponse = ListResponse[RowFilter]
 
 # Groups. Accounts are read from Better Auth; groups are stored here.
 GroupResponse = DataResponse[Group]

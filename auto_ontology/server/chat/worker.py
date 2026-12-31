@@ -141,6 +141,7 @@ def _worker_loop(
             prediction,
             target_db,
             subject_token,
+            row_filters,
             conversation_history,
             evidence,
             user_id,
@@ -196,6 +197,7 @@ def _worker_loop(
                 "connectors": ask_connectors,
                 "acronyms": fetch_acronyms(),
                 "custom_prompts": custom_prompts,
+                "row_filters": row_filters,
             }
             if target_db:
                 agent_payload["target_db"] = target_db
@@ -272,6 +274,7 @@ class PrewarmedWorker:
         prediction: bool | None = None,
         target_db: str | None = None,
         subject_token: str | None = None,
+        row_filters: list[dict[str, Any]] | None = None,
         conversation_history: list[dict[str, str | None]] | None = None,
         evidence: str | None = None,
         user_id: str | None = None,
@@ -284,6 +287,9 @@ class PrewarmedWorker:
         *subject_token* is the caller's SSO JWT. When present the worker builds
         per-user connectors for this question instead of using the prewarmed
         ones, so SQL executes under that user's own Databricks grants.
+        *row_filters* is the asking account's row-scope rules, resolved by the
+        router (``server.owners.row_scope_for``) so an admin or anonymous ask
+        arrives unscoped; applied to every statement the episode runs.
         *evidence* is optional authoritative evidence kept separate from
         the question.
         *user_id* is who is asking: conversation memory is read from their
@@ -302,6 +308,7 @@ class PrewarmedWorker:
                     prediction,
                     target_db,
                     subject_token,
+                    row_filters,
                     conversation_history or [],
                     evidence,
                     user_id,
