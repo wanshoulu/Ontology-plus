@@ -308,7 +308,9 @@ def delete_row_filter(filter_id: str) -> bool:
     """Delete a filter. Its members go with it (cascade). Returns whether it existed."""
     with write_transaction():
         rows = store().query_write(
-            s.row_filter.delete().where(s.row_filter.c.id == filter_id)
+            s.row_filter.delete()
+            .where(s.row_filter.c.id == filter_id)
+            .returning(s.row_filter.c.id)
         )
     return bool(rows)
 
