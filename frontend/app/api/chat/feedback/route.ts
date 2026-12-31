@@ -64,7 +64,10 @@ export const GET = withPermission({ analytics: ['read'] })(async (request) => {
  * Conversation-read permission is enough: rating your own answer is part of
  * using chat, not a curation act (saving it as a verified query is — that
  * stays behind analysis:manage on POST /api/custom-analyses). One row per
- * submission; the UI keeps only the latest vote per message client-side.
+ * (user, message): the 👎-then-comment flow posts twice within a page
+ * session, and a changed vote replaces the old rating — both update the
+ * existing row instead of inserting a second one. An upvote supersedes a
+ * stale 👎 comment; a bare 👎 keeps whatever detail was already given.
  */
 export const POST = withPermission({ conversation: ['read'] })(async (req, { user }) => {
 	let body: Record<string, unknown>;
@@ -81,19 +84,48 @@ export const POST = withPermission({ conversation: ['read'] })(async (req, { use
 		);
 	}
 
+	const values = {
+		rating: body.rating,
+		comment: clamp(body.comment, FEEDBACK_LIMITS.comment),
+		conversation_id: clamp(body.conversationId, 64),
+		message_id: clamp(body.messageId, 128),
+		question: clamp(body.question, FEEDBACK_LIMITS.question),
+		answer: clamp(body.answer, FEEDBACK_LIMITS.answer),
+		sql: clamp(body.sql, FEEDBACK_LIMITS.sql),
+		target_db: clamp(body.targetDb, FEEDBACK_LIMITS.targetDb),
+	};
+
+	// Without a message_id (none in practice — the client always sends uid())
+	// there is no key to dedupe on, so those submissions still insert.
 	const prisma = getPrisma();
+	const existing = values.message_id
+		? await prisma.chatFeedback.findFirst({
+				where: { user_id: user.id, message_id: values.message_id },
+				select: { id: true },
+			})
+		: null;
+
+	if (existing != null) {
+		const row = await prisma.chatFeedback.update({
+			where: { id: existing.id },
+			data: {
+				rating: values.rating,
+				...(values.rating === 'up' || values.comment !== null
+					? { comment: values.comment }
+					: {}),
+				conversation_id: values.conversation_id,
+				question: values.question,
+				answer: values.answer,
+				sql: values.sql,
+				target_db: values.target_db,
+			},
+			select: { id: true },
+		});
+		return NextResponse.json({ data: { id: row.id } }, { status: 200 });
+	}
+
 	const row = await prisma.chatFeedback.create({
-		data: {
-			user_id: user.id,
-			rating: body.rating,
-			comment: clamp(body.comment, FEEDBACK_LIMITS.comment),
-			conversation_id: clamp(body.conversationId, 64),
-			message_id: clamp(body.messageId, 128),
-			question: clamp(body.question, FEEDBACK_LIMITS.question),
-			answer: clamp(body.answer, FEEDBACK_LIMITS.answer),
-			sql: clamp(body.sql, FEEDBACK_LIMITS.sql),
-			target_db: clamp(body.targetDb, FEEDBACK_LIMITS.targetDb),
-		},
+		data: { user_id: user.id, ...values },
 		select: { id: true },
 	});
 	return NextResponse.json({ data: { id: row.id } }, { status: 201 });
