@@ -77,17 +77,12 @@ export const auth = betterAuth({
 		'https://www.cursor.com',
 	].filter((origin): origin is string => Boolean(origin)),
 	database: prismaAdapter(prisma, { provider: 'postgresql' }),
-	// Better Auth caps any /sign-in* path at 3 requests per 10s by default. That
-	// default is actually right for this deployment profile (public IP, often no
-	// TLS): keep brute-force impractical while leaving room for a human to retry
-	// a typo'd password or two; a shared-NAT burst gets a 429 with a retry-after.
-	// The bucket is keyed by IP + path; the global default (100/10s) still
-	// applies everywhere else.
-	rateLimit: {
-		customRules: {
-			'/sign-in/*': { window: 60, max: 5 },
-		},
-	},
+	// Brute-force protection for email/password sign-in — this deployment is
+	// a public IP, often without TLS, so password guessing must be impractical.
+	// Better Auth caps /sign-in* at 3 per 10s by default; widen that a little
+	// for human retries. Storage stays "memory" (the default), which fits the
+	// single Next.js standalone process this app runs as.
+	rateLimit: { customRules: { '/sign-in/*': { window: 60, max: 5 } } },
 	// Email/password sign-IN is enabled, but self-service sign-UP is disabled.
 	// Credential accounts come from the bootstrap admin (see seed-admin.ts) or
 	// from an admin invite link. Further users can also be provisioned via SSO.
