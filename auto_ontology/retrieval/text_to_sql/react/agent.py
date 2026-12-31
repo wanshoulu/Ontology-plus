@@ -55,6 +55,10 @@ _SNAPSHOT = (
     "该 SQL 不读取任何表：它陈述的是早前查询在当前数据中得到的结果，"
     "数据变化时不会重新计算答案。"
 )
+_SLICED_ROWS = (
+    "查询返回的行数超过系统上限，结果已截断；如需完整数据，"
+    "请在问题中限定范围或排序后分批查询。"
+)
 
 
 def _tool_thought(call: dict[str, Any]) -> str:
@@ -275,6 +279,10 @@ class ReactSQLAgent(BaseAgent):
                 and not is_placeholder_string(submission.response)
                 else "以下是查询结果。"
             )
+            # Synthesis discloses its own truncation; this branch must
+            # disclose it itself, or a capped payload reads as complete.
+            if getattr(submission.db_response, "sliced", False):
+                answer = f"{answer}\n\n{_SLICED_ROWS}"
         assumptions = submission.assumptions
         if submission.snapshot:
             # Added here rather than asked of synthesis, which can drop it.

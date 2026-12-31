@@ -207,3 +207,44 @@ def test_sqlite_sql_that_does_not_parse_is_not_rewritten(tmp_path: Path) -> None
 def test_other_dialects_keep_the_public_schema() -> None:
     sql = "SELECT a FROM public.t"
     assert sql_execution._sanitize_sql_for_dialect(sql, "postgres") == sql
+
+
+def test_payload_rows_are_capped_and_marked_sliced(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    frame = pd.DataFrame({"v": range(2500)})
+    monkeypatch.setattr(
+        sql_execution, "execute_chat_sql", lambda _connector, _sql: frame
+    )
+    monkeypatch.setattr(sql_execution, "_MAX_PAYLOAD_ROWS", 1000)
+
+    response = sql_execution._run_sql(
+        "SELECT v FROM big",
+        SimpleNamespace(dialect="postgres"),
+    )
+
+    assert response.error is None
+    assert response.sliced is True
+    rows = json.loads(response.result[0])
+    assert len(rows) == 1000
+    assert rows[0] == {"v": 0}
+    assert rows[-1] == {"v": 999}
+
+
+def test_payload_rows_under_the_cap_are_not_marked_sliced(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    frame = pd.DataFrame([[1, 2]], columns=["a", "b"])
+    monkeypatch.setattr(
+        sql_execution, "execute_chat_sql", lambda _connector, _sql: frame
+    )
+    monkeypatch.setattr(sql_execution, "_MAX_PAYLOAD_ROWS", 1000)
+
+    response = sql_execution._run_sql(
+        "SELECT a, b",
+        SimpleNamespace(dialect="postgres"),
+    )
+
+    assert response.error is None
+    assert response.sliced is False
+    assert json.loads(response.result[0]) == [{"a": 1, "b": 2}]

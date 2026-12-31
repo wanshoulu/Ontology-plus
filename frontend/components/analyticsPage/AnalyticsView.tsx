@@ -14,6 +14,7 @@ import { InputsSearch } from '@/common/InputsSearch';
 import { PageTitle } from '@/common/PageTitle';
 import { SortMenu, TOOLBAR_BUTTON } from '@/common/SortMenu';
 import { AnalyticsCard } from './AnalyticsCard';
+import { FeedbackSection } from './FeedbackSection';
 import { ToastVariant } from '@/enums/toast';
 import { Icon, IconName } from '@/common/icons';
 import { SkeletonBlock, SkeletonTable } from '@/common/Skeleton';
@@ -418,6 +419,10 @@ export const AnalyticsView = () => {
 				{!loading && error == null && pageRows.length > 0 && (
 					<TablePager pagination={pagination} className="mt-auto pt-4" />
 				)}
+
+				{/* The collected 👍/👎, at the foot of the report — see FeedbackSection
+				for the corrected-SQL→verified-query loop it closes. */}
+				<FeedbackSection />
 			</div>
 
 			<Toast

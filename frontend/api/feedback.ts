@@ -6,6 +6,7 @@ import { requests } from './requests';
 import type { ResponseWithError } from './types';
 
 import type { ChatFeedbackPayload } from '@/lib/verifiedQuery';
+import type { FeedbackEntry } from '@/types/analytics';
 
 /**
  * 👍/👎 on an assistant answer. Backed by the Next-owned
@@ -17,4 +18,10 @@ export const feedbackApi = {
 		payload: ChatFeedbackPayload,
 	): Promise<ResponseWithError<{ data: { id: string } }>> =>
 		requests.post<{ data: { id: string } }>('chat/feedback', payload),
+	// The collected rows, for curation review on the analytics page.
+	list: (params: { rating?: 'up' | 'down'; limit?: number } = {}) =>
+		requests.get<{ data: FeedbackEntry[]; total: number }>(
+			'chat/feedback',
+			params,
+		),
 };

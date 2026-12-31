@@ -17,6 +17,48 @@ const clamp = (value: unknown, max: number): string | null => {
 };
 
 /**
+ * GET /api/chat/feedback — the collected 👍/👎 rows for curation review.
+ *
+ * Rows carry other users' question/answer/SQL snapshots, which is an
+ * analytics-style report, so it requires analytics:read like /api/analytics
+ * (the page that consumes it is admin-only). Downvotes with their SQL are
+ * the interesting ones: corrected there, they go back into retrieval as
+ * verified queries (POST /api/custom-analyses).
+ */
+export const GET = withPermission({ analytics: ['read'] })(async (request) => {
+	const prisma = getPrisma();
+	const { searchParams } = new URL(request.url);
+
+	const rating = searchParams.get('rating');
+	const where = rating === 'up' || rating === 'down' ? { rating } : {};
+
+	const limitParam = Number.parseInt(searchParams.get('limit') ?? '', 10);
+	const limit = Number.isFinite(limitParam)
+		? Math.min(Math.max(limitParam, 1), 500)
+		: 200;
+
+	const total = await prisma.chatFeedback.count({ where });
+	const data = await prisma.chatFeedback.findMany({
+		where,
+		orderBy: { created_at: 'desc' },
+		take: limit,
+		select: {
+			id: true,
+			rating: true,
+			comment: true,
+			question: true,
+			answer: true,
+			sql: true,
+			target_db: true,
+			created_at: true,
+			user: { select: { name: true, email: true } },
+		},
+	});
+
+	return NextResponse.json({ data, total });
+});
+
+/**
  * POST /api/chat/feedback — 👍/👎 on one assistant answer.
  *
  * Conversation-read permission is enough: rating your own answer is part of

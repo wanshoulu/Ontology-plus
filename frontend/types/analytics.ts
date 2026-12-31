@@ -16,3 +16,15 @@ export type ConversationAnalytics = {
 	status: string | null;
 	duration_ms: number | null;
 };
+
+export type FeedbackEntry = {
+	id: string;
+	rating: 'up' | 'down';
+	comment: string | null;
+	question: string | null;
+	answer: string | null;
+	sql: string | null;
+	target_db: string | null;
+	created_at: string;
+	user: { name: string; email: string };
+};

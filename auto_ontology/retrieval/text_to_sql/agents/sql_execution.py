@@ -6,6 +6,7 @@
 
 import json
 import logging
+import os
 from typing import Any, Optional
 
 import sqlglot
@@ -15,6 +16,21 @@ from auto_ontology.retrieval.text_to_sql.chat_sql import execute_chat_sql
 from auto_ontology.connectors.base import SQLDatabase
 
 logger = logging.getLogger(__name__)
+
+
+def _int_env(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, "") or default)
+    except ValueError:
+        return default
+
+
+# Rows the final answer payload may carry. Exploration caps what the agent
+# *sees* (react config max_result_rows) and charts cap what they *draw*
+# (visualization MAX_ROWS); this caps what the answer *sends and persists* --
+# without it, a submitted ``SELECT *`` on a wide table serializes every row
+# into the conversation message and the SSE stream.
+_MAX_PAYLOAD_ROWS = _int_env("TEXT_TO_SQL_MAX_PAYLOAD_ROWS", 1000)
 
 
 class QueryResponse:
@@ -202,14 +218,22 @@ def response_for_frame(
     connector: SQLDatabase,
     df: Any,
 ) -> QueryResponse:
-    """The :class:`QueryResponse` for *sql*, given the frame running it on *connector* returned."""
+    """The :class:`QueryResponse` for *sql*, given the frame running it on *connector* returned.
+
+    Frames longer than ``_MAX_PAYLOAD_ROWS`` are truncated to their first
+    rows and marked ``sliced`` -- the caller shows a truncation notice.
+    """
     dialect = getattr(connector, "dialect", "")
     executed_sql = _sanitize_sql_for_dialect(sql, dialect)
     df = _deduplicate_result_columns(df)
+    sliced = False
+    if len(df) > _MAX_PAYLOAD_ROWS:
+        df = df.head(_MAX_PAYLOAD_ROWS)
+        sliced = True
     payload = _records_json(df) if len(df) else "[]"
     return QueryResponse(
         result=[payload],
-        sliced=False,
+        sliced=sliced,
         error=None,
         statement=executed_sql,
     )
